@@ -290,19 +290,19 @@ async def paginate_tail_last(coll, query: dict, params: "ListParams", sort, tail
         out = await paginate(coll, rest, sub, sort, **kw)
         out["next_cursor"] = ("T." + out["next_cursor"]) if out["next_cursor"] else None
         return out | ({"total": await _count(coll, query, params, kw)} if params.with_total else {})
-    n_head = await coll.count_documents(head)
+    n_head, n_rest = await _tail_counts(coll, query, tail, head, rest)
     start, size = (params.page - 1) * params.page_size, params.page_size
     proj = {"_id": 0} | (kw.get("projection") or {})
     if params.fields:
         proj = {"_id": 0, "id": 1, **{f.strip(): 1 for f in params.fields.split(",") if f.strip()}}
     items, key = [], sort[0][0] if sort else "id"
-    if start < n_head:
-        items = await coll.find(head, proj).sort(sort).skip(start).limit(size).to_list(size)
+    if start < n_head:  # no tail row → the head is the whole query: walk it without the $nor (SPD1)
+        items = await coll.find(head if n_rest else query, proj).sort(sort).skip(start).limit(size).to_list(size)
     n_from_head = len(items)
-    if len(items) < size:
+    if len(items) < size and n_rest:
         skip = max(0, start - n_head)
         items += await coll.find(rest, proj).sort(sort).skip(skip).limit(size - len(items)).to_list(size - len(items))
-    total = n_head + await coll.count_documents(rest)
+    total = n_head + n_rest
     nxt = None  # page mode hands off to cursor mode, as paginate does
     if items and start + len(items) < total:
         if n_from_head == len(items):
@@ -311,6 +311,27 @@ async def paginate_tail_last(coll, query: dict, params: "ListParams", sort, tail
             nxt = "T." + _enc_cursor(items[-1], key)
     return {"items": items, "total": total, "total_estimated": False, "page": params.page, "page_size": size,
             "next_cursor": nxt}  # fmt: skip
+
+
+def _tail_expr(tail: dict):
+    """test_filter's {"$or": [{field: {"$regex": str}}, …]} as an aggregation test (same PCRE match, string fields only)."""
+    ors = tail.get("$or") if list(tail) == ["$or"] else None
+    if not ors or not all(len(c) == 1 and isinstance(v, dict) and list(v) == ["$regex"] and isinstance(v["$regex"], str)
+                          for c in ors for v in c.values()):  # fmt: skip
+        return None
+    return {"$or": [{"$cond": [{"$eq": [{"$type": f"${f}"}, "string"]}, {"$regexMatch": {"input": f"${f}", "regex": v["$regex"]}},
+                               False]} for c in ors for f, v in c.items()]}  # fmt: skip
+
+
+async def _tail_counts(coll, query: dict, tail: dict, head: dict, rest: dict) -> tuple[int, int]:
+    """SPD1: head and tail sizes in ONE pass over the query (the regex runs once per row, not in two full counts)."""
+    expr = _tail_expr(tail)
+    if expr is None:
+        return await coll.count_documents(head), await coll.count_documents(rest)
+    rows = await coll.aggregate([{"$match": query}, {"$group": {"_id": None, "n": {"$sum": 1},
+                                                                "t": {"$sum": {"$cond": [expr, 1, 0]}}}}]).to_list(1)  # fmt: skip
+    n, n_rest = (rows[0]["n"], rows[0]["t"]) if rows else (0, 0)
+    return n - n_rest, n_rest
 
 
 async def _tail_start(coll, rest: dict, sort) -> str | None:

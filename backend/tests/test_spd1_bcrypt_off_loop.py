@@ -67,3 +67,25 @@ def test_async_helpers_keep_the_loop_free_and_the_answer_the_same(monkeypatch):
         return ticks
 
     assert asyncio.run(run()) >= 25  # the loop ticked all the while the 0.4 s "bcrypt" ran
+
+
+def test_a_burst_of_sign_ins_uses_at_most_the_bcrypt_pool(monkeypatch):
+    from core import passwords as P
+
+    live, peak = 0, 0
+
+    def slow_verify(*a, **k):
+        nonlocal live, peak
+        live += 1
+        peak = max(peak, live)
+        time.sleep(0.2)
+        live -= 1
+        return True
+
+    monkeypatch.setattr(P.pwd_ctx, "verify", slow_verify)
+
+    async def burst():
+        await asyncio.gather(*(P.averify_password("x", "h") for _ in range(8)))
+
+    asyncio.run(burst())
+    assert peak == P.BCRYPT_POOL._max_workers == 2  # 10 staff signing in at once leave the other cores to the pages
