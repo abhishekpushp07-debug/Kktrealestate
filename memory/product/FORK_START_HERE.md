@@ -232,7 +232,7 @@ Each was gated: full suite + merge_check FRONTEND == HEAD + an OB2 backup; the b
 4. **RB1:** a no-transaction create leaves the flat version +1 (preview only).
 5. **RO1:** a PRJ-1 Excel row-order change (a guard test exists).
 6. **IDEM1:** the website's generic idempotency middleware keys by IP and stores retryable errors (owner-app paths exempt).
-7. **Launch track:** WPF2 (the 623-load company filter), S1/P16 capacity + METER1, customers' project scope (SaaS), the Play Store AAB.
+7. **Launch track:** WPF2 (the 623-load company filter), S1/P16 capacity + METER1, customers' project scope (SaaS), the Play Store AAB. (Play Store will need the KKT app's OWN privacy-policy + delete-account pages on billpe.com; never SitePe's links. On 2026-12-19 the owner pasted a SitePe website-agent message here by mistake and said to leave it: SitePe is a separate job, nothing from it goes into this repo.)
 8. **Other delete-then-insert spots** (listed by LED1, no reader impact found): the start-up backfill rollback, the publish_hold drop.
 9. **SitePe:** a separate product; it waits for the owner's `SITEPE_CLIENT_KEY` via the secure card.
 
