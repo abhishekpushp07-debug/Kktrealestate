@@ -1,0 +1,11 @@
+STEP snap DONE 16:48:52 
+STEP rest DONE 16:49:08 
+STEP b22 DONE 16:49:41 b22 12.2.2 634c1448 ok done multi-document-transaction ran=10 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/spd1/boot/b22_fin.json.gz
+STEP b23 DONE 16:50:58 b23 12.2.3 e9ded4bd ok done multi-document-transaction ran=21 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/spd1/boot/b23_fin.json.gz
+STEP b23b DONE 16:51:31 b23b 12.2.3 e9ded4bd ok follower multi-document-transaction ran=0 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/spd1/boot/b23b_fin.json.gz
+STEP b22r DONE 16:52:05 b22r 12.2.2 634c1448 ok done multi-document-transaction ran=21 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/spd1/boot/b22r_fin.json.gz
+b22 vs b23 FIN: 396 responses compared: 0 differences, 0 added fields, 10 order-only lists
+b22 vs b23b FIN: 396 responses compared: 0 differences, 0 added fields, 10 order-only lists
+b22 vs b22r FIN: 396 responses compared: 0 differences, 0 added fields, 10 order-only lists
+STEP burst DONE 16:53:11 round 1: 20 sign-ins p50 1.98s p95 3.75s max 3.94s statuses ['200'] non-200 0 | health 200 round 2: 20 sign-ins p50 1.99s p95 3.76s max 3.95s statuses ['200'] non-200 0 | health 200 round 3: 20 sign-ins p50 2.00s p95 3.77s max 3.96s statuses ['200'] non-200 0 | health 200 
+BOOT DONE 16:53:15

@@ -1,0 +1,20 @@
+
+event-loop thread: samples A 295817 · B 292256
+  idle (loop waiting)                   55.32% →  55.83%   (of busy 123.8% → 126.4%)
+  auth / jwt / deps                     28.98% →  29.31%   (of busy  64.9% →  66.3%)
+  other routers / services               6.33% →   6.09%   (of busy  14.2% →  13.8%)
+  middleware / infra                     4.95% →   4.80%   (of busy  11.1% →  10.9%)
+  booking detail handler                 1.45% →   1.06%   (of busy   3.3% →   2.4%)
+  json / pydantic out                    1.18% →   1.24%   (of busy   2.7% →   2.8%)
+  motor / pymongo glue                   0.81% →   0.75%   (of busy   1.8% →   1.7%)
+  asyncio / starlette / uvicorn          0.49% →   0.47%   (of busy   1.1% →   1.1%)
+  gc / memory trim                       0.44% →   0.41%   (of busy   1.0% →   0.9%)
+  grid handler                           0.03% →   0.03%   (of busy   0.1% →   0.1%)
+  other                                  0.01% →   0.01%   (of busy   0.0% →   0.0%)
+  logging                                0.00% →   0.00%   (of busy   0.0% →   0.0%)
+  bson decode/encode                     0.00% →   0.00%   (of busy   0.0% →   0.0%)
+
+other threads: samples A 17556842 · B 17804997
+  threads waiting (socket / queue / sleep)  92.79% →  92.95%   (of busy  92.8% →  93.0%)
+  threads CPU: other                     7.19% →   7.02%   (of busy   7.2% →   7.0%)
+  threads CPU: bson                      0.03% →   0.02%   (of busy   0.0% →   0.0%)

@@ -1,0 +1,8 @@
+5c5
+< | inventory report by_status == flats | `{'Available': 147, 'Booked': 87, 'Sold': 1, 'Blocked': 2, 'Not for sal` | `{'Available': 147, 'Booked': 87, 'Blocked': 2, 'Not for sale': 1, 'Sol` | **PASS** |  |
+---
+> | inventory report by_status == flats | `{'Available': 147, 'Booked': 87, 'Sold': 1, 'Blocked': 2, 'Not for sal` | `{'Available': 147, 'Blocked': 2, 'Booked': 87, 'Not for sale': 1, 'Sol` | **PASS** |  |
+7c7
+< | legacy dashboard inventory == flats | `{'Available': 147, 'Booked': 87, 'Sold': 1, 'Blocked': 2, 'Not for sal` | `{'Available': 147, 'Booked': 87, 'Blocked': 2, 'Not for sale': 1, 'Sol` | **PASS** |  |
+---
+> | legacy dashboard inventory == flats | `{'Available': 147, 'Booked': 87, 'Sold': 1, 'Blocked': 2, 'Not for sal` | `{'Available': 147, 'Blocked': 2, 'Booked': 87, 'Not for sale': 1, 'Sol` | **PASS** |  |

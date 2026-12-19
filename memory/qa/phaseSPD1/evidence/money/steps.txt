@@ -1,0 +1,10 @@
+STEP m22 DONE 13:57:04 dumped 396 FIN entries -> /root/spd1/money/m22_fin.json.gz | laws PASS 579 FAIL 2
+STEP m23 DONE 13:58:07 dumped 396 FIN entries -> /root/spd1/money/m23_fin.json.gz | laws PASS 579 FAIL 2
+STEP m22c DONE 13:59:12 dumped 396 FIN entries -> /root/spd1/money/m22c_fin.json.gz | laws PASS 579 FAIL 2
+m22 vs m23 FIN: 396 responses compared: 0 differences, 0 added fields, 40 order-only lists
+m22 vs m23 laws rows differing: 4
+m22 vs m22c FIN: 396 responses compared: 0 differences, 0 added fields, 10 order-only lists
+m22 vs m22c laws rows differing: 0
+m22 vs m23 Universal presets 2 differences 1
+m22 vs m22c Universal presets 2 differences 1
+MONEY DONE 13:59:36

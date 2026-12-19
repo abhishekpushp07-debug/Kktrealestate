@@ -1,0 +1,4 @@
+b22 12.2.2 634c1448 ok done multi-document-transaction ran=10 tracebacks=1 errors=0
+b23 12.2.3 e9ded4bd ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+b23b 12.2.3 e9ded4bd ok follower multi-document-transaction ran=0 tracebacks=1 errors=0
+b22r 12.2.2 634c1448 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
