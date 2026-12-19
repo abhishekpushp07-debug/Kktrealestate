@@ -40,10 +40,11 @@ export type ColorScheme = "light" | "dark";
 const light = {
   // AP-UI4 Glass (the default): a navy page; every front element is the reference's bright pastel frosted
   // glass (iridescent lavender/pink/mint/sky/peach, a white top highlight, a thin white rim) with deep-indigo text.
-  surface: "#0B1030", // screen canvas: navy
+  // AP-UI6: the page is the pearl-lilac day aurora, so the text straight on it is deep indigo (≥ 7:1)
+  surface: "#EEE8FA", // screen canvas: pearl lilac
   onSurface: "#1E1B4B",
-  onBg: "#FFFFFF", // text straight on the navy page
-  onBgMuted: "#C9CCF2",
+  onBg: "#1E1B4B",
+  onBgMuted: "#45427A",
   surfaceSecondary: "#FBFAFF", // solid list rows
   onSurfaceSecondary: "#1E2547",
   surfaceTertiary: "#EEEAF8", // inputs, chips, sub-rows
@@ -79,7 +80,7 @@ const light = {
 
   // Glass (AP-UI): panes over the pastel gradient; figures always sit on a pane.
   glass: "rgba(255,255,255,0.82)",
-  glassSolid: "rgba(255,255,255,0.9)", // the frosted white base of every pane
+  glassSolid: "rgba(255,255,255,0.62)", // AP-UI6: crystal-clear glass, the aurora shows through (indigo text ≥ 7:1)
   glassBorder: "rgba(255,255,255,0.95)",
   glassShadow: "#5B4B9A",
   onGlass: "#1E1B4B", // deep indigo on glass
@@ -89,7 +90,7 @@ const light = {
   irisC: "#D2F7EA",
   irisAlpha: "0.9",
   peek: "#FFFFFF", // the cards peeking out of a folder
-  meshBase: "#0B1030", // AP-UI4: the page stays navy, with deep indigo/blue/teal glows
+  meshBase: "#EEE8FA", // AP-UI6: under the day aurora
   meshBase2: "#0E1540",
   meshA: "#4338CA",
   meshB: "#1D4ED8",
@@ -130,6 +131,8 @@ const light = {
   border: "#E3DEF2",
   borderStrong: "#C9C2E3",
   divider: "#E9E5F5",
+  segBand: "rgba(30,27,75,0.06)", // AP-UI6: a recessed glass band (report segments)
+  segBandRim: "rgba(255,255,255,0.85)",
 };
 
 export type ThemeColors = { [K in keyof typeof light]: string };
@@ -139,7 +142,7 @@ const dark: ThemeColors = {
   surface: "#0A0E22",
   onSurface: "#EEF0FF",
   onBg: "#EEF0FF",
-  onBgMuted: "#B9BEE0",
+  onBgMuted: "#E4E7FA", // AP-UI6: ≥ 4.5:1 over the aurora
   irisA: "rgba(0,0,0,0)", // Night keeps the smoky glass: no iridescence
   irisB: "rgba(0,0,0,0)",
   irisC: "rgba(0,0,0,0)",
@@ -147,11 +150,11 @@ const dark: ThemeColors = {
   surfaceSecondary: "#151A36",
   onSurfaceSecondary: "#E3E6FA",
   surfaceTertiary: "#1D2347",
-  onSurfaceTertiary: "#C3C8E6",
+  onSurfaceTertiary: "#E2E5F7",
   surfaceInverse: "#12163A",
   onSurfaceInverse: "#FFFFFF",
   onSurfaceInverseMuted: "#B3B8DF",
-  muted: "#A9B0D2",
+  muted: "#D3D8F2",
   brand: "#E2B94F",
   onBrand: "#0A0E22",
   brandPrimary: "#E2B94F",
@@ -161,8 +164,8 @@ const dark: ThemeColors = {
   brandTertiary: "#3B300F",
   onBrandTertiary: "#F6D88A",
   success: "#5DD6A4",
-  successSoft: "rgba(93,214,164,0.14)",
-  errorSoft: "rgba(255,138,128,0.14)",
+  successSoft: "rgba(3,32,24,0.82)", // AP-UI6: a dark jelly under the green words
+  errorSoft: "rgba(48,8,10,0.82)",
   onSuccess: "#062A1C",
   warning: "#F3B062",
   onWarning: "#2A1603",
@@ -173,11 +176,11 @@ const dark: ThemeColors = {
   offline: "#3A4058",
   onOffline: "#FFFFFF",
   glass: "rgba(24,29,64,0.55)",
-  glassSolid: "rgba(22,27,58,0.9)",
+  glassSolid: "rgba(12,16,44,0.74)", // AP-UI6: clearer navy glass over the aurora; light text stays ≥ 4.5:1
   glassBorder: "rgba(255,255,255,0.14)",
   glassShadow: "#000000",
   onGlass: "#F4F6FF",
-  onGlassMuted: "#BAC1E2",
+  onGlassMuted: "#DDE1F5",
   peek: "#1F2650",
   meshBase: "#040407", // AP-UI5: the black-bronze void behind the silk
   meshBase2: "#0A1030",
@@ -215,6 +218,8 @@ const dark: ThemeColors = {
   border: "#262D55",
   borderStrong: "#3A4272",
   divider: "#222949",
+  segBand: "rgba(0,0,0,0.22)",
+  segBandRim: "rgba(255,255,255,0.12)",
 };
 
 // AP-UI5 Pearl (from the light reference): champagne/pearl satin silk, clear lenses, dark bronze-grey text.
@@ -272,6 +277,8 @@ const pearl: ThemeColors = {
   border: "#E2D6C4",
   borderStrong: "#CBB99F",
   divider: "#E9DFD0",
+  segBand: "rgba(107,86,66,0.07)",
+  segBandRim: "rgba(255,255,255,0.9)",
 };
 
 export const defaultScheme = "light" satisfies ColorScheme;

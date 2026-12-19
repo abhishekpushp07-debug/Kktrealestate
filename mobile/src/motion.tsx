@@ -27,6 +27,7 @@ import Animated, {
 
 import { makeStyles, useAppCalm, useTheme } from "./theme";
 import { LiquidSkin } from "./ui/liquid/Skin";
+import Svg, { Circle } from "react-native-svg";
 
 // true while the OS asks for reduced motion, or "Reduce motion in app" is on in Settings (AP-UI2): fades only.
 export const useCalm = (): boolean => {
@@ -152,13 +153,14 @@ export function PressScale(
 // AP-UI5 (REQ-1502): the theme's satin-silk image (navy for Glass, black-bronze for Night, champagne for Pearl)
 // with the tiling brushed micro-texture, a very slow silk drift (16 s) and one slow light sweep (14 s), both on
 // the UI thread and both off under reduce motion (REQ-1503).
+// AP-UI6: the aurora void (Night) and its pearl-lilac day sky (Glass); Pearl keeps its silk
 const SILK = {
-  glass: require("../assets/liquid/silk_navy.webp"),
-  night: require("../assets/liquid/silk_night.webp"),
+  glass: require("../assets/liquid/aurora_day.webp"),
+  night: require("../assets/liquid/aurora_night.webp"),
   pearl: require("../assets/liquid/silk_pearl.webp"),
 } as const;
 const BRUSHED = require("../assets/liquid/brushed.png");
-export const DRIFT_MS = 16000;
+export const DRIFT_MS = 24000; // AP-UI6: the aurora drifts very slowly (≥ 20 s)
 export const SWEEP_MS = 14000;
 export function LiquidBackground({ still = false }: { still?: boolean }) {
   const { colors, variant } = useTheme();
@@ -200,13 +202,12 @@ export function LiquidBackground({ still = false }: { still?: boolean }) {
       <Animated.Image
         source={SILK[variant]}
         resizeMode="cover"
-        style={[{ position: "absolute", left: 0, top: 0, width: W, height: H }, drift]}
+        style={[{ position: "absolute", left: 0, top: 0, width: W, height: H, opacity: variant === "night" ? 0.62 : 1 }, drift]} // AP-UI6: the night aurora dimmed so light text keeps ≥ 4.5:1
       />
-      <Image
-        source={BRUSHED}
-        resizeMode="repeat"
-        style={[StyleSheet.absoluteFill, { opacity: variant === "pearl" ? 0.55 : 0.4 }]}
-      />
+      {variant === "pearl" && (
+        <Image source={BRUSHED} resizeMode="repeat" style={[StyleSheet.absoluteFill, { opacity: 0.55 }]} />
+      )}
+      {variant === "night" && <StarDust w={W} h={H} />}
       <Animated.View
         style={[{ position: "absolute", top: -H * 0.2, width: W * 0.7, height: H * 1.4 }, sweep]}
       >
@@ -218,6 +219,18 @@ export function LiquidBackground({ still = false }: { still?: boolean }) {
         />
       </Animated.View>
     </View>
+  );
+}
+
+// AP-UI6: a fine, static star dust over the night aurora (one SVG, drawn once).
+const STARS = Array.from({ length: 70 }, (_, i) => [((i * 7919) % 997) / 997, ((i * 104729) % 991) / 991, 0.4 + ((i * 31) % 10) / 12, 0.18 + ((i * 17) % 10) / 22]);
+function StarDust({ w, h }: { w: number; h: number }) {
+  return (
+    <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
+      {STARS.map(([x, y, r, o], i) => (
+        <Circle key={i} cx={x * w} cy={y * h} r={r} fill="#FFFFFF" fillOpacity={o} />
+      ))}
+    </Svg>
   );
 }
 

@@ -5,6 +5,7 @@ import {
   type PropsWithChildren,
   type ReactNode,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -53,6 +54,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCalm } from "./motion";
 import { LiquidSwitch } from "./ui/liquid/LiquidSwitch";
 import { LiquidSkin } from "./ui/liquid/Skin";
+import { LensDrop } from "./ui/liquid/Orb";
 import { makeStyles, useTheme } from "./theme";
 
 const SPRING = { damping: 16, stiffness: 220 };
@@ -383,10 +385,20 @@ export function Segmented({
   );
   const seg = w / Math.max(1, items.length);
   const base = StyleSheet.flatten(styles.segText)?.fontSize ?? 12;
+  // AP-UI6 (REQ-1827): the active item is a thick clear glass drop that glides with a liquid stretch
+  const stretch = useSharedValue(1);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (!calm) stretch.value = withSequence(withTiming(1.22, { duration: 120 }), withSpring(1, SPRING));
+  }, [i, calm, stretch]);
   const pill = useAnimatedStyle(
     () => ({
       width: seg - 6,
-      transform: [{ translateX: calm ? i * seg : withSpring(i * seg, SPRING) }],
+      transform: [{ translateX: calm ? i * seg : withSpring(i * seg, SPRING) }, { scaleX: stretch.value }, { scaleY: 2 - stretch.value }],
     }),
     [i, seg, calm],
   );
@@ -405,7 +417,7 @@ export function Segmented({
             pill,
           ]}
         >
-          <LiquidSkin radius={19} accent={tint ?? undefined} />
+          <LensDrop radius={19} />
         </Animated.View>
       )}
       {items.map((t) => (
@@ -420,6 +432,7 @@ export function Segmented({
               styles.segText,
               t.id === value && styles.segOn,
               seg > 0 && { fontSize: fitSize(base, seg - 8, t.label) },
+              t.id === value && styles.segLens, // the drop magnifies the label under it
             ]}
             numberOfLines={1}
           >
@@ -801,10 +814,11 @@ export function GlassDisc({
     >
       <Svg width={size} height={size} style={{ position: "absolute" }}>
         <Defs>
-          <RadialGradient id={id} cx="36%" cy="28%" r="75%">
-            <Stop offset="0" stopColor={colors.discHi} />
-            <Stop offset="0.5" stopColor={colors.discBase} />
-            <Stop offset="1" stopColor={colors.discEdge} />
+          {/* AP-UI6: a clear glass bubble — a near-clear core, a bright refracting edge */}
+          <RadialGradient id={id} cx="50%" cy="46%" r="54%">
+            <Stop offset="0" stopColor={colors.discHi} stopOpacity={0.5} />
+            <Stop offset="0.62" stopColor={colors.discBase} stopOpacity={0.62} />
+            <Stop offset="1" stopColor={colors.discEdge} stopOpacity={0.95} />
           </RadialGradient>
           <SvgGrad id={`${id}i`} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor="#7FE7FF" />
@@ -1056,6 +1070,7 @@ const useStyles = makeStyles((c) => ({
   },
   segText: { color: c.onSurfaceTertiary, fontSize: 12, fontWeight: "600" },
   segOn: { color: c.onSurface, fontWeight: "800" },
+  segLens: { transform: [{ scale: 1.1 }] },
   chipX: {
     flexDirection: "row",
     alignItems: "center",

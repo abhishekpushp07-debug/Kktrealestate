@@ -43,6 +43,7 @@ import {
   Skeleton,
   Spring,
 } from "@/src/kit";
+import { LiquidOrb, orbOf } from "@/src/ui/liquid/Orb";
 import { LinearGradient } from "expo-linear-gradient";
 import { GlassSheen, LiquidBackground, useCalm } from "@/src/motion";
 import { modeWord } from "@/src/reports";
@@ -451,14 +452,14 @@ function FolderCard({
         <GlassSheen radius={24} blend={acc.blend} accent={acc.a} />
         {!acc.glass && <TopGlow tint={[acc.a, acc.b]} />}
         <View style={styles.folderTop}>
-          {acc.glass ? (
-            // AP-UI4 Glass: the reference's frosted white bubble, the icon in the section's ink
-            <GlassDisc size={50}>
-              <Icon name={folder.icon} size={22} color={acc.ink} />
-            </GlassDisc>
-          ) : (
-            <AccentBubble icon={folder.icon} tint={[acc.a, acc.b]} />
-          )}
+          {/* AP-UI6 (REQ-1825): the folder's liquid orb, its own colour, the white line-icon in the liquid */}
+          <LiquidOrb
+            size={66}
+            tint={orbOf(folder.id)}
+            animate
+            icon={<Icon name={folder.icon} size={20} color="#FFFFFF" />}
+            testID={`home-folder-${folder.id}-orb`}
+          />
           {!sales && (
             <View style={[styles.badge, { backgroundColor: acc.a }]}>
               <Text style={[styles.badgeText, { color: acc.on }]}>

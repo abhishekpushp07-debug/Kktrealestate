@@ -45,6 +45,7 @@ export default function RootLayout() {
 
 function Routes() {
   const { phase, shield } = useSession();
+  const { variant } = useTheme();
   const inside = phase === "inside";
   const presenting = usePresent().on; // AP-PR: Present mode hides the bottom bar
   // v4 "Done ✓": when the owner's approval arrives (pending → linked), a 1.2 s pill shows before the quiet cover.
@@ -68,7 +69,7 @@ function Routes() {
   }, [inside]);
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style={variant === "night" ? "light" : "dark"} />
       <Stack
         screenOptions={{
           headerShown: false,

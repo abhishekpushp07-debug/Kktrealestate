@@ -1,0 +1,1739 @@
+{
+ "fin-1/company": {
+  "rows": {},
+  "totals": {
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-flat_received-value": "\u20b937,44,31,791",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-notbilled-value": "\u20b97,24,13,436",
+   "report-total-loan-value": "\u20b93,82,77,664",
+   "report-total-n-value": "88",
+   "report-total-refunds_owed-value": "\u20b928,01,341",
+   "report-total-refunds_n-value": "1",
+   "report-total-refunds_unsplit-value": "\u20b90"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "fin-1/project": {
+  "rows": {
+   "report-row-1": {
+    "title": "Ganesh Green Villas",
+    "figs": {
+     "deal": "\u20b913,28,50,375",
+     "p5": "\u20b92,05,12,500",
+     "account": "\u20b910,72,47,500",
+     "billed": "\u20b913,28,50,375",
+     "notbilled": "\u20b90",
+     "received": "\u20b913,19,25,025",
+     "flat_received": "\u20b912,77,60,000",
+     "other_received": "\u20b941,65,025",
+     "loan": "\u20b91,86,40,500",
+     "waived": "\u20b90",
+     "due": "\u20b99,25,350",
+     "advance": "\u20b90",
+     "net": "\u20b99,25,350",
+     "n": "12"
+    }
+   },
+   "report-row-2": {
+    "title": "Shree Ganesh Heights",
+    "figs": {
+     "deal": "\u20b947,51,08,634",
+     "p5": "\u20b915,09,65,683",
+     "account": "\u20b99,57,06,108",
+     "billed": "\u20b940,26,95,198",
+     "notbilled": "\u20b97,24,13,436",
+     "received": "\u20b924,76,18,666",
+     "flat_received": "\u20b924,66,71,791",
+     "other_received": "\u20b99,46,875",
+     "loan": "\u20b91,96,37,164",
+     "waived": "\u20b945,575",
+     "due": "\u20b915,62,65,349",
+     "advance": "\u20b912,34,392",
+     "net": "\u20b915,50,30,957",
+     "n": "76"
+    }
+   }
+  },
+  "totals": {
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-flat_received-value": "\u20b937,44,31,791",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-notbilled-value": "\u20b97,24,13,436",
+   "report-total-loan-value": "\u20b93,82,77,664",
+   "report-total-n-value": "88",
+   "report-total-refunds_owed-value": "\u20b928,01,341",
+   "report-total-refunds_n-value": "1",
+   "report-total-refunds_unsplit-value": "\u20b90"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "fin-1/tower": {
+  "rows": {
+   "report-row-1": {
+    "title": "Villa Block V",
+    "figs": {
+     "deal": "\u20b913,28,50,375",
+     "p5": "\u20b92,05,12,500",
+     "account": "\u20b910,72,47,500",
+     "billed": "\u20b913,28,50,375",
+     "notbilled": "\u20b90",
+     "received": "\u20b913,19,25,025",
+     "flat_received": "\u20b912,77,60,000",
+     "other_received": "\u20b941,65,025",
+     "loan": "\u20b91,86,40,500",
+     "waived": "\u20b90",
+     "due": "\u20b99,25,350",
+     "advance": "\u20b90",
+     "net": "\u20b99,25,350",
+     "n": "12"
+    }
+   },
+   "report-row-2": {
+    "title": "Tower A",
+    "figs": {
+     "deal": "\u20b912,05,11,865",
+     "p5": "\u20b95,62,32,474",
+     "account": "\u20b93,77,35,636",
+     "billed": "\u20b910,24,35,164",
+     "notbilled": "\u20b91,80,76,701",
+     "received": "\u20b99,43,52,961",
+     "flat_received": "\u20b99,39,68,110",
+     "other_received": "\u20b93,84,851",
+     "loan": "\u20b91,32,16,864",
+     "waived": "\u20b95,000",
+     "due": "\u20b991,56,305",
+     "advance": "\u20b910,79,102",
+     "net": "\u20b980,77,203",
+     "n": "20"
+    }
+   },
+   "report-row-3": {
+    "title": "Tower B",
+    "figs": {
+     "deal": "\u20b99,96,05,953",
+     "p5": "\u20b93,24,70,650",
+     "account": "\u20b92,21,80,250",
+     "billed": "\u20b95,97,63,772",
+     "notbilled": "\u20b93,98,42,181",
+     "received": "\u20b95,48,72,658",
+     "flat_received": "\u20b95,46,50,900",
+     "other_received": "\u20b92,21,758",
+     "loan": "\u20b954,48,500",
+     "waived": "\u20b90",
+     "due": "\u20b950,46,404",
+     "advance": "\u20b91,55,290",
+     "net": "\u20b948,91,114",
+     "n": "15"
+    }
+   },
+   "report-row-4": {
+    "title": "Tower C",
+    "figs": {
+     "deal": "\u20b925,49,90,816",
+     "p5": "\u20b96,22,62,559",
+     "account": "\u20b93,57,90,222",
+     "billed": "\u20b924,04,96,262",
+     "notbilled": "\u20b91,44,94,554",
+     "received": "\u20b99,83,93,047",
+     "flat_received": "\u20b99,80,52,781",
+     "other_received": "\u20b93,40,266",
+     "loan": "\u20b99,71,800",
+     "waived": "\u20b940,575",
+     "due": "\u20b914,20,62,640",
+     "advance": "\u20b90",
+     "net": "\u20b914,20,62,640",
+     "n": "41"
+    }
+   }
+  },
+  "totals": {
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-flat_received-value": "\u20b937,44,31,791",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-notbilled-value": "\u20b97,24,13,436",
+   "report-total-loan-value": "\u20b93,82,77,664",
+   "report-total-n-value": "88",
+   "report-total-refunds_owed-value": "\u20b928,01,341",
+   "report-total-refunds_n-value": "1",
+   "report-total-refunds_unsplit-value": "\u20b90"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "fin-1/flat": {
+  "rows": {
+   "report-row-1": {
+    "title": "ZZ App Test 5",
+    "figs": {
+     "deal": "\u20b979,43,250",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b979,43,250",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b9315",
+     "due": "\u20b979,42,935",
+     "advance": "\u20b90",
+     "net": "\u20b979,42,935",
+     "n": "1"
+    }
+   },
+   "report-row-2": {
+    "title": "ZZ App Test 6",
+    "figs": {
+     "deal": "\u20b974,54,800",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b974,54,800",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b974,54,800",
+     "advance": "\u20b90",
+     "net": "\u20b974,54,800",
+     "n": "1"
+    }
+   },
+   "report-row-3": {
+    "title": "Nandini Malhotra",
+    "figs": {
+     "deal": "\u20b971,22,175",
+     "p5": "\u20b910,64,070",
+     "account": "\u20b97,09,380",
+     "billed": "\u20b971,22,175",
+     "notbilled": "\u20b90",
+     "received": "\u20b917,80,544",
+     "flat_received": "\u20b917,73,450",
+     "other_received": "\u20b97,094",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b953,41,631",
+     "advance": "\u20b90",
+     "net": "\u20b953,41,631",
+     "n": "1"
+    }
+   },
+   "report-row-4": {
+    "title": "Arun Malhotra",
+    "figs": {
+     "deal": "\u20b975,95,260",
+     "p5": "\u20b913,61,700",
+     "account": "\u20b99,07,800",
+     "billed": "\u20b975,95,260",
+     "notbilled": "\u20b90",
+     "received": "\u20b922,81,604",
+     "flat_received": "\u20b922,69,500",
+     "other_received": "\u20b912,104",
+     "loan": "\u20b96,05,200",
+     "waived": "\u20b90",
+     "due": "\u20b953,13,656",
+     "advance": "\u20b90",
+     "net": "\u20b953,13,656",
+     "n": "1"
+    }
+   },
+   "report-row-5": {
+    "title": "Priya Thakur",
+    "figs": {
+     "deal": "\u20b968,20,975",
+     "p5": "\u20b910,19,070",
+     "account": "\u20b96,79,380",
+     "billed": "\u20b968,20,975",
+     "notbilled": "\u20b90",
+     "received": "\u20b917,05,244",
+     "flat_received": "\u20b916,98,450",
+     "other_received": "\u20b96,794",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b951,15,731",
+     "advance": "\u20b90",
+     "net": "\u20b951,15,731",
+     "n": "1"
+    }
+   },
+   "report-row-6": {
+    "title": "Amit Jha",
+    "figs": {
+     "deal": "\u20b973,04,100",
+     "p5": "\u20b913,09,500",
+     "account": "\u20b98,73,000",
+     "billed": "\u20b973,04,100",
+     "notbilled": "\u20b90",
+     "received": "\u20b921,89,775",
+     "flat_received": "\u20b921,82,500",
+     "other_received": "\u20b97,275",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b951,14,325",
+     "advance": "\u20b90",
+     "net": "\u20b951,14,325",
+     "n": "1"
+    }
+   },
+   "report-row-7": {
+    "title": "ZZ App Test 7",
+    "figs": {
+     "deal": "\u20b950,87,250",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b950,87,250",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b950,87,250",
+     "advance": "\u20b90",
+     "net": "\u20b950,87,250",
+     "n": "1"
+    }
+   },
+   "report-row-8": {
+    "title": "Vikash Jha",
+    "figs": {
+     "deal": "\u20b983,26,674",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b949,96,004",
+     "notbilled": "\u20b933,30,670",
+     "received": "\u20b94,976",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b94,976",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b949,91,028",
+     "advance": "\u20b90",
+     "net": "\u20b949,91,028",
+     "n": "1"
+    }
+   },
+   "report-row-9": {
+    "title": "Meera Joshi",
+    "figs": {
+     "deal": "\u20b949,38,832",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b949,38,832",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b949,38,832",
+     "advance": "\u20b90",
+     "net": "\u20b949,38,832",
+     "n": "1"
+    }
+   }
+  },
+  "totals": {
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-flat_received-value": "\u20b937,44,31,791",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-notbilled-value": "\u20b97,24,13,436",
+   "report-total-loan-value": "\u20b93,82,77,664",
+   "report-total-n-value": "88",
+   "report-total-refunds_owed-value": "\u20b928,01,341",
+   "report-total-refunds_n-value": "1",
+   "report-total-refunds_unsplit-value": "\u20b90"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "fin-1/customer": {
+  "rows": {
+   "report-row-1": {
+    "title": "ZZ App Test 5",
+    "figs": {
+     "deal": "\u20b979,43,250",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b979,43,250",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b9315",
+     "due": "\u20b979,42,935",
+     "advance": "\u20b90",
+     "net": "\u20b979,42,935",
+     "n": "1"
+    }
+   },
+   "report-row-2": {
+    "title": "ZZ App Test 6",
+    "figs": {
+     "deal": "\u20b974,54,800",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b974,54,800",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b974,54,800",
+     "advance": "\u20b90",
+     "net": "\u20b974,54,800",
+     "n": "1"
+    }
+   },
+   "report-row-3": {
+    "title": "Nandini Malhotra",
+    "figs": {
+     "deal": "\u20b971,22,175",
+     "p5": "\u20b910,64,070",
+     "account": "\u20b97,09,380",
+     "billed": "\u20b971,22,175",
+     "notbilled": "\u20b90",
+     "received": "\u20b917,80,544",
+     "flat_received": "\u20b917,73,450",
+     "other_received": "\u20b97,094",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b953,41,631",
+     "advance": "\u20b90",
+     "net": "\u20b953,41,631",
+     "n": "1"
+    }
+   },
+   "report-row-4": {
+    "title": "Arun Malhotra",
+    "figs": {
+     "deal": "\u20b975,95,260",
+     "p5": "\u20b913,61,700",
+     "account": "\u20b99,07,800",
+     "billed": "\u20b975,95,260",
+     "notbilled": "\u20b90",
+     "received": "\u20b922,81,604",
+     "flat_received": "\u20b922,69,500",
+     "other_received": "\u20b912,104",
+     "loan": "\u20b96,05,200",
+     "waived": "\u20b90",
+     "due": "\u20b953,13,656",
+     "advance": "\u20b90",
+     "net": "\u20b953,13,656",
+     "n": "1"
+    }
+   },
+   "report-row-5": {
+    "title": "Priya Thakur",
+    "figs": {
+     "deal": "\u20b968,20,975",
+     "p5": "\u20b910,19,070",
+     "account": "\u20b96,79,380",
+     "billed": "\u20b968,20,975",
+     "notbilled": "\u20b90",
+     "received": "\u20b917,05,244",
+     "flat_received": "\u20b916,98,450",
+     "other_received": "\u20b96,794",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b951,15,731",
+     "advance": "\u20b90",
+     "net": "\u20b951,15,731",
+     "n": "1"
+    }
+   },
+   "report-row-6": {
+    "title": "Amit Jha",
+    "figs": {
+     "deal": "\u20b973,04,100",
+     "p5": "\u20b913,09,500",
+     "account": "\u20b98,73,000",
+     "billed": "\u20b973,04,100",
+     "notbilled": "\u20b90",
+     "received": "\u20b921,89,775",
+     "flat_received": "\u20b921,82,500",
+     "other_received": "\u20b97,275",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b951,14,325",
+     "advance": "\u20b90",
+     "net": "\u20b951,14,325",
+     "n": "1"
+    }
+   },
+   "report-row-7": {
+    "title": "ZZ App Test 7",
+    "figs": {
+     "deal": "\u20b950,87,250",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b950,87,250",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b950,87,250",
+     "advance": "\u20b90",
+     "net": "\u20b950,87,250",
+     "n": "1"
+    }
+   },
+   "report-row-8": {
+    "title": "Vikash Jha",
+    "figs": {
+     "deal": "\u20b983,26,674",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b949,96,004",
+     "notbilled": "\u20b933,30,670",
+     "received": "\u20b94,976",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b94,976",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b949,91,028",
+     "advance": "\u20b90",
+     "net": "\u20b949,91,028",
+     "n": "1"
+    }
+   },
+   "report-row-9": {
+    "title": "Meera Joshi",
+    "figs": {
+     "deal": "\u20b949,38,832",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b949,38,832",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b949,38,832",
+     "advance": "\u20b90",
+     "net": "\u20b949,38,832",
+     "n": "1"
+    }
+   },
+   "report-row-10": {
+    "title": "Ritu Malhotra",
+    "figs": {
+     "deal": "\u20b971,94,965",
+     "p5": "\u20b98,59,956",
+     "account": "\u20b95,73,304",
+     "billed": "\u20b961,15,720",
+     "notbilled": "\u20b910,79,245",
+     "received": "\u20b914,47,560",
+     "flat_received": "\u20b914,33,260",
+     "other_received": "\u20b914,300",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b946,68,160",
+     "advance": "\u20b90",
+     "net": "\u20b946,68,160",
+     "n": "1"
+    }
+   }
+  },
+  "totals": {
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-flat_received-value": "\u20b937,44,31,791",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-notbilled-value": "\u20b97,24,13,436",
+   "report-total-loan-value": "\u20b93,82,77,664",
+   "report-total-n-value": "88",
+   "report-total-refunds_owed-value": "\u20b928,01,341",
+   "report-total-refunds_n-value": "1",
+   "report-total-refunds_unsplit-value": "\u20b90"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "cus-1/company": {
+  "rows": {
+   "report-row-1": {
+    "title": "Regular",
+    "figs": {
+     "deal": "\u20b960,26,08,894",
+     "p5": "\u20b916,98,79,543",
+     "account": "\u20b920,18,87,848",
+     "billed": "\u20b953,01,95,458",
+     "received": "\u20b937,68,68,633",
+     "other_received": "\u20b951,01,242",
+     "waived": "\u20b945,575",
+     "due": "\u20b915,45,15,642",
+     "advance": "\u20b912,34,392",
+     "net": "\u20b915,32,81,250",
+     "customers": "81"
+    }
+   },
+   "report-row-2": {
+    "title": "Family",
+    "figs": {
+     "deal": "\u20b953,50,115",
+     "p5": "\u20b915,98,640",
+     "account": "\u20b910,65,760",
+     "billed": "\u20b953,50,115",
+     "received": "\u20b926,75,058",
+     "other_received": "\u20b910,658",
+     "waived": "\u20b90",
+     "due": "\u20b926,75,057",
+     "advance": "\u20b90",
+     "net": "\u20b926,75,057",
+     "customers": "1"
+    }
+   }
+  },
+  "totals": {
+   "report-total-customers-value": "82",
+   "report-total-bookings-value": "88",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-advance_holders-value": "8",
+   "report-total-family-value": "1",
+   "report-total-active-value": "87"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "cus-1/project": {
+  "rows": {
+   "report-pick-0": {
+    "title": "Veena Vatika",
+    "figs": {}
+   },
+   "report-pick-1": {
+    "title": "Ganesh Green Villas",
+    "figs": {}
+   },
+   "report-pick-2": {
+    "title": "Shree Ganesh Heights",
+    "figs": {}
+   },
+   "report-pick-3": {
+    "title": "tscheck-a6 Project",
+    "figs": {}
+   },
+   "report-pick-4": {
+    "title": "Ye",
+    "figs": {}
+   }
+  },
+  "totals": {
+   "report-total-customers-value": "82",
+   "report-total-bookings-value": "88",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-advance_holders-value": "8",
+   "report-total-family-value": "1",
+   "report-total-active-value": "87"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "cus-1/tower": {
+  "rows": {
+   "report-pick-0": {
+    "title": "Block A",
+    "figs": {}
+   },
+   "report-pick-1": {
+    "title": "TOWER B",
+    "figs": {}
+   },
+   "report-pick-2": {
+    "title": "Villa Block P (Premium)",
+    "figs": {}
+   },
+   "report-pick-3": {
+    "title": "Villa Block V",
+    "figs": {}
+   },
+   "report-pick-4": {
+    "title": "Tower A",
+    "figs": {}
+   },
+   "report-pick-5": {
+    "title": "Tower B",
+    "figs": {}
+   },
+   "report-pick-6": {
+    "title": "Tower C",
+    "figs": {}
+   },
+   "report-pick-7": {
+    "title": "tscheck-a4 Tower",
+    "figs": {}
+   },
+   "report-pick-8": {
+    "title": "Orion",
+    "figs": {}
+   }
+  },
+  "totals": {
+   "report-total-customers-value": "82",
+   "report-total-bookings-value": "88",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-advance_holders-value": "8",
+   "report-total-family-value": "1",
+   "report-total-active-value": "87"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "cus-1/customer": {
+  "rows": {
+   "report-row-1": {
+    "title": "Rekha Thakur",
+    "figs": {
+     "deal": "\u20b91,47,82,015",
+     "p5": "\u20b922,12,140",
+     "account": "\u20b914,75,760",
+     "billed": "\u20b91,19,44,117",
+     "received": "\u20b937,02,648",
+     "other_received": "\u20b914,748",
+     "waived": "\u20b90",
+     "due": "\u20b982,41,469",
+     "advance": "\u20b90",
+     "net": "\u20b982,41,469",
+     "bookings-0": "Tower C\nBK-2526-3878 \u00b7 C-1601 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b929,79,015\nDeal value\n\u20b974,03,295\nTotal deal\n\u20b974,03,295\nP5 mode\n\u20b922,12,140\nAccount\n\u20b914,74,760\nBilling\nPlan billed pct\n100%\nBills raised\n\u20b974,03,295\nReceived\nPlan received pct\n50%\nReceived\n\u20b937,01,648\nOther charges received\n\u20b914,748\nAccount received\n\u20b914,74,760\nP5 mode received\n\u20b922,12,140\nDue\nWaived\n\u20b90\nBalance due\n\u20b937,01,647\nAdvance held\n\u20b90\nNet position\n\u20b937,01,647\nAccount due\n\u20b914,74,760\nOther due\n\u20b914,747\nP5 mode due\n\u20b922,12,140\nOther\nP5 mode\n\u20b944,24,280",
+     "bookings-0-seg-deal": "Deal\nAgreement value\n\u20b929,79,015\nDeal value\n\u20b974,03,295\nTotal deal\n\u20b974,03,295\nP5 mode\n\u20b922,12,140\nAccount\n\u20b914,74,760",
+     "bookings-0-agreement_value": "\u20b929,79,015",
+     "bookings-0-deal_value": "\u20b974,03,295",
+     "bookings-0-deal": "\u20b974,03,295",
+     "bookings-0-p5": "\u20b922,12,140",
+     "bookings-0-account": "\u20b914,74,760",
+     "bookings-0-seg-billing": "Billing\nPlan billed pct\n100%\nBills raised\n\u20b974,03,295",
+     "bookings-0-plan_billed_pct": "100%",
+     "bookings-0-billed": "\u20b974,03,295",
+     "bookings-0-seg-received": "Received\nPlan received pct\n50%\nReceived\n\u20b937,01,648\nOther charges received\n\u20b914,748\nAccount received\n\u20b914,74,760\nP5 mode received\n\u20b922,12,140",
+     "bookings-0-plan_received_pct": "50%",
+     "bookings-0-received": "\u20b937,01,648",
+     "bookings-0-other_received": "\u20b914,748",
+     "bookings-0-account_received": "\u20b914,74,760",
+     "bookings-0-p5_received": "\u20b922,12,140",
+     "bookings-0-seg-due": "Due\nWaived\n\u20b90\nBalance due\n\u20b937,01,647\nAdvance held\n\u20b90\nNet position\n\u20b937,01,647\nAccount due\n\u20b914,74,760\nOther due\n\u20b914,747\nP5 mode due\n\u20b922,12,140",
+     "bookings-0-waived": "\u20b90",
+     "bookings-0-due": "\u20b937,01,647",
+     "bookings-0-advance": "\u20b90",
+     "bookings-0-net": "\u20b937,01,647",
+     "bookings-0-account_due": "\u20b914,74,760",
+     "bookings-0-other_due": "\u20b914,747",
+     "bookings-0-p5_due": "\u20b922,12,140",
+     "bookings-0-seg-other": "Other\nP5 mode\n\u20b944,24,280",
+     "bookings-0-p5_mode": "\u20b944,24,280",
+     "bookings-1": "Tower C\nBK-2627-3293 \u00b7 C-501 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b931,53,220\nDeal value\n\u20b973,78,720\nTotal deal\n\u20b973,78,720\nP5 mode\n\u20b90\nAccount\n\u20b91,000\nBilling\nPlan billed pct\n61.5%\nBills raised\n\u20b945,40,822\nReceived\nPlan received pct\n0%\nReceived\n\u20b91,000\nOther charges received\n\u20b90\nAccount received\n\u20b91,000\nP5 mode received\n\u20b90\nDue\nWaived\n\u20b90\nBalance due\n\u20b945,39,822\nAdvance held\n\u20b90\nNet position\n\u20b945,39,822\nAccount due\n\u20b93,11,200\nOther due\n\u20b93,122\nP5 mode due\n\u20b942,25,500\nOther\nP5 mode\n\u20b942,25,500",
+     "bookings-1-seg-deal": "Deal\nAgreement value\n\u20b931,53,220\nDeal value\n\u20b973,78,720\nTotal deal\n\u20b973,78,720\nP5 mode\n\u20b90\nAccount\n\u20b91,000",
+     "bookings-1-agreement_value": "\u20b931,53,220",
+     "bookings-1-deal_value": "\u20b973,78,720",
+     "bookings-1-deal": "\u20b973,78,720",
+     "bookings-1-p5": "\u20b90",
+     "bookings-1-account": "\u20b91,000",
+     "bookings-1-seg-billing": "Billing\nPlan billed pct\n61.5%\nBills raised\n\u20b945,40,822",
+     "bookings-1-plan_billed_pct": "61.5%",
+     "bookings-1-billed": "\u20b945,40,822",
+     "bookings-1-seg-received": "Received\nPlan received pct\n0%\nReceived\n\u20b91,000\nOther charges received\n\u20b90\nAccount received\n\u20b91,000\nP5 mode received\n\u20b90",
+     "bookings-1-plan_received_pct": "0%",
+     "bookings-1-received": "\u20b91,000",
+     "bookings-1-other_received": "\u20b90",
+     "bookings-1-account_received": "\u20b91,000",
+     "bookings-1-p5_received": "\u20b90",
+     "bookings-1-seg-due": "Due\nWaived\n\u20b90\nBalance due\n\u20b945,39,822\nAdvance held\n\u20b90\nNet position\n\u20b945,39,822\nAccount due\n\u20b93,11,200\nOther due\n\u20b93,122\nP5 mode due\n\u20b942,25,500",
+     "bookings-1-waived": "\u20b90",
+     "bookings-1-due": "\u20b945,39,822",
+     "bookings-1-advance": "\u20b90",
+     "bookings-1-net": "\u20b945,39,822",
+     "bookings-1-account_due": "\u20b93,11,200",
+     "bookings-1-other_due": "\u20b93,122",
+     "bookings-1-p5_due": "\u20b942,25,500",
+     "bookings-1-seg-other": "Other\nP5 mode\n\u20b942,25,500",
+     "bookings-1-p5_mode": "\u20b942,25,500"
+    }
+   },
+   "report-row-2": {
+    "title": "ZZ App Test 5",
+    "figs": {
+     "deal": "\u20b979,43,250",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b979,43,250",
+     "received": "\u20b90",
+     "other_received": "\u20b90",
+     "waived": "\u20b9315",
+     "due": "\u20b979,42,935",
+     "advance": "\u20b90",
+     "net": "\u20b979,42,935",
+     "bookings-0": "Tower C\nBK-2627-3379 \u00b7 C-1101 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b979,43,250\nDeal value\n\u20b979,43,250\nTotal deal\n\u20b979,43,250\nP5 mode\n\u20b90\nAccount\n\u20b90\nBilling\nPlan billed pct\n100%\nBills raised\n\u20b979,43,250\nReceived\nPlan received pct\n0%\nReceived\n\u20b90\nOther charges received\n\u20b90\nAccount received\n\u20b90\nP5 mode received\n\u20b90\nDue\nWaived\n\u20b9315\nBalance due\n\u20b979,42,935\nAdvance held\n\u20b90\nNet position\n\u20b979,42,935\nAccount due\n\u20b975,64,700\nOther due\n\u20b93,78,235\nP5 mode due\n\u20b90\nOther\nP5 mode\n\u20b90",
+     "bookings-0-seg-deal": "Deal\nAgreement value\n\u20b979,43,250\nDeal value\n\u20b979,43,250\nTotal deal\n\u20b979,43,250\nP5 mode\n\u20b90\nAccount\n\u20b90",
+     "bookings-0-agreement_value": "\u20b979,43,250",
+     "bookings-0-deal_value": "\u20b979,43,250",
+     "bookings-0-deal": "\u20b979,43,250",
+     "bookings-0-p5": "\u20b90",
+     "bookings-0-account": "\u20b90",
+     "bookings-0-seg-billing": "Billing\nPlan billed pct\n100%\nBills raised\n\u20b979,43,250",
+     "bookings-0-plan_billed_pct": "100%",
+     "bookings-0-billed": "\u20b979,43,250",
+     "bookings-0-seg-received": "Received\nPlan received pct\n0%\nReceived\n\u20b90\nOther charges received\n\u20b90\nAccount received\n\u20b90\nP5 mode received\n\u20b90",
+     "bookings-0-plan_received_pct": "0%",
+     "bookings-0-received": "\u20b90",
+     "bookings-0-other_received": "\u20b90",
+     "bookings-0-account_received": "\u20b90",
+     "bookings-0-p5_received": "\u20b90",
+     "bookings-0-seg-due": "Due\nWaived\n\u20b9315\nBalance due\n\u20b979,42,935\nAdvance held\n\u20b90\nNet position\n\u20b979,42,935\nAccount due\n\u20b975,64,700\nOther due\n\u20b93,78,235\nP5 mode due\n\u20b90",
+     "bookings-0-waived": "\u20b9315",
+     "bookings-0-due": "\u20b979,42,935",
+     "bookings-0-advance": "\u20b90",
+     "bookings-0-net": "\u20b979,42,935",
+     "bookings-0-account_due": "\u20b975,64,700",
+     "bookings-0-other_due": "\u20b93,78,235",
+     "bookings-0-p5_due": "\u20b90",
+     "bookings-0-seg-other": "Other\nP5 mode\n\u20b90",
+     "bookings-0-p5_mode": "\u20b90"
+    }
+   },
+   "report-row-3": {
+    "title": "Priya Thakur",
+    "figs": {
+     "deal": "\u20b91,16,07,375",
+     "p5": "\u20b910,19,070",
+     "account": "\u20b96,79,380",
+     "billed": "\u20b992,06,135",
+     "received": "\u20b917,05,244",
+     "other_received": "\u20b96,794",
+     "waived": "\u20b90",
+     "due": "\u20b975,00,891",
+     "advance": "\u20b90",
+     "net": "\u20b975,00,891",
+     "bookings-0": "Tower C\nBK-2627-3244 \u00b7 C-402 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b927,44,695\nDeal value\n\u20b968,20,975\nTotal deal\n\u20b968,20,975\nP5 mode\n\u20b910,19,070\nAccount\n\u20b96,79,380\nBilling\nPlan billed pct\n100%\nBills raised\n\u20b968,20,975\nReceived\nPlan received pct\n25%\nReceived\n\u20b917,05,244\nOther charges received\n\u20b96,794\nAccount received\n\u20b96,79,380\nP5 mode received\n\u20b910,19,070\nDue\nWaived\n\u20b90\nBalance due\n\u20b951,15,731\nAdvance held\n\u20b90\nNet position\n\u20b951,15,731\nAccount due\n\u20b920,38,140\nOther due\n\u20b920,381\nP5 mode due\n\u20b930,57,210\nOther\nP5 mode\n\u20b940,76,280",
+     "bookings-0-seg-deal": "Deal\nAgreement value\n\u20b927,44,695\nDeal value\n\u20b968,20,975\nTotal deal\n\u20b968,20,975\nP5 mode\n\u20b910,19,070\nAccount\n\u20b96,79,380",
+     "bookings-0-agreement_value": "\u20b927,44,695",
+     "bookings-0-deal_value": "\u20b968,20,975",
+     "bookings-0-deal": "\u20b968,20,975",
+     "bookings-0-p5": "\u20b910,19,070",
+     "bookings-0-account": "\u20b96,79,380",
+     "bookings-0-seg-billing": "Billing\nPlan billed pct\n100%\nBills raised\n\u20b968,20,975",
+     "bookings-0-plan_billed_pct": "100%",
+     "bookings-0-billed": "\u20b968,20,975",
+     "bookings-0-seg-received": "Received\nPlan received pct\n25%\nReceived\n\u20b917,05,244\nOther charges received\n\u20b96,794\nAccount received\n\u20b96,79,380\nP5 mode received\n\u20b910,19,070",
+     "bookings-0-plan_received_pct": "25%",
+     "bookings-0-received": "\u20b917,05,244",
+     "bookings-0-other_received": "\u20b96,794",
+     "bookings-0-account_received": "\u20b96,79,380",
+     "bookings-0-p5_received": "\u20b910,19,070",
+     "bookings-0-seg-due": "Due\nWaived\n\u20b90\nBalance due\n\u20b951,15,731\nAdvance held\n\u20b90\nNet position\n\u20b951,15,731\nAccount due\n\u20b920,38,140\nOther due\n\u20b920,381\nP5 mode due\n\u20b930,57,210",
+     "bookings-0-waived": "\u20b90",
+     "bookings-0-due": "\u20b951,15,731",
+     "bookings-0-advance": "\u20b90",
+     "bookings-0-net": "\u20b951,15,731",
+     "bookings-0-account_due": "\u20b920,38,140",
+     "bookings-0-other_due": "\u20b920,381",
+     "bookings-0-p5_due": "\u20b930,57,210",
+     "bookings-0-seg-other": "Other\nP5 mode\n\u20b940,76,280",
+     "bookings-0-p5_mode": "\u20b940,76,280",
+     "bookings-1": "Tower C\nBK-2627-3288 \u00b7 C-404 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b920,30,120\nDeal value\n\u20b947,86,400\nTotal deal\n\u20b947,86,400\nP5 mode\n\u20b90\nAccount\n\u20b90\nBilling\nPlan billed pct\n49.8%\nBills raised\n\u20b923,85,160\nReceived\nPlan received pct\n0%\nReceived\n\u20b90\nOther charges received\n\u20b90\nAccount received\n\u20b90\nP5 mode received\n\u20b90\nDue\nWaived\n\u20b90\nBalance due\n\u20b923,85,160\nAdvance held\n\u20b90\nNet position\n\u20b923,85,160\nAccount due\n\u20b92,01,002\nOther due\n\u20b92,010\nP5 mode due\n\u20b921,82,148\nOther\nP5 mode\n\u20b927,56,280",
+     "bookings-1-seg-deal": "Deal\nAgreement value\n\u20b920,30,120\nDeal value\n\u20b947,86,400\nTotal deal\n\u20b947,86,400\nP5 mode\n\u20b90\nAccount\n\u20b90",
+     "bookings-1-agreement_value": "\u20b920,30,120",
+     "bookings-1-deal_value": "\u20b947,86,400",
+     "bookings-1-deal": "\u20b947,86,400",
+     "bookings-1-p5": "\u20b90",
+     "bookings-1-account": "\u20b90",
+     "bookings-1-seg-billing": "Billing\nPlan billed pct\n49.8%\nBills raised\n\u20b923,85,160",
+     "bookings-1-plan_billed_pct": "49.8%",
+     "bookings-1-billed": "\u20b923,85,160",
+     "bookings-1-seg-received": "Received\nPlan received pct\n0%\nReceived\n\u20b90\nOther charges received\n\u20b90\nAccount received\n\u20b90\nP5 mode received\n\u20b90",
+     "bookings-1-plan_received_pct": "0%",
+     "bookings-1-received": "\u20b90",
+     "bookings-1-other_received": "\u20b90",
+     "bookings-1-account_received": "\u20b90",
+     "bookings-1-p5_received": "\u20b90",
+     "bookings-1-seg-due": "Due\nWaived\n\u20b90\nBalance due\n\u20b923,85,160\nAdvance held\n\u20b90\nNet position\n\u20b923,85,160\nAccount due\n\u20b92,01,002\nOther due\n\u20b92,010\nP5 mode due\n\u20b921,82,148",
+     "bookings-1-waived": "\u20b90",
+     "bookings-1-due": "\u20b923,85,160",
+     "bookings-1-advance": "\u20b90",
+     "bookings-1-net": "\u20b923,85,160",
+     "bookings-1-account_due": "\u20b92,01,002",
+     "bookings-1-other_due": "\u20b92,010",
+     "bookings-1-p5_due": "\u20b921,82,148",
+     "bookings-1-seg-other": "Other\nP5 mode\n\u20b927,56,280",
+     "bookings-1-p5_mode": "\u20b927,56,280"
+    }
+   },
+   "report-row-4": {
+    "title": "ZZ App Test 6",
+    "figs": {
+     "deal": "\u20b974,54,800",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b974,54,800",
+     "received": "\u20b90",
+     "other_received": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b974,54,800",
+     "advance": "\u20b90",
+     "net": "\u20b974,54,800",
+     "bookings-0": "Tower C\nBK-2627-3380 \u00b7 C-1103 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b974,37,990\nDeal value\n\u20b974,37,990\nTotal deal\n\u20b974,54,800\nP5 mode\n\u20b90\nAccount\n\u20b90\nBilling\nPlan billed pct\n100%\nBills raised\n\u20b974,54,800\nReceived\nPlan received pct\n0%\nReceived\n\u20b90\nOther charges received\n\u20b90\nAccount received\n\u20b90\nP5 mode received\n\u20b90\nDue\nWaived\n\u20b90\nBalance due\n\u20b974,54,800\nAdvance held\n\u20b90\nNet position\n\u20b974,54,800\nAccount due\n\u20b970,83,800\nOther due\n\u20b93,71,000\nP5 mode due\n\u20b90\nOther\nP5 mode\n\u20b90",
+     "bookings-0-seg-deal": "Deal\nAgreement value\n\u20b974,37,990\nDeal value\n\u20b974,37,990\nTotal deal\n\u20b974,54,800\nP5 mode\n\u20b90\nAccount\n\u20b90",
+     "bookings-0-agreement_value": "\u20b974,37,990",
+     "bookings-0-deal_value": "\u20b974,37,990",
+     "bookings-0-deal": "\u20b974,54,800",
+     "bookings-0-p5": "\u20b90",
+     "bookings-0-account": "\u20b90",
+     "bookings-0-seg-billing": "Billing\nPlan billed pct\n100%\nBills raised\n\u20b974,54,800",
+     "bookings-0-plan_billed_pct": "100%",
+     "bookings-0-billed": "\u20b974,54,800",
+     "bookings-0-seg-received": "Received\nPlan received pct\n0%\nReceived\n\u20b90\nOther charges received\n\u20b90\nAccount received\n\u20b90\nP5 mode received\n\u20b90",
+     "bookings-0-plan_received_pct": "0%",
+     "bookings-0-received": "\u20b90",
+     "bookings-0-other_received": "\u20b90",
+     "bookings-0-account_received": "\u20b90",
+     "bookings-0-p5_received": "\u20b90",
+     "bookings-0-seg-due": "Due\nWaived\n\u20b90\nBalance due\n\u20b974,54,800\nAdvance held\n\u20b90\nNet position\n\u20b974,54,800\nAccount due\n\u20b970,83,800\nOther due\n\u20b93,71,000\nP5 mode due\n\u20b90",
+     "bookings-0-waived": "\u20b90",
+     "bookings-0-due": "\u20b974,54,800",
+     "bookings-0-advance": "\u20b90",
+     "bookings-0-net": "\u20b974,54,800",
+     "bookings-0-account_due": "\u20b970,83,800",
+     "bookings-0-other_due": "\u20b93,71,000",
+     "bookings-0-p5_due": "\u20b90",
+     "bookings-0-seg-other": "Other\nP5 mode\n\u20b90",
+     "bookings-0-p5_mode": "\u20b90"
+    }
+   },
+   "report-row-5": {
+    "title": "Nandini Malhotra",
+    "figs": {
+     "deal": "\u20b91,23,68,220",
+     "p5": "\u20b940,63,350",
+     "account": "\u20b97,09,380",
+     "billed": "\u20b91,03,46,132",
+     "received": "\u20b947,79,824",
+     "other_received": "\u20b97,094",
+     "waived": "\u20b90",
+     "due": "\u20b955,66,308",
+     "advance": "\u20b90",
+     "net": "\u20b955,66,308",
+     "bookings-0": "Tower C\nBK-2526-3867 \u00b7 C-202 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b928,65,895\nDeal value\n\u20b971,22,175\nTotal deal\n\u20b971,22,175\nP5 mode\n\u20b910,64,070\nAccount\n\u20b97,09,380\nBilling\nPlan billed pct\n100%\nBills raised\n\u20b971,22,175\nReceived\nPlan received pct\n25%\nReceived\n\u20b917,80,544\nOther charges received\n\u20b97,094\nAccount received\n\u20b97,09,380\nP5 mode received\n\u20b910,64,070\nDue\nWaived\n\u20b90\nBalance due\n\u20b953,41,631\nAdvance held\n\u20b90\nNet position\n\u20b953,41,631\nAccount due\n\u20b921,28,140\nOther due\n\u20b921,281\nP5 mode due\n\u20b931,92,210\nOther\nP5 mode\n\u20b942,56,280",
+     "bookings-0-seg-deal": "Deal\nAgreement value\n\u20b928,65,895\nDeal value\n\u20b971,22,175\nTotal deal\n\u20b971,22,175\nP5 mode\n\u20b910,64,070\nAccount\n\u20b97,09,380",
+     "bookings-0-agreement_value": "\u20b928,65,895",
+     "bookings-0-deal_value": "\u20b971,22,175",
+     "bookings-0-deal": "\u20b971,22,175",
+     "bookings-0-p5": "\u20b910,64,070",
+     "bookings-0-account": "\u20b97,09,380",
+     "bookings-0-seg-billing": "Billing\nPlan billed pct\n100%\nBills raised\n\u20b971,22,175",
+     "bookings-0-plan_billed_pct": "100%",
+     "bookings-0-billed": "\u20b971,22,175",
+     "bookings-0-seg-received": "Received\nPlan received pct\n25%\nReceived\n\u20b917,80,544\nOther charges received\n\u20b97,094\nAccount received\n\u20b97,09,380\nP5 mode received\n\u20b910,64,070",
+     "bookings-0-plan_received_pct": "25%",
+     "bookings-0-received": "\u20b917,80,544",
+     "bookings-0-other_received": "\u20b97,094",
+     "bookings-0-account_received": "\u20b97,09,380",
+     "bookings-0-p5_received": "\u20b910,64,070",
+     "bookings-0-seg-due": "Due\nWaived\n\u20b90\nBalance due\n\u20b953,41,631\nAdvance held\n\u20b90\nNet position\n\u20b953,41,631\nAccount due\n\u20b921,28,140\nOther due\n\u20b921,281\nP5 mode due\n\u20b931,92,210",
+     "bookings-0-waived": "\u20b90",
+     "bookings-0-due": "\u20b953,41,631",
+     "bookings-0-advance": "\u20b90",
+     "bookings-0-net": "\u20b953,41,631",
+     "bookings-0-account_due": "\u20b921,28,140",
+     "bookings-0-other_due": "\u20b921,281",
+     "bookings-0-p5_due": "\u20b931,92,210",
+     "bookings-0-seg-other": "Other\nP5 mode\n\u20b942,56,280",
+     "bookings-0-p5_mode": "\u20b942,56,280",
+     "bookings-1": "Tower C\nBK-2627-3286 \u00b7 C-804 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b922,46,765\nDeal value\n\u20b952,46,045\nTotal deal\n\u20b952,46,045\nP5 mode\n\u20b929,99,280\nAccount\n\u20b90\nBilling\nPlan billed pct\n61.5%\nBills raised\n\u20b932,23,957\nReceived\nPlan received pct\n57.2%\nReceived\n\u20b929,99,280\nOther charges received\n\u20b90\nAccount received\n\u20b90\nP5 mode received\n\u20b929,99,280\nDue\nWaived\n\u20b90\nBalance due\n\u20b92,24,677\nAdvance held\n\u20b90\nNet position\n\u20b92,24,677\nAccount due\n\u20b92,22,452\nOther due\n\u20b92,225\nP5 mode due\n\u20b90\nOther\nP5 mode\n\u20b929,99,280",
+     "bookings-1-seg-deal": "Deal\nAgreement value\n\u20b922,46,765\nDeal value\n\u20b952,46,045\nTotal deal\n\u20b952,46,045\nP5 mode\n\u20b929,99,280\nAccount\n\u20b90",
+     "bookings-1-agreement_value": "\u20b922,46,765",
+     "bookings-1-deal_value": "\u20b952,46,045",
+     "bookings-1-deal": "\u20b952,46,045",
+     "bookings-1-p5": "\u20b929,99,280",
+     "bookings-1-account": "\u20b90",
+     "bookings-1-seg-billing": "Billing\nPlan billed pct\n61.5%\nBills raised\n\u20b932,23,957",
+     "bookings-1-plan_billed_pct": "61.5%",
+     "bookings-1-billed": "\u20b932,23,957",
+     "bookings-1-seg-received": "Received\nPlan received pct\n57.2%\nReceived\n\u20b929,99,280\nOther charges received\n\u20b90\nAccount received\n\u20b90\nP5 mode received\n\u20b929,99,280",
+     "bookings-1-plan_received_pct": "57.2%",
+     "bookings-1-received": "\u20b929,99,280",
+     "bookings-1-other_received": "\u20b90",
+     "bookings-1-account_received": "\u20b90",
+     "bookings-1-p5_received": "\u20b929,99,280",
+     "bookings-1-seg-due": "Due\nWaived\n\u20b90\nBalance due\n\u20b92,24,677\nAdvance held\n\u20b90\nNet position\n\u20b92,24,677\nAccount due\n\u20b92,22,452\nOther due\n\u20b92,225\nP5 mode due\n\u20b90",
+     "bookings-1-waived": "\u20b90",
+     "bookings-1-due": "\u20b92,24,677",
+     "bookings-1-advance": "\u20b90",
+     "bookings-1-net": "\u20b92,24,677",
+     "bookings-1-account_due": "\u20b92,22,452",
+     "bookings-1-other_due": "\u20b92,225",
+     "bookings-1-p5_due": "\u20b90",
+     "bookings-1-seg-other": "Other\nP5 mode\n\u20b929,99,280",
+     "bookings-1-p5_mode": "\u20b929,99,280"
+    }
+   },
+   "report-row-6": {
+    "title": "Arun Malhotra",
+    "figs": {
+     "deal": "\u20b975,95,260",
+     "p5": "\u20b913,61,700",
+     "account": "\u20b99,07,800",
+     "billed": "\u20b975,95,260",
+     "received": "\u20b922,81,604",
+     "other_received": "\u20b912,104",
+     "waived": "\u20b90",
+     "due": "\u20b953,13,656",
+     "advance": "\u20b90",
+     "net": "\u20b953,13,656",
+     "bookings-0": "Tower C\nBK-2526-3875 \u00b7 C-1502 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b930,56,260\nDeal value\n\u20b975,95,260\nTotal deal\n\u20b975,95,260\nP5 mode\n\u20b913,61,700\nAccount\n\u20b99,07,800\nBilling\nPlan billed pct\n100%\nBills raised\n\u20b975,95,260\nReceived\nPlan received pct\n30%\nReceived\n\u20b922,81,604\nOther charges received\n\u20b912,104\nAccount received\n\u20b99,07,800\nP5 mode received\n\u20b913,61,700\nDue\nWaived\n\u20b90\nBalance due\n\u20b953,13,656\nAdvance held\n\u20b90\nNet position\n\u20b953,13,656\nAccount due\n\u20b921,18,200\nOther due\n\u20b918,156\nP5 mode due\n\u20b931,77,300\nOther\nP5 mode\n\u20b945,39,000",
+     "bookings-0-seg-deal": "Deal\nAgreement value\n\u20b930,56,260\nDeal value\n\u20b975,95,260\nTotal deal\n\u20b975,95,260\nP5 mode\n\u20b913,61,700\nAccount\n\u20b99,07,800",
+     "bookings-0-agreement_value": "\u20b930,56,260",
+     "bookings-0-deal_value": "\u20b975,95,260",
+     "bookings-0-deal": "\u20b975,95,260",
+     "bookings-0-p5": "\u20b913,61,700",
+     "bookings-0-account": "\u20b99,07,800",
+     "bookings-0-seg-billing": "Billing\nPlan billed pct\n100%\nBills raised\n\u20b975,95,260",
+     "bookings-0-plan_billed_pct": "100%",
+     "bookings-0-billed": "\u20b975,95,260",
+     "bookings-0-seg-received": "Received\nPlan received pct\n30%\nReceived\n\u20b922,81,604\nOther charges received\n\u20b912,104\nAccount received\n\u20b99,07,800\nP5 mode received\n\u20b913,61,700",
+     "bookings-0-plan_received_pct": "30%",
+     "bookings-0-received": "\u20b922,81,604",
+     "bookings-0-other_received": "\u20b912,104",
+     "bookings-0-account_received": "\u20b99,07,800",
+     "bookings-0-p5_received": "\u20b913,61,700",
+     "bookings-0-seg-due": "Due\nWaived\n\u20b90\nBalance due\n\u20b953,13,656\nAdvance held\n\u20b90\nNet position\n\u20b953,13,656\nAccount due\n\u20b921,18,200\nOther due\n\u20b918,156\nP5 mode due\n\u20b931,77,300",
+     "bookings-0-waived": "\u20b90",
+     "bookings-0-due": "\u20b953,13,656",
+     "bookings-0-advance": "\u20b90",
+     "bookings-0-net": "\u20b953,13,656",
+     "bookings-0-account_due": "\u20b921,18,200",
+     "bookings-0-other_due": "\u20b918,156",
+     "bookings-0-p5_due": "\u20b931,77,300",
+     "bookings-0-seg-other": "Other\nP5 mode\n\u20b945,39,000",
+     "bookings-0-p5_mode": "\u20b945,39,000"
+    }
+   },
+   "report-row-7": {
+    "title": "Amit Jha",
+    "figs": {
+     "deal": "\u20b973,04,100",
+     "p5": "\u20b913,09,500",
+     "account": "\u20b98,73,000",
+     "billed": "\u20b973,04,100",
+     "received": "\u20b921,89,775",
+     "other_received": "\u20b97,275",
+     "waived": "\u20b90",
+     "due": "\u20b951,14,325",
+     "advance": "\u20b90",
+     "net": "\u20b951,14,325",
+     "bookings-0": "Tower C\nBK-2627-3243 \u00b7 C-301 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b929,39,100\nDeal value\n\u20b973,04,100\nTotal deal\n\u20b973,04,100\nP5 mode\n\u20b913,09,500\nAccount\n\u20b98,73,000\nBilling\nPlan billed pct\n100%\nBills raised\n\u20b973,04,100\nReceived\nPlan received pct\n30%\nReceived\n\u20b921,89,775\nOther charges received\n\u20b97,275\nAccount received\n\u20b98,73,000\nP5 mode received\n\u20b913,09,500\nDue\nWaived\n\u20b90\nBalance due\n\u20b951,14,325\nAdvance held\n\u20b90\nNet position\n\u20b951,14,325\nAccount due\n\u20b920,37,000\nOther due\n\u20b921,825\nP5 mode due\n\u20b930,55,500\nOther\nP5 mode\n\u20b943,65,000",
+     "bookings-0-seg-deal": "Deal\nAgreement value\n\u20b929,39,100\nDeal value\n\u20b973,04,100\nTotal deal\n\u20b973,04,100\nP5 mode\n\u20b913,09,500\nAccount\n\u20b98,73,000",
+     "bookings-0-agreement_value": "\u20b929,39,100",
+     "bookings-0-deal_value": "\u20b973,04,100",
+     "bookings-0-deal": "\u20b973,04,100",
+     "bookings-0-p5": "\u20b913,09,500",
+     "bookings-0-account": "\u20b98,73,000",
+     "bookings-0-seg-billing": "Billing\nPlan billed pct\n100%\nBills raised\n\u20b973,04,100",
+     "bookings-0-plan_billed_pct": "100%",
+     "bookings-0-billed": "\u20b973,04,100",
+     "bookings-0-seg-received": "Received\nPlan received pct\n30%\nReceived\n\u20b921,89,775\nOther charges received\n\u20b97,275\nAccount received\n\u20b98,73,000\nP5 mode received\n\u20b913,09,500",
+     "bookings-0-plan_received_pct": "30%",
+     "bookings-0-received": "\u20b921,89,775",
+     "bookings-0-other_received": "\u20b97,275",
+     "bookings-0-account_received": "\u20b98,73,000",
+     "bookings-0-p5_received": "\u20b913,09,500",
+     "bookings-0-seg-due": "Due\nWaived\n\u20b90\nBalance due\n\u20b951,14,325\nAdvance held\n\u20b90\nNet position\n\u20b951,14,325\nAccount due\n\u20b920,37,000\nOther due\n\u20b921,825\nP5 mode due\n\u20b930,55,500",
+     "bookings-0-waived": "\u20b90",
+     "bookings-0-due": "\u20b951,14,325",
+     "bookings-0-advance": "\u20b90",
+     "bookings-0-net": "\u20b951,14,325",
+     "bookings-0-account_due": "\u20b920,37,000",
+     "bookings-0-other_due": "\u20b921,825",
+     "bookings-0-p5_due": "\u20b930,55,500",
+     "bookings-0-seg-other": "Other\nP5 mode\n\u20b943,65,000",
+     "bookings-0-p5_mode": "\u20b943,65,000"
+    }
+   },
+   "report-row-8": {
+    "title": "ZZ App Test 7",
+    "figs": {
+     "deal": "\u20b950,87,250",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b950,87,250",
+     "received": "\u20b90",
+     "other_received": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b950,87,250",
+     "advance": "\u20b90",
+     "net": "\u20b950,87,250",
+     "bookings-0": "Tower C\nBK-2627-3381 \u00b7 C-1202 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b950,87,250\nDeal value\n\u20b950,87,250\nTotal deal\n\u20b950,87,250\nP5 mode\n\u20b90\nAccount\n\u20b90\nBilling\nPlan billed pct\n100%\nBills raised\n\u20b950,87,250\nReceived\nPlan received pct\n0%\nReceived\n\u20b90\nOther charges received\n\u20b90\nAccount received\n\u20b90\nP5 mode received\n\u20b90\nDue\nWaived\n\u20b90\nBalance due\n\u20b950,87,250\nAdvance held\n\u20b90\nNet position\n\u20b950,87,250\nAccount due\n\u20b948,45,000\nOther due\n\u20b92,42,250\nP5 mode due\n\u20b90\nOther\nP5 mode\n\u20b90",
+     "bookings-0-seg-deal": "Deal\nAgreement value\n\u20b950,87,250\nDeal value\n\u20b950,87,250\nTotal deal\n\u20b950,87,250\nP5 mode\n\u20b90\nAccount\n\u20b90",
+     "bookings-0-agreement_value": "\u20b950,87,250",
+     "bookings-0-deal_value": "\u20b950,87,250",
+     "bookings-0-deal": "\u20b950,87,250",
+     "bookings-0-p5": "\u20b90",
+     "bookings-0-account": "\u20b90",
+     "bookings-0-seg-billing": "Billing\nPlan billed pct\n100%\nBills raised\n\u20b950,87,250",
+     "bookings-0-plan_billed_pct": "100%",
+     "bookings-0-billed": "\u20b950,87,250",
+     "bookings-0-seg-received": "Received\nPlan received pct\n0%\nReceived\n\u20b90\nOther charges received\n\u20b90\nAccount received\n\u20b90\nP5 mode received\n\u20b90",
+     "bookings-0-plan_received_pct": "0%",
+     "bookings-0-received": "\u20b90",
+     "bookings-0-other_received": "\u20b90",
+     "bookings-0-account_received": "\u20b90",
+     "bookings-0-p5_received": "\u20b90",
+     "bookings-0-seg-due": "Due\nWaived\n\u20b90\nBalance due\n\u20b950,87,250\nAdvance held\n\u20b90\nNet position\n\u20b950,87,250\nAccount due\n\u20b948,45,000\nOther due\n\u20b92,42,250\nP5 mode due\n\u20b90",
+     "bookings-0-waived": "\u20b90",
+     "bookings-0-due": "\u20b950,87,250",
+     "bookings-0-advance": "\u20b90",
+     "bookings-0-net": "\u20b950,87,250",
+     "bookings-0-account_due": "\u20b948,45,000",
+     "bookings-0-other_due": "\u20b92,42,250",
+     "bookings-0-p5_due": "\u20b90",
+     "bookings-0-seg-other": "Other\nP5 mode\n\u20b90",
+     "bookings-0-p5_mode": "\u20b90"
+    }
+   },
+   "report-row-9": {
+    "title": "Vikash Jha",
+    "figs": {
+     "deal": "\u20b983,26,674",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b949,96,004",
+     "received": "\u20b94,976",
+     "other_received": "\u20b94,976",
+     "waived": "\u20b90",
+     "due": "\u20b949,91,028",
+     "advance": "\u20b90",
+     "net": "\u20b949,91,028",
+     "bookings-0": "Tower B\nBK-2627-3247 \u00b7 B-601 \u00b7 Shree Ganesh Heights \u00b7 Active \u00b7 Signed\nDeal\nAgreement value\n\u20b933,50,574\nDeal value\n\u20b983,26,674\nTotal deal\n\u20b983,26,674\nP5 mode\n\u20b90\nAccount\n\u20b90\nBilling\nPlan billed pct\n60%\nBills raised\n\u20b949,96,004\nReceived\nPlan received pct\n0.1%\nReceived\n\u20b94,976\nOther charges received\n\u20b94,976\nAccount received\n\u20b90\nP5 mode received\n\u20b90\nDue\nWaived\n\u20b90\nBalance due\n\u20b949,91,028\nAdvance held\n\u20b90\nNet position\n\u20b949,91,028\nAccount due\n\u20b919,90,440\nOther due\n\u20b914,928\nP5 mode due\n\u20b929,85,660\nOther\nP5 mode\n\u20b949,76,100",
+     "bookings-0-seg-deal": "Deal\nAgreement value\n\u20b933,50,574\nDeal value\n\u20b983,26,674\nTotal deal\n\u20b983,26,674\nP5 mode\n\u20b90\nAccount\n\u20b90",
+     "bookings-0-agreement_value": "\u20b933,50,574",
+     "bookings-0-deal_value": "\u20b983,26,674",
+     "bookings-0-deal": "\u20b983,26,674",
+     "bookings-0-p5": "\u20b90",
+     "bookings-0-account": "\u20b90",
+     "bookings-0-seg-billing": "Billing\nPlan billed pct\n60%\nBills raised\n\u20b949,96,004",
+     "bookings-0-plan_billed_pct": "60%",
+     "bookings-0-billed": "\u20b949,96,004",
+     "bookings-0-seg-received": "Received\nPlan received pct\n0.1%\nReceived\n\u20b94,976\nOther charges received\n\u20b94,976\nAccount received\n\u20b90\nP5 mode received\n\u20b90",
+     "bookings-0-plan_received_pct": "0.1%",
+     "bookings-0-received": "\u20b94,976",
+     "bookings-0-other_received": "\u20b94,976",
+     "bookings-0-account_received": "\u20b90",
+     "bookings-0-p5_received": "\u20b90",
+     "bookings-0-seg-due": "Due\nWaived\n\u20b90\nBalance due\n\u20b949,91,028\nAdvance held\n\u20b90\nNet position\n\u20b949,91,028\nAccount due\n\u20b919,90,440\nOther due\n\u20b914,928\nP5 mode due\n\u20b929,85,660",
+     "bookings-0-waived": "\u20b90",
+     "bookings-0-due": "\u20b949,91,028",
+     "bookings-0-advance": "\u20b90",
+     "bookings-0-net": "\u20b949,91,028",
+     "bookings-0-account_due": "\u20b919,90,440",
+     "bookings-0-other_due": "\u20b914,928",
+     "bookings-0-p5_due": "\u20b929,85,660",
+     "bookings-0-seg-other": "Other\nP5 mode\n\u20b949,76,100",
+     "bookings-0-p5_mode": "\u20b949,76,100"
+    }
+   }
+  },
+  "totals": {
+   "report-total-customers-value": "82",
+   "report-total-bookings-value": "88",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-advance_holders-value": "8",
+   "report-total-family-value": "1",
+   "report-total-active-value": "87"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "inv-1/company": {
+  "rows": {},
+  "totals": {
+   "report-total-available-value": "147",
+   "report-total-total-value": "238",
+   "report-total-hold-value": "0",
+   "report-total-booked-value": "87",
+   "report-total-sold-value": "1",
+   "report-total-blocked-value": "2",
+   "report-total-not_for_sale-value": "1",
+   "report-total-landowner-value": "1"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "inv-1/project": {
+  "rows": {
+   "report-row-1": {
+    "title": "2022-01",
+    "figs": {
+     "towers-0": "TOWER B\nFloors\n6\n5\n4\n3\n2\n1",
+     "towers-0-floors-0": "6",
+     "towers-0-floors-1": "5",
+     "towers-0-floors-2": "4",
+     "towers-0-floors-3": "3",
+     "towers-0-floors-4": "2",
+     "towers-0-floors-5": "1"
+    }
+   },
+   "report-row-2": {
+    "title": "GGV",
+    "figs": {
+     "towers-0": "Villa Block P (Premium)\nFloors\n1",
+     "towers-0-floors-0": "1",
+     "towers-1": "Villa Block V\nFloors\n1",
+     "towers-1-floors-0": "1"
+    }
+   },
+   "report-row-3": {
+    "title": "SGH",
+    "figs": {
+     "towers-0": "Tower A\nFloors\n8\n7\n6\n5\n4\n3\n2\n1",
+     "towers-0-floors-0": "8",
+     "towers-0-floors-1": "7",
+     "towers-0-floors-2": "6",
+     "towers-0-floors-3": "5",
+     "towers-0-floors-4": "4",
+     "towers-0-floors-5": "3",
+     "towers-0-floors-6": "2",
+     "towers-0-floors-7": "1",
+     "towers-1": "Tower B\nFloors\n8\n7\n6\n5\n4\n3\n2\n1",
+     "towers-1-floors-0": "8",
+     "towers-1-floors-1": "7",
+     "towers-1-floors-2": "6",
+     "towers-1-floors-3": "5",
+     "towers-1-floors-4": "4",
+     "towers-1-floors-5": "3",
+     "towers-1-floors-6": "2",
+     "towers-1-floors-7": "1",
+     "towers-2": "Tower C\nFloors\n16\n15\n14\n12\n11\n10\n9\n8\n6\n5\n4\n3\n2\n1",
+     "towers-2-floors-0": "16",
+     "towers-2-floors-1": "15",
+     "towers-2-floors-2": "14",
+     "towers-2-floors-3": "12",
+     "towers-2-floors-4": "11",
+     "towers-2-floors-5": "10",
+     "towers-2-floors-6": "9",
+     "towers-2-floors-7": "8",
+     "towers-2-floors-8": "6",
+     "towers-2-floors-9": "5",
+     "towers-2-floors-10": "4",
+     "towers-2-floors-11": "3",
+     "towers-2-floors-12": "2",
+     "towers-2-floors-13": "1",
+     "towers-3": "tscheck-a4 Tower\nFloors\n2\n1",
+     "towers-3-floors-0": "2",
+     "towers-3-floors-1": "1"
+    }
+   },
+   "report-row-4": {
+    "title": "YE",
+    "figs": {
+     "towers-0": "Orion\nFloors\n12\n11\n10\n9\n8\n7\n6\n5\n4\n3\n2\n1",
+     "towers-0-floors-0": "12",
+     "towers-0-floors-1": "11",
+     "towers-0-floors-2": "10",
+     "towers-0-floors-3": "9",
+     "towers-0-floors-4": "8",
+     "towers-0-floors-5": "7",
+     "towers-0-floors-6": "6",
+     "towers-0-floors-7": "5",
+     "towers-0-floors-8": "4",
+     "towers-0-floors-9": "3",
+     "towers-0-floors-10": "2",
+     "towers-0-floors-11": "1"
+    }
+   }
+  },
+  "totals": {
+   "report-total-available-value": "147",
+   "report-total-total-value": "238",
+   "report-total-hold-value": "0",
+   "report-total-booked-value": "87",
+   "report-total-sold-value": "1",
+   "report-total-blocked-value": "2",
+   "report-total-not_for_sale-value": "1",
+   "report-total-landowner-value": "1"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "inv-1/tower": {
+  "rows": {
+   "report-row-1": {
+    "title": "TOWER B",
+    "figs": {
+     "total": "48",
+     "Available": "48",
+     "Hold": "0",
+     "Booked": "0",
+     "Sold": "0",
+     "Blocked": "0",
+     "Not for sale": "0",
+     "pct.Available": "100%",
+     "pct.Hold": "0%",
+     "pct.Booked": "0%",
+     "pct.Sold": "0%",
+     "pct.Blocked": "0%",
+     "pct.Not for sale": "0%"
+    }
+   },
+   "report-row-2": {
+    "title": "Villa Block P (Premium)",
+    "figs": {
+     "total": "6",
+     "Available": "6",
+     "Hold": "0",
+     "Booked": "0",
+     "Sold": "0",
+     "Blocked": "0",
+     "Not for sale": "0",
+     "pct.Available": "100%",
+     "pct.Hold": "0%",
+     "pct.Booked": "0%",
+     "pct.Sold": "0%",
+     "pct.Blocked": "0%",
+     "pct.Not for sale": "0%"
+    }
+   },
+   "report-row-3": {
+    "title": "Villa Block V",
+    "figs": {
+     "total": "12",
+     "Available": "0",
+     "Hold": "0",
+     "Booked": "11",
+     "Sold": "1",
+     "Blocked": "0",
+     "Not for sale": "0",
+     "pct.Available": "0%",
+     "pct.Hold": "0%",
+     "pct.Booked": "91.7%",
+     "pct.Sold": "8.3%",
+     "pct.Blocked": "0%",
+     "pct.Not for sale": "0%"
+    }
+   },
+   "report-row-4": {
+    "title": "Tower A",
+    "figs": {
+     "total": "32",
+     "Available": "12",
+     "Hold": "0",
+     "Booked": "20",
+     "Sold": "0",
+     "Blocked": "0",
+     "Not for sale": "0",
+     "pct.Available": "37.5%",
+     "pct.Hold": "0%",
+     "pct.Booked": "62.5%",
+     "pct.Sold": "0%",
+     "pct.Blocked": "0%",
+     "pct.Not for sale": "0%"
+    }
+   },
+   "report-row-5": {
+    "title": "Tower B",
+    "figs": {
+     "total": "32",
+     "Available": "14",
+     "Hold": "0",
+     "Booked": "15",
+     "Sold": "0",
+     "Blocked": "2",
+     "Not for sale": "1",
+     "pct.Available": "43.8%",
+     "pct.Hold": "0%",
+     "pct.Booked": "46.9%",
+     "pct.Sold": "0%",
+     "pct.Blocked": "6.2%",
+     "pct.Not for sale": "3.1%"
+    }
+   },
+   "report-row-6": {
+    "title": "Tower C",
+    "figs": {
+     "total": "56",
+     "Available": "15",
+     "Hold": "0",
+     "Booked": "41",
+     "Sold": "0",
+     "Blocked": "0",
+     "Not for sale": "0",
+     "pct.Available": "26.8%",
+     "pct.Hold": "0%",
+     "pct.Booked": "73.2%",
+     "pct.Sold": "0%",
+     "pct.Blocked": "0%",
+     "pct.Not for sale": "0%"
+    }
+   },
+   "report-row-7": {
+    "title": "tscheck-a4 Tower",
+    "figs": {
+     "total": "4",
+     "Available": "4",
+     "Hold": "0",
+     "Booked": "0",
+     "Sold": "0",
+     "Blocked": "0",
+     "Not for sale": "0",
+     "pct.Available": "100%",
+     "pct.Hold": "0%",
+     "pct.Booked": "0%",
+     "pct.Sold": "0%",
+     "pct.Blocked": "0%",
+     "pct.Not for sale": "0%"
+    }
+   },
+   "report-row-8": {
+    "title": "Orion",
+    "figs": {
+     "total": "48",
+     "Available": "48",
+     "Hold": "0",
+     "Booked": "0",
+     "Sold": "0",
+     "Blocked": "0",
+     "Not for sale": "0",
+     "pct.Available": "100%",
+     "pct.Hold": "0%",
+     "pct.Booked": "0%",
+     "pct.Sold": "0%",
+     "pct.Blocked": "0%",
+     "pct.Not for sale": "0%"
+    }
+   }
+  },
+  "totals": {
+   "report-total-available-value": "147",
+   "report-total-total-value": "238",
+   "report-total-hold-value": "0",
+   "report-total-booked-value": "87",
+   "report-total-sold-value": "1",
+   "report-total-blocked-value": "2",
+   "report-total-not_for_sale-value": "1",
+   "report-total-landowner-value": "1"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "inv-1/flat": {
+  "rows": {
+   "report-row-1": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b90",
+     "price": "\u20b91,00,00,000",
+     "floor_no": "1",
+     "area": "2,400"
+    }
+   },
+   "report-row-2": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b90",
+     "price": "\u20b91,00,00,000",
+     "floor_no": "1",
+     "area": "2,400"
+    }
+   },
+   "report-row-3": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b90",
+     "price": "\u20b91,00,00,000",
+     "floor_no": "1",
+     "area": "2,400"
+    }
+   },
+   "report-row-4": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b90",
+     "price": "\u20b91,00,00,000",
+     "floor_no": "1",
+     "area": "2,400"
+    }
+   },
+   "report-row-5": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b90",
+     "price": "\u20b91,00,00,000",
+     "floor_no": "1",
+     "area": "2,400"
+    }
+   },
+   "report-row-6": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b90",
+     "price": "\u20b91,00,00,000",
+     "floor_no": "1",
+     "area": "2,400"
+    }
+   },
+   "report-row-7": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b985,00,000",
+     "floor_no": "1",
+     "area": "1,250",
+     "flat_value": "\u20b985,00,000",
+     "parking": "\u20b95,00,000",
+     "maintenance": "\u20b92,00,000",
+     "other_costs": "\u20b90",
+     "total_before_gst": "\u20b992,00,000"
+    }
+   },
+   "report-row-8": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b947,50,000",
+     "floor_no": "1",
+     "area": "1,250"
+    }
+   },
+   "report-row-9": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b947,50,000",
+     "floor_no": "1",
+     "area": "1,250"
+    }
+   },
+   "report-row-10": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b985,00,000",
+     "floor_no": "1",
+     "area": "1,250",
+     "flat_value": "\u20b985,00,000",
+     "parking": "\u20b95,00,000",
+     "maintenance": "\u20b92,00,000",
+     "other_costs": "\u20b90",
+     "total_before_gst": "\u20b992,00,000"
+    }
+   },
+   "report-row-11": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b985,00,000",
+     "floor_no": "2",
+     "area": "1,250",
+     "flat_value": "\u20b985,00,000",
+     "parking": "\u20b95,00,000",
+     "maintenance": "\u20b92,00,000",
+     "other_costs": "\u20b90",
+     "total_before_gst": "\u20b992,00,000"
+    }
+   },
+   "report-row-12": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b960,00,000",
+     "floor_no": "2",
+     "area": "1,250",
+     "flat_value": "\u20b960,00,000",
+     "parking": "\u20b93,00,000",
+     "maintenance": "\u20b91,00,000",
+     "other_costs": "\u20b90",
+     "total_before_gst": "\u20b964,00,000"
+    }
+   },
+   "report-row-13": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b960,00,000",
+     "floor_no": "2",
+     "area": "1,250",
+     "flat_value": "\u20b960,00,000",
+     "parking": "\u20b93,00,000",
+     "maintenance": "\u20b91,00,000",
+     "other_costs": "\u20b90",
+     "total_before_gst": "\u20b964,00,000"
+    }
+   },
+   "report-row-14": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b960,00,000",
+     "floor_no": "2",
+     "area": "1,250",
+     "flat_value": "\u20b960,00,000",
+     "parking": "\u20b93,00,000",
+     "maintenance": "\u20b91,00,000",
+     "other_costs": "\u20b90",
+     "total_before_gst": "\u20b964,00,000"
+    }
+   },
+   "report-row-15": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b947,50,000",
+     "floor_no": "3",
+     "area": "1,250"
+    }
+   },
+   "report-row-16": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b947,50,000",
+     "floor_no": "3",
+     "area": "1,250"
+    }
+   },
+   "report-row-17": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b947,50,000",
+     "floor_no": "3",
+     "area": "1,250"
+    }
+   },
+   "report-row-18": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b985,00,000",
+     "floor_no": "3",
+     "area": "1,250",
+     "flat_value": "\u20b985,00,000",
+     "parking": "\u20b95,00,000",
+     "maintenance": "\u20b92,00,000",
+     "other_costs": "\u20b90",
+     "total_before_gst": "\u20b992,00,000"
+    }
+   },
+   "report-row-19": {
+    "title": "\u2014",
+    "figs": {
+     "rate": "\u20b93,800",
+     "price": "\u20b960,00,000",
+     "floor_no": "4",
+     "area": "1,250",
+     "flat_value": "\u20b960,00,000",
+     "parking": "\u20b93,00,000",
+     "maintenance": "\u20b91,00,000",
+     "other_costs": "\u20b90",
+     "total_before_gst": "\u20b964,00,000"
+    }
+   }
+  },
+  "totals": {
+   "report-total-available-value": "147",
+   "report-total-total-value": "238",
+   "report-total-hold-value": "0",
+   "report-total-booked-value": "87",
+   "report-total-sold-value": "1",
+   "report-total-blocked-value": "2",
+   "report-total-not_for_sale-value": "1",
+   "report-total-landowner-value": "1"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ }
+}

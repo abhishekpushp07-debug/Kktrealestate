@@ -1,0 +1,10 @@
+{
+ "normal": {
+  "moving": true,
+  "transforms": 10
+ },
+ "reduce": {
+  "moving": false,
+  "transforms": 4
+ }
+}

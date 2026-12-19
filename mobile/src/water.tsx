@@ -49,6 +49,9 @@ export function WaterBox(p: Props) {
         colors={["rgba(255,255,255,0.16)", "rgba(255,255,255,0)"]}
         style={[styles.gloss, { height: p.h * 0.38 }]}
       />
+      {/* AP-UI6: the clear glass slab: a bottom edge catching light and a thin glass floor reflection */}
+      <LinearGradient colors={["rgba(127,231,255,0)", "rgba(127,231,255,0.16)"]} style={[styles.floor, { height: p.h * 0.22 }]} />
+      <View style={styles.floorLine} />
       <Rim {...p} />
     </View>
   );
@@ -103,7 +106,9 @@ function Body(p: Props) {
             </Grad>
           </Defs>
           <Path d={curve.fill} fill="url(#meniscus)" />
-          <Path d={curve.line} stroke="#FFFFFF" strokeOpacity={0.9} strokeWidth={1.4} fill="none" />
+          {/* AP-UI6: r2's glowing waterline: a soft cyan glow under a bright white line */}
+          <Path d={curve.line} stroke="#7FE7FF" strokeOpacity={0.45} strokeWidth={5} fill="none" />
+          <Path d={curve.line} stroke="#FFFFFF" strokeOpacity={0.95} strokeWidth={1.6} fill="none" />
         </Svg>
       </Animated.View>
     </Animated.View>
@@ -236,6 +241,8 @@ const styles = StyleSheet.create({
   },
   fill: { width: "100%", height: "100%" },
   gloss: { position: "absolute", top: 0, left: 0, right: 0 },
+  floor: { position: "absolute", bottom: 0, left: 0, right: 0 },
+  floorLine: { position: "absolute", bottom: 1, left: 18, right: 18, height: 1, borderRadius: 1, backgroundColor: "rgba(255,255,255,0.55)" },
   group: { position: "absolute", top: 0, left: 0, right: 0 },
   wave: { position: "absolute", top: 0, left: 0, height: 2 * A + 4 },
   body: { position: "absolute", left: 0, right: 0, overflow: "hidden" },

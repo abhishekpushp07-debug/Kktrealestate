@@ -212,7 +212,7 @@ function Orb({ busy, onPress }: { busy: boolean; onPress: () => void }) {
           />
           <View style={styles.orb}>
             <LinearGradient
-              colors={["#4A5068", "#181A25", "#040406"]}
+              colors={["#B9A6FF", "#6D4BD8", "#24145E"]} // AP-UI6: a clear violet glass bubble with a glowing core
               start={{ x: 0.3, y: 0 }}
               end={{ x: 0.7, y: 1 }}
               style={styles.orbFill}
