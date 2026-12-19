@@ -25,8 +25,8 @@ def verify_password(pw: str, hashed: str) -> bool:
 
 
 # SPD1: bcrypt (~220 ms CPU) runs off the event loop, in a small pool of its own: the loop keeps serving every other
-# request, and a burst of sign-ins can use at most BCRYPT_THREADS cores (the rest stay free for the pages).
-BCRYPT_POOL = ThreadPoolExecutor(max_workers=int(os.environ.get("BCRYPT_THREADS") or "2"), thread_name_prefix="bcrypt")
+# request, and a burst of sign-ins uses at most BCRYPT_THREADS cores (default 1: the same CPU as 12.0.2, never the loop).
+BCRYPT_POOL = ThreadPoolExecutor(max_workers=int(os.environ.get("BCRYPT_THREADS") or "1"), thread_name_prefix="bcrypt")
 
 
 async def run_bcrypt(fn, *a):

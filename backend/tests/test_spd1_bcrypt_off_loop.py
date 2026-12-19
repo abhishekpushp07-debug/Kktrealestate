@@ -88,4 +88,4 @@ def test_a_burst_of_sign_ins_uses_at_most_the_bcrypt_pool(monkeypatch):
         await asyncio.gather(*(P.averify_password("x", "h") for _ in range(8)))
 
     asyncio.run(burst())
-    assert peak == P.BCRYPT_POOL._max_workers == 2  # 10 staff signing in at once leave the other cores to the pages
+    assert peak == P.BCRYPT_POOL._max_workers == 1  # 10 staff signing in at once leave the other cores to the pages
