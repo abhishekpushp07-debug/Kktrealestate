@@ -699,14 +699,18 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
             "health": {"method": "GET", "path": f"{BASE}/health", "auth": "none", "live": True,
                        "response": {"ok": "boolean", "server_time": "datetime", "min_app_version": "string"}},
             "link": {"method": "POST", "path": f"{BASE}/link", "auth": "none", "live": True,
-                     "request": {"company_code": "string", "phone": "string", "pin": "string (the person's own 6-digit website PIN)",
+                     "request": {"company_code": "string", "email": "string (LE1, 12.2.4: the person's website email; any case, spaces trimmed) — send email OR phone",
+                                 "phone": "string (the APK v2 body; still accepted) — send email OR phone",
+                                 "pin": "string (the person's own 6-digit website PIN)",
                                  "device_id": "string (8–128)", "device_name": "string (1–60)"},
                      "response": {"state": "pending", "poll_secret": "string (one time; keep it only until the key arrives)",
                                   "message": "Waiting for the Owner to approve this phone on the website"},
-                     "notes": "Any wrong code, phone or PIN, or a person without Owner app access, answers the same 401 "
-                              "INVALID_CREDENTIALS; 5 wrong PINs lock that company + phone for 15 minutes (423 PIN_LOCKED). "
-                              "More than 10 link requests a minute from one IP → 429 SLOW_DOWN with Retry-After. At most 3 "
-                              "pending requests and 3 linked phones per person (409). A request expires after 24 hours."},
+                     "notes": "Exactly one of email / phone: both or neither → 422 VALIDATION_ERROR. Any wrong part (code, email or "
+                              "phone, PIN, no PIN set, a person without Owner app access) answers the same 401 INVALID_CREDENTIALS "
+                              "(by email: \"Company code, email or PIN is wrong\"); 5 wrong PINs, by email and phone together, lock "
+                              "that person's PIN for 15 minutes (423 PIN_LOCKED). More than 10 link requests a minute from one IP → "
+                              "429 SLOW_DOWN with Retry-After. At most 3 pending requests and 3 linked phones per person (409). A "
+                              "request expires after 24 hours."},
             "link_poll": {"method": "GET", "path": f"{BASE}/link", "auth": "Authorization: Bearer <poll_secret>", "live": True,
                           "response": {"state": "approved", "token": "string (the device key — only on the first poll after approval)",
                                        "message": "string"},

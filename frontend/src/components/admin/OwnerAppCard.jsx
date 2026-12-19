@@ -34,7 +34,14 @@ function Row({ r, kind, canAct, act }) {
           )}
         </p>
         <p className="text-xs text-txt-muted">
-          {r.role} · {when}
+          {r.role}
+          {r.identifier && (
+            <span data-testid={`owner-app-identifier-${r.id}`}>
+              {" "}
+              · {r.identified_by === "email" ? "Email" : "Phone"} {r.identifier}
+            </span>
+          )}{" "}
+          · {when}
           {kind === "linked" &&
             ` · Last seen ${r.last_seen_at ? fmtDateTime(r.last_seen_at) : "—"}`}
           {r.status === "approved" && " · waiting for the phone to collect its key"}
@@ -211,8 +218,8 @@ export function OwnerAppCard() {
         )}
       </div>
       <p className="text-sm text-txt-secondary">
-        A phone links with the person&apos;s company code, phone and website PIN, then waits here
-        for the Owner. How it works is in the owner-app guide (docs/owner-app/README.md).
+        A phone links with the person&apos;s company code, email (or phone) and website PIN, then
+        waits here for the Owner. How it works is in the owner-app guide (docs/owner-app/README.md).
       </p>
       <List
         title="Pending requests"

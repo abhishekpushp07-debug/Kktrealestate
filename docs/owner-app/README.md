@@ -51,9 +51,12 @@
 
 ## 4. Linking a phone (first time only)
 1. On the cover tap "Link this phone".
-2. Enter **company code + phone number + PIN**: the person's website staff login (an Owner, or a partner with their own PIN).
+2. Enter **company code + email + PIN** (LE1, 12.2.4): the person's website email (any case) and their own website staff PIN (an Owner, or a partner with their own PIN).
+   - The older body **company code + phone number + PIN** still works (the installed APK v2). Send email **or** phone: both or neither → `422`.
 3. `POST /link` (with a `device_id` and a `device_name`) answers `pending` and a one-time `poll_secret`. The app shows "Waiting for the Owner to approve this phone on the website".
-   - A wrong code, phone or PIN, or a person whose role lacks Owner app access, all get the same refusal. 5 wrong PINs lock that company + phone for 15 minutes (the website's own PIN lock).
+   - A wrong code, email or phone, or PIN, a person with no PIN set, or a person whose role lacks Owner app access, all get the same refusal (`401 INVALID_CREDENTIALS`; by email "Company code, email or PIN is wrong").
+   - 5 wrong PINs lock that person's PIN for 15 minutes (`423 PIN_LOCKED`, the website's own PIN lock); email and phone tries count together.
+   - The Owner's Pending list on the website shows the person, the email (or masked phone) they used and the device name.
    - More than 10 link requests a minute from one network → `429 SLOW_DOWN`; wait `Retry-After` seconds.
    - A request expires after 24 hours. A person has at most 3 waiting requests and 3 linked phones.
 4. The Owner approves the phone on the website (Settings → Owner app → Pending → Approve).

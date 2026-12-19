@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime, timedelta
 import orjson
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
-from pydantic import Field
+from pydantic import Field, model_validator
 from pymongo import WriteConcern
 
 from core import company_scope as cs
@@ -41,6 +41,7 @@ from utils import StrictModel, client_ip, now_iso, write_audit
 router = APIRouter(prefix="/owner-app/v1", tags=["owner-app"])
 admin = APIRouter(prefix="/owner-app/admin", tags=["owner-app"])
 WRONG = (401, S.WRONG, "INVALID_CREDENTIALS")  # B3's one generic refusal (REQ-1134/1135)
+WRONG_EMAIL = (401, "Company code, email or PIN is wrong", "INVALID_CREDENTIALS")  # LE1: the email body's one refusal
 REVOKED = (401, "This phone is not linked", "LINK_REVOKED")
 NOT_FOUND = (404, "Not found", "NOT_FOUND")
 NO_STORE = {"Cache-Control": "no-store"}
@@ -280,11 +281,35 @@ async def _check(request: Request, home: str, key: str) -> tuple:
 
 
 class LinkIn(StrictModel):
+    """LE1 REQ-1809/1810: company code + EMAIL or PHONE (exactly one) + PIN; the APK v2 phone body is unchanged."""
+
     company_code: str = Field(max_length=12)
-    phone: str = Field(max_length=20)
+    email: str | None = Field(None, max_length=254)
+    phone: str | None = Field(None, max_length=20)
     pin: str = Field(max_length=12)
     device_id: str = Field(min_length=8, max_length=128)
     device_name: str = Field(min_length=1, max_length=60)
+
+    @model_validator(mode="after")
+    def _one_identifier(self):
+        if bool((self.email or "").strip()) == bool((self.phone or "").strip()):
+            raise ValueError("Send your email or your phone number (one of them)")
+        return self
+
+
+def _mask_phone(phone: str | None) -> str:
+    return f"{phone[:2]}••••••{phone[-2:]}" if phone else "—"
+
+
+def _who_asks(home: str, body: LinkIn) -> tuple[dict | None, str, str]:
+    """LE1 REQ-1806: the user query, how the person identified and the identifier the card/history show (never the PIN).
+    Email: trimmed, case-insensitive (users.email is stored lowercase), this company only, never a phone-login placeholder."""
+    if (body.email or "").strip():
+        email = body.email.strip().lower()
+        q = None if email.endswith(S.PLACEHOLDER_DOMAIN) else {"company_id": home, "email": email}
+        return q, "email", email
+    phone = S.norm_phone(body.phone)
+    return (phone and {"company_id": home, "pin_phone": phone}), "phone", _mask_phone(phone)
 
 
 async def _ip_limit(request: Request):
@@ -305,25 +330,28 @@ async def ask_link(body: LinkIn, request: Request):
         return slow
     home, ip = await _home(), client_ip(request)
     c = await S.company_by_code(body.company_code)
+    q, via, ident = _who_asks(home, body)
     if c and c["id"] != home:
-        raise ApiError(*NOT_FOUND)
-    phone = S.norm_phone(body.phone)
-    user = c and phone and await db.users.find_one({"company_id": home, "pin_phone": phone}, {"_id": 0})
+        if via == "phone":
+            raise ApiError(*NOT_FOUND)  # 12.2.3 phone body: unchanged (REQ-1809)
+        c = None  # LE1 REQ-1807: by email, another company's code is just one more wrong part
+    wrong = WRONG_EMAIL if via == "email" else WRONG
+    user = c and q and await db.users.find_one(q, {"_id": 0})
     if not user or not user.get("is_active") or user.get("pin_temp") or not user.get("pin_hash"):
         await S.averify_pin(body.pin, None)  # the same work as a real check, so the answer time says nothing
-        raise ApiError(*WRONG)
+        raise ApiError(*wrong)
     probe = {"id": "-", "person": user.get("name") or "", "device_name": body.device_name,
-             "device_id": body.device_id, "company_id": home, "user_id": user["id"]}  # fmt: skip
+             "device_id": body.device_id, "company_id": home, "user_id": user["id"], "identified_by": via, "identifier": ident}  # fmt: skip
     got = await S.pin_check(user, body.pin, ip)
     if got != "ok":
         await O.history(
             None, "ownerapp.link_refused", probe, ip, reason="locked" if got.startswith("pin_locked") else "wrong PIN"
         )
-        raise ApiError(423, S.LOCKED, "PIN_LOCKED") if got.startswith("pin_locked") else ApiError(*WRONG)
+        raise ApiError(423, S.LOCKED, "PIN_LOCKED") if got.startswith("pin_locked") else ApiError(*wrong)
     eff = await access_of(user)
     if O.PERM not in eff["permissions"]:
         await O.history(None, "ownerapp.link_refused", probe, ip, reason="no Owner app access")
-        raise ApiError(*WRONG)
+        raise ApiError(*wrong)
     await O.expire_old(home, user["id"])
     mine = {"company_id": home, "user_id": user["id"]}
     if await db.owner_app_links.count_documents(mine | {"status": "pending"}) >= O.MAX_PENDING:
@@ -331,7 +359,10 @@ async def ask_link(body: LinkIn, request: Request):
     if await db.owner_app_links.count_documents(mine | {"status": {"$in": list(O.LIVE)}}) >= O.MAX_LINKED:
         raise ApiError(409, "You already have 3 linked phones — unlink one first", "TOO_MANY_LINKED")
     poll = O.new_secret()
-    link = O.new_link(c, user, role_of(user, eff), body.device_id, body.device_name.strip(), poll, ip)
+    link = O.new_link(c, user, role_of(user, eff), body.device_id, body.device_name.strip(), poll, ip) | {
+        "identified_by": via,
+        "identifier": ident,
+    }
     await db.owner_app_links.insert_one(dict(link))
     await O.history(None, "ownerapp.link_asked", link, ip)
     return JSONResponse({"state": "pending", "poll_secret": poll, "message": "Waiting for the Owner to approve this phone on the website"},

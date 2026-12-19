@@ -55,8 +55,9 @@ def _who(actor: dict | None, link: dict) -> dict:
 
 def _after(action: str, link: dict, extra: dict) -> dict:
     """REQ-1150: person, device name and the device id's last 4 — never the key, poll secret or PIN."""
+    how = {"identified_by": link["identified_by"], "identifier": link.get("identifier")} if link.get("identified_by") else {}  # fmt: skip
     return {"title": TITLES[action], "person": link["person"], "device": link["device_name"],
-            "device_id_last4": tail(link["device_id"]), **extra}  # fmt: skip
+            "device_id_last4": tail(link["device_id"]), **how, **extra}  # fmt: skip
 
 
 async def history(actor: dict | None, action: str, link: dict, ip: str = "", **extra):
@@ -88,7 +89,8 @@ async def expire_old(company_id: str, user_id: str | None = None):
 
 
 def row(link: dict) -> dict:
-    keep = ("id", "person", "role", "device_name", "asked_at", "approved_at", "linked_at", "last_seen_at", "status")
+    keep = ("id", "person", "role", "device_name", "asked_at", "approved_at", "linked_at", "last_seen_at", "status",
+            "identified_by", "identifier")  # fmt: skip
     return {k: link.get(k) for k in keep} | {"device_id_last4": tail(link.get("device_id"))}
 
 

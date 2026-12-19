@@ -8902,6 +8902,7 @@
    },
    "LinkIn": {
     "additionalProperties": false,
+    "description": "LE1 REQ-1809/1810: company code + EMAIL or PHONE (exactly one) + PIN; the APK v2 phone body is unchanged.",
     "properties": {
      "company_code": {
       "maxLength": 12,
@@ -8920,10 +8921,29 @@
       "title": "Device Name",
       "type": "string"
      },
+     "email": {
+      "anyOf": [
+       {
+        "maxLength": 254,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
      "phone": {
-      "maxLength": 20,
-      "title": "Phone",
-      "type": "string"
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
      },
      "pin": {
       "maxLength": 12,
@@ -8933,7 +8953,6 @@
     },
     "required": [
      "company_code",
-     "phone",
      "pin",
      "device_id",
      "device_name"
