@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
 from core import company_scope as cs
-from core.passwords import verify_password
+from core.passwords import averify_password
 from core.types import now_iso
 from db import db
 from deps import enforce_rate_limit, get_current_user
@@ -47,7 +47,7 @@ async def save(body: CodesIn, request: Request, user: dict = Depends(owner)):
     await enforce_rate_limit(f"el-set:{user['id']}", 5, 900)
     cid = user["company_id"]
     me = await db.users.find_one({"id": user["id"], "company_id": cid}, {"_id": 0, "password_hash": 1})
-    if not (me or {}).get("password_hash") or not verify_password(body.password, me["password_hash"]):
+    if not (me or {}).get("password_hash") or not await averify_password(body.password, me["password_hash"]):
         raise ApiError(403, "Password is wrong", "WRONG_PASSWORD")
     lock, unlock = body.lock_code, body.unlock_code
     if not re.fullmatch(r"\d{6}", lock) or EL.trivial(lock):
@@ -66,8 +66,8 @@ async def save(body: CodesIn, request: Request, user: dict = Depends(owner)):
             {
                 "$set": {
                     "company_id": cid,
-                    "lock": S.hash_pin(EL._prep(lock)),
-                    "unlock": S.hash_pin(EL._prep(unlock)),
+                    "lock": await S.ahash_pin(EL._prep(lock)),
+                    "unlock": await S.ahash_pin(EL._prep(unlock)),
                     "fp": EL.fingerprint(),
                     "set_at": now_iso(),
                     "set_by": user["id"],

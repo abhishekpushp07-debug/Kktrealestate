@@ -13,7 +13,7 @@ import supa
 from crypto import decrypt_field, mask
 from db import db
 from deps import JWT_ALG, JWT_SECRET, enforce_rate_limit, require
-from routers.auth import _hash_token, hash_password, validate_password_policy, verify_password
+from routers.auth import _hash_token, ahash_password, averify_password, hash_password, validate_password_policy
 from services import emergency_lock as EL
 from services import pdf as _pdf
 from services.filesig import sniff
@@ -185,7 +185,7 @@ async def login(body: LoginIn, request: Request):
         raise ApiError(401, "Invalid phone or password", "INVALID_CREDENTIALS")
     if acc.get("locked_until") and acc["locked_until"] > now_iso():
         raise ApiError(423, "Account locked. Try again later.", "LOCKED")
-    if not verify_password(body.password, acc["password_hash"]):
+    if not await averify_password(body.password, acc["password_hash"]):
         fa = acc.get("failed_attempts", 0) + 1
         upd = {"failed_attempts": fa}
         if fa >= 5:
@@ -272,14 +272,14 @@ async def logout_all(acc: dict = Depends(portal_user)):
 @router.post("/change-password")
 async def change_password(body: ChangePwIn, request: Request, acc: dict = Depends(portal_user)):
     full = await db.portal_accounts.find_one({"id": acc["id"]}, {"_id": 0, "password_hash": 1})
-    if not verify_password(body.current_password, full["password_hash"]):
+    if not await averify_password(body.current_password, full["password_hash"]):
         raise ApiError(400, "Current password is incorrect", "INVALID_CREDENTIALS")
     validate_password_policy(body.new_password)
     await db.portal_accounts.update_one(
         {"id": acc["id"]},
         {
             "$set": {
-                "password_hash": hash_password(body.new_password),
+                "password_hash": await ahash_password(body.new_password),
                 "must_change_password": False,
                 "password_changed_at": now_iso(),
             }
@@ -1510,7 +1510,7 @@ async def portal_enable(customer_id: str, request: Request, user: dict = Depends
             {"id": existing["id"]},
             {
                 "$set": {
-                    "password_hash": hash_password(temp),
+                    "password_hash": await ahash_password(temp),
                     "must_change_password": True,
                     "is_active": True,
                     "failed_attempts": 0,
@@ -1529,7 +1529,7 @@ async def portal_enable(customer_id: str, request: Request, user: dict = Depends
                 **base_doc(user, user["company_id"]),
                 "customer_id": customer_id,
                 "login_phone": phone,
-                "password_hash": hash_password(temp),
+                "password_hash": await ahash_password(temp),
                 "must_change_password": True,
                 "failed_attempts": 0,
                 "locked_until": None,

@@ -67,6 +67,11 @@ def verify_pin(pin: str, hashed: str | None) -> bool:
     return verify_password(pin or "", hashed or _DUMMY_HASH) and bool(hashed)  # constant cost when there is no hash
 
 
+async def ahash_pin(pin: str) -> str:
+    """SPD1: hashing a PIN off the event loop too (bcrypt ~220 ms)."""
+    return await asyncio.to_thread(hash_pin, pin)
+
+
 async def averify_pin(pin: str, hashed: str | None) -> bool:
     """PN1: the same check in a worker thread — bcrypt (~220 ms) releases the GIL, so the API's loop keeps serving."""
     return await asyncio.to_thread(verify_pin, pin, hashed)

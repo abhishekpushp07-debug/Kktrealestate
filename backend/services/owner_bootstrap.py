@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 
 from fastapi import Request
 
-from core.passwords import hash_password, validate_password_policy
+from core.passwords import ahash_password, validate_password_policy
 from db import db
 from utils import base_doc, now_iso
 
@@ -113,7 +113,7 @@ async def ensure_owner() -> str:
         # a copied preview DB on production: the live secrets own this login (password, Super Admin, active)
         await db.users.update_one(
             {"email": email},
-            {"$set": {"password_hash": hash_password(password), "role_id": role["id"], "role_ids": [role["id"]],
+            {"$set": {"password_hash": await ahash_password(password), "role_id": role["id"], "role_ids": [role["id"]],
                       "project_scope": ["*"], "is_active": True, "is_demo": False, "failed_attempts": 0,
                       "locked_until": None, "must_change_password": False, "mfa_enabled": False}},
         )  # fmt: skip
@@ -136,7 +136,7 @@ async def ensure_owner() -> str:
         "phone": None,
         "role_id": role["id"],
         "project_scope": ["*"],
-        "password_hash": hash_password(password),
+        "password_hash": await ahash_password(password),
         "failed_attempts": 0,
         "locked_until": None,
         "is_active": True,
