@@ -1,0 +1,127 @@
+{
+ "q1714_twins": {
+  "views": 42,
+  "cards_compared": 434,
+  "figures_compared": 2140,
+  "tiles_compared": 457,
+  "diffs": [],
+  "history_live_rows_differing": 52,
+  "history_shift": {
+   "history/company": {
+    "new_rows_on_top": null,
+    "rows_matching_in_order": 0
+   },
+   "history/project": {
+    "new_rows_on_top": null,
+    "rows_matching_in_order": 0
+   },
+   "history/tower": {
+    "new_rows_on_top": null,
+    "rows_matching_in_order": 0
+   },
+   "history/customer": {
+    "new_rows_on_top": null,
+    "rows_matching_in_order": 0
+   }
+  },
+  "not_matching_website": {}
+ },
+ "q1713_squeeze": {
+  "360_dark_large": {
+   "views": 42,
+   "cards": 422,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  },
+  "360_dark_normal": {
+   "views": 5,
+   "cards": 26,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  },
+  "360_light_large": {
+   "views": 5,
+   "cards": 26,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  },
+  "360_light_normal": {
+   "views": 42,
+   "cards": 469,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  },
+  "390_dark_large": {
+   "views": 42,
+   "cards": 421,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  },
+  "390_dark_normal": {
+   "views": 5,
+   "cards": 26,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  },
+  "390_light_large": {
+   "views": 5,
+   "cards": 26,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  },
+  "390_light_normal": {
+   "views": 42,
+   "cards": 444,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  },
+  "412_dark_large": {
+   "views": 5,
+   "cards": 26,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  },
+  "412_dark_normal": {
+   "views": 42,
+   "cards": 437,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  },
+  "412_light_large": {
+   "views": 42,
+   "cards": 421,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  },
+  "412_light_normal": {
+   "views": 5,
+   "cards": 26,
+   "findings": 0,
+   "overflow": 0,
+   "errors": [],
+   "examples": []
+  }
+ }
+}

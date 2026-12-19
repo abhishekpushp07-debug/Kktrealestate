@@ -103,9 +103,9 @@ export function Tiles({
   const full = Math.min(width, 760) - 32;
   const half = (full - 10) / 2;
   const room = half - 30; // the tile's text box (padding + border)
-  const fits = (f: Figure) =>
-    f.text.length * TILE * 0.76 * CHAR_EM <= room ||
-    (!!f.short && f.short.length * TILE * CHAR_EM <= room);
+  // AP-RC (JRN-1195): half width only when the full figure fits at full size; else the tile takes the full width
+  const em = (t: string) => [...t].reduce((n, ch) => n + (/[,.\s]/.test(ch) ? 0.3 : CHAR_EM), 0);
+  const fits = (f: Figure) => em(f.text) * TILE <= room;
   return (
     <View style={styles.tiles} testID="report-totals">
       <Glass
@@ -129,12 +129,12 @@ export function Tiles({
             style={styles.glow}
           />
         )}
-        <Text style={styles.heroLabel} numberOfLines={2}>
+        <Text style={styles.heroLabel}>
           {head.label}
         </Text>
         <CountUpFit
           text={head.text}
-          short={head.short}
+          short={null}
           size={34}
           style={styles.tileValue}
           testID={`report-total-${head.key}-value`}
@@ -156,12 +156,12 @@ export function Tiles({
               style={styles.glowThin}
             />
           )}
-          <Text style={styles.tileLabel} numberOfLines={2}>
+          <Text style={styles.tileLabel}>
             {f.label}
           </Text>
           <CountUpFit
             text={f.text}
-            short={f.short}
+            short={null}
             size={TILE}
             style={styles.tileValue}
             testID={`report-total-${f.key}-value`}
@@ -230,6 +230,27 @@ export function Fold({
   );
 }
 
+// AP-RC (REQ-1821): the result card's segments, by each figure's own key (the reports share these field names), in
+// this order; inside a segment the server's order. A key no rule knows goes to "Other", so no figure is ever left out.
+const ORDER = ["Deal", "Billing", "Received", "Due", "Counts", "Progress", "Other"];
+// tested in this order (a "…_due" or "…_received" key belongs there even when it also names the deal part)
+const SEGMENTS: [string, RegExp][] = [
+  ["Billing", /(^|_)billed(_pct)?$|^bills_raised$|^notbilled$|^not_yet_billed$/],
+  ["Received", /(^|_)received(_pct)?$|^account_self$|^home_loan$|^loan$|^amount$|^collected_pct$|^[A-Z][A-Z_]+$/],
+  ["Due", /(^|_)dues?$|^overdue|^d90$|^oldest_age$|^days_overdue$|^band_|^waived$|^advance|^net$|^refunds_owed$/],
+  ["Deal", /^deal|agreement|^p5$|^total_p5$|^account$|^value$|^list_value$|^discount$|^price$|^rate$|^avg_rate$|^value_sold$|^unsold_value$/],
+  ["Counts", /^(n|units|flats|sold|sold_regular|sold_family|hold|remaining|total|available|booked|blocked|not for sale|customers|bookings|sold_pct|floor_no|area|area_sqft)$|^pct\./i],
+  ["Progress", /^(construction_pct|done|n_stages|progress_pct|days_to_sign|changes_total)$/],
+];
+export function segmentsOf(figures: Figure[]): { name: string; figs: Figure[] }[] {
+  const out = ORDER.map((name) => ({ name, figs: [] as Figure[] }));
+  for (const f of figures) {
+    const hit = SEGMENTS.find(([, re]) => re.test(f.key));
+    out[ORDER.indexOf(hit ? hit[0] : "Other")].figs.push(f);
+  }
+  return out.filter((g) => g.figs.length);
+}
+
 // One list row: its title, the other words, every figure, and its sub-rows (two levels deep at most).
 export function Row(p: {
   rid: string;
@@ -260,23 +281,20 @@ export function Row(p: {
         {p.onPress && <Text style={styles.chev}>›</Text>}
       </View>
       {!!words.length && <Text style={styles.words}>{words.join(" · ")}</Text>}
-      {!!figures.length && (
-        <View style={styles.figs}>
-          {figures.map((f) => (
-            <View key={f.key} style={styles.fig}>
-              <Text style={styles.figLabel} numberOfLines={2}>
-                {f.label}
+      {segmentsOf(figures).map((g, gi) => (
+        // AP-RC: one glass card, sections inside it: a hairline + caption, then one field per line (REQ-1822/1823)
+        <View key={g.name} style={[styles.seg, gi > 0 && styles.segRule]} testID={`${p.testID}-seg-${g.name.toLowerCase()}`}>
+          <Text style={styles.segName}>{g.name}</Text>
+          {g.figs.map((f) => (
+            <View key={f.key} style={styles.line}>
+              <Text style={styles.lineLabel}>{f.label}</Text>
+              <Text style={styles.lineValue} accessibilityLabel={f.text} testID={`${p.testID}-${f.key}`}>
+                {f.text}
               </Text>
-              <Fit
-                text={f.text}
-                short={f.short}
-                size={15}
-                testID={`${p.testID}-${f.key}`}
-              />
             </View>
           ))}
         </View>
-      )}
+      ))}
       {depth < 2 &&
         subs.map((s) => (
           <View key={s.key} style={styles.subs}>
@@ -317,8 +335,8 @@ const useStyles = makeStyles((c) => ({
     opacity: 0.85,
   },
   tileValue: { color: c.onGlass },
-  tileLabel: { color: c.onGlassMuted, fontSize: 12, fontWeight: "600" },
-  tileSub: { color: c.onGlassMuted, fontSize: 11 },
+  tileLabel: { color: c.onGlassMuted, fontSize: 14, lineHeight: 19, fontWeight: "600" }, // AP-RC: wraps, never cut
+  tileSub: { color: c.onGlassMuted, fontSize: 14, lineHeight: 19 },
   insights: {
     marginHorizontal: 16,
     marginTop: 12,
@@ -369,22 +387,42 @@ const useStyles = makeStyles((c) => ({
     justifyContent: "space-between",
     gap: 8,
   },
-  title: { color: c.onSurface, fontSize: 15, fontWeight: "700", flex: 1 },
+  title: { color: c.onSurface, fontSize: 17, lineHeight: 23, fontWeight: "800", flex: 1 },
   subTitle: {
     color: c.onSurfaceSecondary,
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: "700",
     flex: 1,
   },
   chev: { color: c.muted, fontSize: 22 },
-  words: { color: c.onSurfaceTertiary, fontSize: 12, lineHeight: 17 },
-  figs: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 6 },
-  fig: { flexBasis: "46%", flexGrow: 1, gap: 2 },
-  figLabel: { color: c.muted, fontSize: 11 },
+  words: { color: c.onSurfaceTertiary, fontSize: 14, lineHeight: 20 },
+  // AP-RC: ≥ 12 dp between segments, ≥ 6 dp between lines; the card grows instead of shrinking anything
+  seg: { gap: 6, paddingTop: 12 },
+  segRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.divider, marginTop: 6 },
+  segName: { color: c.muted, fontSize: 14, fontWeight: "700", letterSpacing: 0.3 },
+  line: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+    columnGap: 12,
+    rowGap: 2,
+  },
+  lineLabel: { color: c.onSurfaceSecondary, fontSize: 14, lineHeight: 20, flexShrink: 1 },
+  lineValue: {
+    color: c.onSurface,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
+    textAlign: "right",
+    marginLeft: "auto",
+  },
   subs: { marginTop: 4, borderRadius: 10, backgroundColor: c.surfaceTertiary },
   subsTitle: {
     color: c.muted,
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: "700",
     paddingHorizontal: 12,
     paddingTop: 8,
