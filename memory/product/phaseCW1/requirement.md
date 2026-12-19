@@ -1,5 +1,6 @@
 # Phase CW1: The Elite, KKT's customer website: look + Home + projects
 
+- **CW1 PARKED by the owner 2026-12-19** (hold all website work; focus on the ERP and the app). WIP is on branch `cw1` only (tip 06f009bb: GAP 1+2 backend d2436e25 + the /site app WIP); nothing merged; resume notes in /root/HANDOFF_cw1.md.
 - Version: phase-cw1. Builder: web_app_dev (React, /app/frontend + backend only if a gap is proven). Starts after release 12.2.3 (main 6a53ad9f; live = 12.2.2, and this fork owns the billpe.com deployment).
 - Owner rulings (binding):
   - The order is "KKT first": ERP → app → R12b-K → **CW**. CW1 is look + Home + projects; CW2 is flat profiles, media, walkthroughs, brochure, enquiry → Leads; CW3 is SEO, speed, own domain.
@@ -38,6 +39,8 @@
 4. **Project detail `/site/projects/:slug`:** name, location, status, description from CMS, towers, flat types (from the API), availability as the API exposes it, "starting from" price only when the API gives it, a photo gallery (cover + `show_on_website` construction photos via the public media proxy, with `?size=` thumbnails), and a tour embed only if the API gives an allow-listed one. An unknown slug → a friendly 404.
 5. **404** page and **Coming soon** page.
 - Not in CW1: enquiry form, brochure, flat profiles, visits, blog, SEO meta/sitemap work, domain (CW2/CW3).
+- **Launch gate (CW3, orchestrator 2026-12-19):** before PUBLIC_SURFACES_ENABLED is ever true on live, the owner reviews the LIVE CMS item by item (site_settings phone/WhatsApp/address/tagline/stats, banners, gallery, pages, testimonials, project website tabs, embeds). The preview CMS holds an old demo seed (Unsplash images, +91 612 2234567, "since 1998", "27+ years", the about page, YouTube embeds) that must never go live unconfirmed.
+- Backend gaps approved (orchestrator, 2026-12-19): GAP 1 (`cover_url` + detail `photos[]` from projects.photos, unsigned proxy URLs, `?size`); GAP 2 (detail `site_photos[]` from show_on_website construction photos, with `taken_on` but NO staff caption).
 
 ## Rules
 - Backend change only for a proven gap in /api/public/* (e.g. a field the page needs that is already public by rule). Each such change: tests through the harness, a privacy check (no customer data, no P5, no hidden prices, no unpublished project), and a note to the orchestrator BEFORE merging.
