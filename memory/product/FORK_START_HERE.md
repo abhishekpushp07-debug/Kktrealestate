@@ -159,6 +159,9 @@ Each was gated: full suite + merge_check FRONTEND == HEAD + an OB2 backup; the b
 **App (e1_expo_frontend_dev):**
 - **AP-Q4 part 2:** the orchestrator runs e2e_tester over every app pocket (mobile), after 12.2.x is on preview (it already is).
 - **P30:** the HANDOFF guide + a test APK, after the owner deploys 12.2.x. Bump versionCode first.
+  - **P30 DONE (2026-12-19):** commit 221a7ab6, tag phase-p30; versionCode 2 / version 1.0.1; Settings shows a read-only "Server" line; guides in /app/mobile/qa/APK_INSTALL_GUIDE.md + PHONE_CHECKLIST.md (live-data warning).
+  - Owner steps: Publish (deploys 12.2.2), then Publish → Manage Publishing → Get builds → Android builds → Generate new build (package in.bharat.hindu: it locks at the first build).
+  - OPEN: which EXPO_PUBLIC_BACKEND_URL the Android build bakes in. It is a system key, shared, no slots; support could not confirm. Gate: on the phone, Settings → Server must show billpe.com (or the deployment's *.emergent.host). If it shows a preview host, fix it through the secrets card (live value), never a hard-coded URL.
 - **P31:** the final private APK only. The store AAB moves to the launch track.
 
 **Then:** **CW**, the KKT customer website "The Elite": CW1 look + Home + projects; CW2 flat profiles, media, walkthroughs, brochure, enquiry → Leads; CW3 SEO, speed, own domain.
