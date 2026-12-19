@@ -1,0 +1,155 @@
+{
+ "JRN-1177 email link \u2192 pending, card shows email + device, approve \u2192 key \u2192 /me": {
+  "ok": true,
+  "info": {
+   "st": 200,
+   "card_row": {
+    "person": "Abhishek",
+    "identified_by": "email",
+    "identifier": "abhishek@billpe.com",
+    "device_name": "LE1 lab phone"
+   },
+   "approve": 200,
+   "poll": 200,
+   "me": 200
+  }
+ },
+ "history records identified_by + identifier, never the PIN": {
+  "ok": true,
+  "info": [
+   "ownerapp.link_asked",
+   "ownerapp.approved"
+  ]
+ },
+ "Q-1709 one refusal: every wrong case, 20 tries each \u2192 identical status + body": {
+  "ok": true,
+  "info": [
+   {
+    "status": 401,
+    "body": "{\"code\": \"INVALID_CREDENTIALS\", \"detail\": \"Company code, email or PIN is wrong\"}",
+    "n": 140
+   }
+  ]
+ },
+ "Q-1709 timing: case medians within one \u00b1150 ms bucket": {
+  "ok": true,
+  "info": {
+   "median_ms": {
+    "unknown email": 204.3,
+    "email with no PIN": 204.3,
+    "wrong PIN": 210.9,
+    "another company's code": 204.4,
+    "no Owner-app right": 210.9,
+    "unknown code": 202.7,
+    "other company's person": 203.7
+   },
+   "p90_ms": {
+    "unknown email": 204.8,
+    "email with no PIN": 205.6,
+    "wrong PIN": 212.3,
+    "another company's code": 205.0,
+    "no Owner-app right": 216.0,
+    "unknown code": 203.2,
+    "other company's person": 204.4
+   },
+   "spread_ms": 8.2
+  }
+ },
+ "a refused request links nothing": {
+  "ok": true,
+  "info": 0
+ },
+ "JRN-1179 3 wrong by email + 2 by phone \u2192 locked; the right PIN refused on both paths": {
+  "ok": true,
+  "info": {
+   "seq": [
+    401,
+    401,
+    401,
+    401,
+    423
+   ],
+   "right": [
+    [
+     423,
+     "PIN_LOCKED"
+    ],
+    [
+     423,
+     "PIN_LOCKED"
+    ]
+   ]
+  }
+ },
+ "lock order reversed: 3 by phone + 2 by email \u2192 locked on both paths": {
+  "ok": true,
+  "info": {
+   "seq": [
+    401,
+    401,
+    401,
+    401,
+    423
+   ],
+   "right": [
+    [
+     423,
+     "PIN_LOCKED"
+    ],
+    [
+     423,
+     "PIN_LOCKED"
+    ]
+   ]
+  }
+ },
+ "JRN-1180 phone body: pending; wrong PIN \u2192 401 phone wording; other company's code \u2192 404 (as 12.2.3)": {
+  "ok": true,
+  "info": {
+   "st": 200,
+   "bad": [
+    401,
+    {
+     "detail": "Company code, phone or PIN is wrong",
+     "code": "INVALID_CREDENTIALS",
+     "request_id": "858dfb1a51464b9c",
+     "error": {
+      "code": "INVALID_CREDENTIALS",
+      "message": "Company code, phone or PIN is wrong",
+      "details": [],
+      "request_id": "858dfb1a51464b9c"
+     }
+    }
+   ],
+   "other": 404
+  }
+ },
+ "JRN-1181 both / neither \u2192 422 with a plain message": {
+  "ok": true,
+  "info": [
+   [
+    422,
+    "Send your email or your phone number (one of them)"
+   ],
+   [
+    422,
+    "Send your email or your phone number (one of them)"
+   ],
+   [
+    422,
+    "Send your email or your phone number (one of them)"
+   ]
+  ]
+ },
+ "JRN-1182 /api/openapi.json LinkIn has email + phone (optional) + pin": {
+  "ok": true,
+  "info": [
+   "company_code",
+   "device_id",
+   "device_name",
+   "email",
+   "phone",
+   "pin"
+  ]
+ }
+}
