@@ -16,13 +16,13 @@ load_dotenv(Path(__file__).parent / ".env", override=False)  # the platform's en
 #   MONGO_CONNECT_MS (5000) TCP connect               MONGO_SOCKET_MS (30000) per-operation socket timeout
 POOL = {
     "maxPoolSize": int(
-        os.environ.get("MONGO_MAX_POOL", "40")
+        os.environ.get("MONGO_MAX_POOL") or "40"
     ),  # 3I M-10: 4 replicas × 2 workers × 40 ≤ 500 (Atlas shared)
-    "minPoolSize": int(os.environ.get("MONGO_MIN_POOL", "2")),
-    "waitQueueTimeoutMS": int(os.environ.get("MONGO_WAIT_QUEUE_MS", "5000")),
-    "serverSelectionTimeoutMS": int(os.environ.get("MONGO_SST_MS", "5000")),
-    "connectTimeoutMS": int(os.environ.get("MONGO_CONNECT_MS", "5000")),
-    "socketTimeoutMS": int(os.environ.get("MONGO_SOCKET_MS", "30000")),
+    "minPoolSize": int(os.environ.get("MONGO_MIN_POOL") or "2"),
+    "waitQueueTimeoutMS": int(os.environ.get("MONGO_WAIT_QUEUE_MS") or "5000"),
+    "serverSelectionTimeoutMS": int(os.environ.get("MONGO_SST_MS") or "5000"),
+    "connectTimeoutMS": int(os.environ.get("MONGO_CONNECT_MS") or "5000"),
+    "socketTimeoutMS": int(os.environ.get("MONGO_SOCKET_MS") or "30000"),
     "maxIdleTimeMS": 120000,
     "heartbeatFrequencyMS": 10000,
 }

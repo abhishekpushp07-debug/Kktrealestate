@@ -18,7 +18,7 @@ from services import company_home
 
 log = logging.getLogger("kkt.stamp")
 VERSION = 1
-SETTLE_S = float(os.environ.get("MC1_STAMP_SETTLE_S", "12"))
+SETTLE_S = float(os.environ.get("MC1_STAMP_SETTLE_S") or "12")
 SKIP = cs.AUDIT  # pre-cutover audit rows are read as the home company's, never rewritten
 ONLY = {"settings": {"key": {"$in": sorted(cs.COMPANY_SETTINGS)}}}  # platform setting keys stay platform-wide
 STATE: dict = {"state": "idle"}
@@ -252,7 +252,7 @@ async def after_boot(startup: dict) -> None:
         keep.cancel()
 
 
-SWEEP_S = float(os.environ.get("MC1_SWEEP_S", "300"))  # 0 = off
+SWEEP_S = float(os.environ.get("MC1_SWEEP_S") or "300")  # 0 = off
 SWEEP: dict = {"runs": 0}
 
 

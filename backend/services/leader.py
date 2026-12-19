@@ -19,7 +19,7 @@ from db import db
 
 log = logging.getLogger("kkt.leader")
 ME = f"{socket.gethostname()}:{os.getpid()}"
-TTL = float(os.environ.get("KKT_LEASE_TTL", "60"))
+TTL = float(os.environ.get("KKT_LEASE_TTL") or "60")
 RENEW = TTL / 3
 _MARGIN = min(5.0, TTL / 6)
 SAFE = TTL - RENEW - _MARGIN  # past this since the last renewal, the holder no longer trusts its lease
@@ -68,7 +68,7 @@ async def run_as_leader(name: str, *coros):
     tasks: list = []
     renewed = 0.0
     # 3I: a freshly started server serves its first users before batch catch-up (dues / integrity) begins
-    start_after = time.monotonic() + float(os.environ.get("KKT_JOB_SETTLE_S", "60"))
+    start_after = time.monotonic() + float(os.environ.get("KKT_JOB_SETTLE_S") or "60")
 
     def stop(why: str):
         nonlocal tasks

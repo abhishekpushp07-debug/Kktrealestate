@@ -6,8 +6,8 @@ import os
 import time
 from collections import OrderedDict
 
-MAX_ENTRIES = int(os.environ.get("TTLCACHE_MAX", "2000"))
-MAX_BYTES = int(os.environ.get("TTLCACHE_MAX_MB", "512")) * 1048576  # 3I: bounded by bytes too (report rows are MBs)
+MAX_ENTRIES = int(os.environ.get("TTLCACHE_MAX") or "2000")
+MAX_BYTES = int(os.environ.get("TTLCACHE_MAX_MB") or "512") * 1048576  # 3I: bounded by bytes too (report rows are MBs)
 _store: OrderedDict[str, tuple[float, object]] = OrderedDict()
 _SIZE: dict[str, int] = {}
 _BYTES = [0]
@@ -193,7 +193,7 @@ def prime_stamp(value: str):
         m["ttl"] = (time.monotonic(), fut)
 
 
-SLOW_S = float(os.environ.get("REDIS_SHARE_MIN_MS", "100")) / 1000
+SLOW_S = float(os.environ.get("REDIS_SHARE_MIN_MS") or "100") / 1000
 _SLOW: set[str] = set()  # key families whose compute once took > SLOW_S: the only ones that spend Redis commands
 _TAG: dict[str, tuple] = {}  # key → (stamp family, the data stamp it was computed at)
 _FAM_HITS: dict[str, list] = {}  # family → [gets, hits, muted_until]: a family Redis can't help stops spending commands
@@ -215,7 +215,7 @@ _CUR: dict[str, str] = {}
 
 
 _BIG: set = set()  # families whose results are over the Redis share limit
-SHARE_MAX = int(os.environ.get("REDIS_SHARE_MAX_BYTES", "262144"))  # 3I: only small results travel through Redis
+SHARE_MAX = int(os.environ.get("REDIS_SHARE_MAX_BYTES") or "262144")  # 3I: only small results travel through Redis
 _BG: set = set()
 
 

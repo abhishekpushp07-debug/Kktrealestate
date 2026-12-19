@@ -39,7 +39,7 @@ from utils import (
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-REFRESH_DAYS = int(os.environ.get("REFRESH_TOKEN_DAYS", "7"))
+REFRESH_DAYS = int(os.environ.get("REFRESH_TOKEN_DAYS") or "7")
 MAX_FAILED, LOCK_MINUTES, PASSWORD_HISTORY = 5, 15, 5
 
 

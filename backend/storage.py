@@ -148,7 +148,7 @@ def init_storage(force: bool = False):
     return _state["key"]
 
 
-REQUEST_BUDGET_S = float(os.environ.get("REQUEST_TIMEOUT_S", "60"))
+REQUEST_BUDGET_S = float(os.environ.get("REQUEST_TIMEOUT_S") or "60")
 SMALL_PUT = 16 * 1024 * 1024
 
 

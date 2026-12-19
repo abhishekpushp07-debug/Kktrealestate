@@ -108,7 +108,7 @@ def runtime() -> dict:
     env = __import__("supa").env_name()
     return {
         "pid": os.getpid(),
-        "workers": int(m.group(1)) if m else int(os.environ.get("WEB_CONCURRENCY", "1")),
+        "workers": int(m.group(1)) if m else int(os.environ.get("WEB_CONCURRENCY") or "1"),
         "reload": "--reload" in f"{me} {parent}",
         "command": me,
         "parent_command": parent,

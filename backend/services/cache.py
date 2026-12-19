@@ -29,8 +29,8 @@ if os.environ.get("REDIS_URL"):
         _redis = None
 
 MODE = "redis" if _redis else "mongo"
-TIMEOUT = float(os.environ.get("REDIS_TIMEOUT_MS", "50")) / 1000
-MAX_VALUE = int(os.environ.get("REDIS_MAX_VALUE_BYTES", "900000"))  # Upstash free plan: 1 MB per request
+TIMEOUT = float(os.environ.get("REDIS_TIMEOUT_MS") or "50") / 1000
+MAX_VALUE = int(os.environ.get("REDIS_MAX_VALUE_BYTES") or "900000")  # Upstash free plan: 1 MB per request
 MONGO_MAX_VALUE = 15 * 1024 * 1024  # under Mongo's 16 MB document limit
 STATE = {"down_until": 0.0, "last_log": 0.0, "last_error": None, "hits": 0, "misses": 0, "errors": 0, "commands": 0}
 TOO_LARGE: dict = {}  # 3IR REQ-432: key family → {bytes, at, count}; shown on System Health
@@ -45,7 +45,7 @@ def too_large(key: str, size: int):
         log.warning("cache: %s is %d bytes (> %d) — not kept in the shared cache", fam, size, MAX_VALUE)
 
 
-DAILY_CAP = int(os.environ.get("REDIS_DAILY_COMMANDS", "19000"))  # 500,000 a month ÷ 26 working days
+DAILY_CAP = int(os.environ.get("REDIS_DAILY_COMMANDS") or "19000")  # 500,000 a month ÷ 26 working days
 
 
 def redis_on() -> bool:

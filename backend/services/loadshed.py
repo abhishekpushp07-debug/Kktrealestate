@@ -19,8 +19,8 @@ from starlette.responses import Response
 
 log = logging.getLogger("loadshed")
 EXEMPT = ("/health", "/api/health", "/api/ready", "/metrics", "/api/metrics")
-MAX_INFLIGHT = int(os.environ.get("API_MAX_INFLIGHT", str(max(32, 64 * int(os.environ.get("WEB_CONCURRENCY", "1"))))))
-LAG_THRESHOLD_S = float(os.environ.get("API_LOOP_LAG_SHED_S", "0.25"))
+MAX_INFLIGHT = int(os.environ.get("API_MAX_INFLIGHT") or max(32, 64 * int(os.environ.get("WEB_CONCURRENCY") or "1")))
+LAG_THRESHOLD_S = float(os.environ.get("API_LOOP_LAG_SHED_S") or "0.25")
 STATE = {"inflight": 0, "shed_total": 0, "loop_lag_ms": 0.0, "degraded": False, "cap": MAX_INFLIGHT, "last_log": 0.0}
 OA_PREFIX = "/api/owner-app/v1/"
 OA_MAX = int(os.environ.get("OWNER_APP_MAX_INFLIGHT") or 16)

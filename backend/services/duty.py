@@ -6,7 +6,7 @@ import asyncio
 import os
 import time
 
-DUTY = float(os.environ.get("KKT_BG_DUTY", "0.5"))
+DUTY = float(os.environ.get("KKT_BG_DUTY") or "0.5")
 IDLE_WAIT_S = 0.25  # long enough for a typical request to finish first; a busy worker still progresses
 INFLIGHT = [0]  # requests being served by this process (ObservabilityMiddleware)
 
