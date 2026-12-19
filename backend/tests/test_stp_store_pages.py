@@ -39,7 +39,7 @@ def test_the_stated_facts_still_hold_in_the_code():
     assert 'out[f"{f}_enc"] = encrypt_field(val)' in rd("services/kyc.py") and "Fernet" in rd("crypto.py")
     assert "hashlib.sha256" in rd("services/owner_app.py")
     assert "expireAfterSeconds=24 * 3600" in rd("routers/universal.py")
-    assert 'REFRESH_TOKEN_DAYS", "7"' in rd("routers/auth.py")
+    assert 'REFRESH_TOKEN_DAYS") or "7"' in rd("routers/auth.py")  # F3 form: unset or empty → 7 days
     users = rd("routers/users.py")
     assert "@router.delete" not in users  # deactivated, not erased
     assert not re.search(r"@router\.(put|patch|delete)", rd("routers/history.py"))
