@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import {
@@ -11,16 +12,17 @@ import {
 import {
   PanResponder,
   Platform,
-  Pressable,
-  Text,
   TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
 import Animated, {
+  cancelAnimation,
   Easing,
   ReduceMotion,
+  runOnJS,
   useAnimatedStyle,
+  withDelay,
   withRepeat,
   useSharedValue,
   withTiming,
@@ -29,21 +31,32 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 
 import {
+  BOX_INCHES,
   DEITIES,
+  DRAIN_MS,
+  FILL_MS,
+  HOLD_CANCEL_DP,
+  HOLD_MS,
   PIN_IDLE_CLEAR_MS,
+  PIN_OPEN_IDLE_MS,
   PIN_PAUSE_MS,
   todaysDeity,
 } from "./config";
 import { useCalm } from "./motion";
 import { makeStyles, useTheme } from "./theme";
+import { WaterBox } from "./water";
 
-// README §2. Nothing but the picture and its Devanagari name; "Link this phone" only when not linked.
+// README §2 + AP-UL: nothing but the picture, its name and the faint glass box (no text in it, no "Link this
+// phone"). Hold 3 s → the water fills the box → the hidden PIN (linked) or the link form (unlinked).
 type Props =
   | { mode: "shield" }
   | { mode: "unlinked"; onLink: () => void }
-  | { mode: "linked"; onPin: (pin: string) => void };
+  | { mode: "linked"; onPin: (pin: string) => Promise<void> };
 
-const SWIPE_PX = 40;
+const SWIPE_PX = 40; // a released swipe this long changes the deity (a 12-dp drift already cancels the hold)
+const NEVER = { reduceMotion: ReduceMotion.Never }; // the same timings under reduced motion (only the look is calm)
+// 1.5 in at the platform's 160 dp per inch (dp is density-independent by definition), clamped 200–260 dp
+export const BOX_DP = Math.min(260, Math.max(200, Math.round(BOX_INCHES * 160)));
 const ARC_MS = 320; // AP-UI: ≤ 350 ms
 
 export function Cover(props: Props) {
@@ -78,19 +91,25 @@ export function Cover(props: Props) {
   };
   const goRef = useRef(go);
   goRef.current = go;
+  const water = useWater(props, calm, input);
+  const hold = useRef(water);
+  hold.current = water;
   const pan = useMemo(
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
+        onPanResponderGrant: () => hold.current.down(),
         onPanResponderMove: (_, g) => {
           drag.value = g.dx;
+          if (Math.abs(g.dx) > HOLD_CANCEL_DP) hold.current.up(); // a sideways swipe cancels the hold (REQ-1820)
         },
         onPanResponderRelease: (_, g) => {
           drag.value = withTiming(0, { duration: 200 });
+          hold.current.up();
           if (Math.abs(g.dx) > SWIPE_PX && Math.abs(g.dx) > Math.abs(g.dy))
             goRef.current(g.dx < 0 ? 1 : -1);
-          input.current?.focus(); // tapping anywhere brings the keyboard up (linked cover only)
         },
+        onPanResponderTerminate: () => hold.current.up(),
       }),
     [drag],
   );
@@ -136,6 +155,7 @@ export function Cover(props: Props) {
   }));
   const deity = DEITIES[index];
   const fill = { width, height };
+  const box = { w: width - 32, h: BOX_DP, x: 16, y: height - insets.bottom - 20 - BOX_DP };
   return (
     <View
       style={styles.root}
@@ -191,7 +211,7 @@ export function Cover(props: Props) {
       <View
         style={[
           styles.dots,
-          { bottom: insets.bottom + (props.mode === "unlinked" ? 72 : 28) },
+          { bottom: insets.bottom + 20 + BOX_DP + 14 },
         ]}
         pointerEvents="none"
         testID="cover-dots"
@@ -209,37 +229,120 @@ export function Cover(props: Props) {
       >
         {deity.name}
       </Animated.Text>
-      {props.mode === "linked" && <HiddenPin ref={input} onPin={props.onPin} />}
-      {props.mode === "unlinked" && (
-        <>
-          <LinearGradient
-            colors={[colors.coverShadeClear, colors.coverShade]}
-            style={styles.bottomShade}
-          />
-          <Pressable
-            testID="link-this-phone-button"
-            onPress={props.onLink}
-            hitSlop={8}
-            style={({ pressed }) => [
-              styles.link,
-              { bottom: insets.bottom + 20 },
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={styles.linkText}>Link this phone</Text>
-          </Pressable>
-        </>
+      <WaterBox {...box} sw={width} sh={height} image={deity.image} calm={calm} {...water.v} />
+      {props.mode === "linked" && water.open && (
+        <HiddenPin ref={input} onPin={water.pin} onKey={water.poke} />
       )}
     </View>
   );
 }
 
+// AP-UL: the hold → fill → open state machine (JS timers for the hold, Reanimated for the water).
+function useWater(props: Props, calm: boolean, input: { current: ComponentRef<typeof TextInput> | null }) {
+  const v = {
+    level: useSharedValue(0),
+    stir: useSharedValue(0),
+    pour: useSharedValue(0),
+    charge: useSharedValue(0),
+    clock: useSharedValue(0),
+  };
+  const [open, setOpen] = useState(false);
+  const holding = useRef(false);
+  const full = useRef(false);
+  const alive = useRef(true);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const idle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(
+    () => () => {
+      alive.current = false;
+      clearTimeout(timer.current);
+      clearTimeout(idle.current);
+    },
+    [],
+  );
+  const clockOff = () => cancelAnimation(v.clock);
+  const drain = () => {
+    full.current = false;
+    cancelAnimation(v.level);
+    v.pour.value = withTiming(0, { duration: 150, ...NEVER });
+    v.stir.value = withTiming(0.6, { duration: 150, ...NEVER });
+    v.level.value = withTiming(0, { duration: DRAIN_MS * v.level.value, easing: Easing.in(Easing.quad), ...NEVER }, (done) => {
+      if (done) runOnJS(clockOff)();
+    });
+  };
+  const close = () => {
+    clearTimeout(idle.current);
+    input.current?.blur();
+    setOpen(false);
+    drain();
+  };
+  const poke = () => {
+    clearTimeout(idle.current);
+    idle.current = setTimeout(close, PIN_OPEN_IDLE_MS); // REQ-1818: 20 s untouched → keyboard closes, water drains
+  };
+  const onFull = () => {
+    if (!holding.current && !alive.current) return;
+    full.current = true;
+    v.pour.value = withTiming(0, { duration: 300, ...NEVER });
+    v.stir.value = withTiming(0.3, { duration: 900, ...NEVER });
+    if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+    if (props.mode === "linked") {
+      setOpen(true);
+      poke();
+      setTimeout(() => input.current?.focus(), 80); // the keyboard comes up (autoFocus alone can miss on Android)
+    } else if (props.mode === "unlinked") {
+      props.onLink();
+      timer.current = setTimeout(drain, 500); // back from the link form: an empty box again
+    }
+  };
+  const fill = () => {
+    if (!holding.current) return;
+    if (!calm) v.clock.value = withRepeat(withTiming(1, { duration: 1000, easing: Easing.linear, ...NEVER }), -1, false);
+    v.stir.value = withTiming(1, { duration: 250, ...NEVER });
+    v.pour.value = withTiming(1, { duration: FILL_MS * 0.15, ...NEVER });
+    const rest = FILL_MS * 0.9 * (1 - v.level.value);
+    v.level.value = withDelay(
+      FILL_MS * 0.1,
+      withTiming(1, { duration: rest, easing: Easing.inOut(Easing.quad), ...NEVER }, (done) => {
+        if (done) runOnJS(onFull)();
+      }),
+      ReduceMotion.Never,
+    );
+  };
+  const down = () => {
+    if (props.mode === "shield") return;
+    if (full.current) return input.current?.focus(); // the PIN entry is open: a tap brings the keyboard back
+    holding.current = true;
+    clearTimeout(timer.current);
+    v.charge.value = 0;
+    v.charge.value = withTiming(1, { duration: HOLD_MS, easing: Easing.linear, ...NEVER });
+    timer.current = setTimeout(fill, HOLD_MS);
+  };
+  const up = () => {
+    if (!holding.current) return;
+    holding.current = false;
+    clearTimeout(timer.current);
+    cancelAnimation(v.charge);
+    v.charge.value = withTiming(0, { duration: 200, ...NEVER });
+    if (!full.current) drain(); // REQ-1814: lifted before full → drain; the next press counts 3 s from 0
+  };
+  const pin = async (digits: string) => {
+    if (props.mode !== "linked") return;
+    clearTimeout(idle.current);
+    await props.onPin(digits);
+    if (alive.current) close(); // still on the cover = wrong (or locked): keyboard closes, water drains (REQ-1818)
+  };
+  return { v, open, down, up, pin, poke };
+}
+
 // The invisible focused input: no box, no dots, no keypad of our own. 6+ digits go after a 1.5-s pause, 10 at once.
 function HiddenPin({
   onPin,
+  onKey,
   ref,
 }: {
   onPin: (pin: string) => void;
+  onKey: () => void;
   ref: Ref<ComponentRef<typeof TextInput>>;
 }) {
   const [value, setValue] = useState("");
@@ -252,6 +355,7 @@ function HiddenPin({
   };
   const onChangeText = (raw: string) => {
     const digits = raw.replace(/\D/g, "").slice(0, 10);
+    onKey();
     clearTimeout(timer.current);
     if (digits.length === 10) return send(digits);
     setValue(digits);
@@ -319,14 +423,6 @@ const useStyles = makeStyles((c) => ({
     height: 220,
     pointerEvents: "none",
   },
-  bottomShade: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 140,
-    pointerEvents: "none",
-  },
   title: {
     position: "absolute",
     left: 24,
@@ -343,20 +439,6 @@ const useStyles = makeStyles((c) => ({
     pointerEvents: "none",
     userSelect: "none",
   },
-  link: {
-    position: "absolute",
-    alignSelf: "center",
-    minHeight: 44,
-    paddingHorizontal: 20,
-    justifyContent: "center",
-  },
-  linkText: {
-    color: c.onCover,
-    fontSize: 13,
-    opacity: 0.85,
-    letterSpacing: 0.3,
-  },
-  pressed: { opacity: 0.6 },
   hidden: {
     position: "absolute",
     top: 0,

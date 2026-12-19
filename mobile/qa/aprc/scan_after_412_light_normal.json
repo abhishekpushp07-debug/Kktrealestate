@@ -1,0 +1,625 @@
+{
+ "fin-1/company": {
+  "rows": {},
+  "totals": {
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-flat_received-value": "\u20b937,44,31,791",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-notbilled-value": "\u20b97,24,13,436",
+   "report-total-loan-value": "\u20b93,82,77,664",
+   "report-total-n-value": "88",
+   "report-total-refunds_owed-value": "\u20b928,01,341",
+   "report-total-refunds_n-value": "1",
+   "report-total-refunds_unsplit-value": "\u20b90"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "fin-1/project": {
+  "rows": {
+   "report-row-1": {
+    "title": "Ganesh Green Villas",
+    "figs": {
+     "deal": "\u20b913,28,50,375",
+     "p5": "\u20b92,05,12,500",
+     "account": "\u20b910,72,47,500",
+     "billed": "\u20b913,28,50,375",
+     "notbilled": "\u20b90",
+     "received": "\u20b913,19,25,025",
+     "flat_received": "\u20b912,77,60,000",
+     "other_received": "\u20b941,65,025",
+     "loan": "\u20b91,86,40,500",
+     "waived": "\u20b90",
+     "due": "\u20b99,25,350",
+     "advance": "\u20b90",
+     "net": "\u20b99,25,350",
+     "n": "12"
+    }
+   },
+   "report-row-2": {
+    "title": "Shree Ganesh Heights",
+    "figs": {
+     "deal": "\u20b947,51,08,634",
+     "p5": "\u20b915,09,65,683",
+     "account": "\u20b99,57,06,108",
+     "billed": "\u20b940,26,95,198",
+     "notbilled": "\u20b97,24,13,436",
+     "received": "\u20b924,76,18,666",
+     "flat_received": "\u20b924,66,71,791",
+     "other_received": "\u20b99,46,875",
+     "loan": "\u20b91,96,37,164",
+     "waived": "\u20b945,575",
+     "due": "\u20b915,62,65,349",
+     "advance": "\u20b912,34,392",
+     "net": "\u20b915,50,30,957",
+     "n": "76"
+    }
+   }
+  },
+  "totals": {
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-flat_received-value": "\u20b937,44,31,791",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-notbilled-value": "\u20b97,24,13,436",
+   "report-total-loan-value": "\u20b93,82,77,664",
+   "report-total-n-value": "88",
+   "report-total-refunds_owed-value": "\u20b928,01,341",
+   "report-total-refunds_n-value": "1",
+   "report-total-refunds_unsplit-value": "\u20b90"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "fin-1/tower": {
+  "rows": {
+   "report-row-1": {
+    "title": "Villa Block V",
+    "figs": {
+     "deal": "\u20b913,28,50,375",
+     "p5": "\u20b92,05,12,500",
+     "account": "\u20b910,72,47,500",
+     "billed": "\u20b913,28,50,375",
+     "notbilled": "\u20b90",
+     "received": "\u20b913,19,25,025",
+     "flat_received": "\u20b912,77,60,000",
+     "other_received": "\u20b941,65,025",
+     "loan": "\u20b91,86,40,500",
+     "waived": "\u20b90",
+     "due": "\u20b99,25,350",
+     "advance": "\u20b90",
+     "net": "\u20b99,25,350",
+     "n": "12"
+    }
+   },
+   "report-row-2": {
+    "title": "Tower A",
+    "figs": {
+     "deal": "\u20b912,05,11,865",
+     "p5": "\u20b95,62,32,474",
+     "account": "\u20b93,77,35,636",
+     "billed": "\u20b910,24,35,164",
+     "notbilled": "\u20b91,80,76,701",
+     "received": "\u20b99,43,52,961",
+     "flat_received": "\u20b99,39,68,110",
+     "other_received": "\u20b93,84,851",
+     "loan": "\u20b91,32,16,864",
+     "waived": "\u20b95,000",
+     "due": "\u20b991,56,305",
+     "advance": "\u20b910,79,102",
+     "net": "\u20b980,77,203",
+     "n": "20"
+    }
+   },
+   "report-row-3": {
+    "title": "Tower B",
+    "figs": {
+     "deal": "\u20b99,96,05,953",
+     "p5": "\u20b93,24,70,650",
+     "account": "\u20b92,21,80,250",
+     "billed": "\u20b95,97,63,772",
+     "notbilled": "\u20b93,98,42,181",
+     "received": "\u20b95,48,72,658",
+     "flat_received": "\u20b95,46,50,900",
+     "other_received": "\u20b92,21,758",
+     "loan": "\u20b954,48,500",
+     "waived": "\u20b90",
+     "due": "\u20b950,46,404",
+     "advance": "\u20b91,55,290",
+     "net": "\u20b948,91,114",
+     "n": "15"
+    }
+   },
+   "report-row-4": {
+    "title": "Tower C",
+    "figs": {
+     "deal": "\u20b925,49,90,816",
+     "p5": "\u20b96,22,62,559",
+     "account": "\u20b93,57,90,222",
+     "billed": "\u20b924,04,96,262",
+     "notbilled": "\u20b91,44,94,554",
+     "received": "\u20b99,83,93,047",
+     "flat_received": "\u20b99,80,52,781",
+     "other_received": "\u20b93,40,266",
+     "loan": "\u20b99,71,800",
+     "waived": "\u20b940,575",
+     "due": "\u20b914,20,62,640",
+     "advance": "\u20b90",
+     "net": "\u20b914,20,62,640",
+     "n": "41"
+    }
+   }
+  },
+  "totals": {
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-flat_received-value": "\u20b937,44,31,791",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-notbilled-value": "\u20b97,24,13,436",
+   "report-total-loan-value": "\u20b93,82,77,664",
+   "report-total-n-value": "88",
+   "report-total-refunds_owed-value": "\u20b928,01,341",
+   "report-total-refunds_n-value": "1",
+   "report-total-refunds_unsplit-value": "\u20b90"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "fin-1/flat": {
+  "rows": {
+   "report-row-1": {
+    "title": "ZZ App Test 5",
+    "figs": {
+     "deal": "\u20b979,43,250",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b979,43,250",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b9315",
+     "due": "\u20b979,42,935",
+     "advance": "\u20b90",
+     "net": "\u20b979,42,935",
+     "n": "1"
+    }
+   },
+   "report-row-2": {
+    "title": "ZZ App Test 6",
+    "figs": {
+     "deal": "\u20b974,54,800",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b974,54,800",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b974,54,800",
+     "advance": "\u20b90",
+     "net": "\u20b974,54,800",
+     "n": "1"
+    }
+   },
+   "report-row-3": {
+    "title": "Nandini Malhotra",
+    "figs": {
+     "deal": "\u20b971,22,175",
+     "p5": "\u20b910,64,070",
+     "account": "\u20b97,09,380",
+     "billed": "\u20b971,22,175",
+     "notbilled": "\u20b90",
+     "received": "\u20b917,80,544",
+     "flat_received": "\u20b917,73,450",
+     "other_received": "\u20b97,094",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b953,41,631",
+     "advance": "\u20b90",
+     "net": "\u20b953,41,631",
+     "n": "1"
+    }
+   },
+   "report-row-4": {
+    "title": "Arun Malhotra",
+    "figs": {
+     "deal": "\u20b975,95,260",
+     "p5": "\u20b913,61,700",
+     "account": "\u20b99,07,800",
+     "billed": "\u20b975,95,260",
+     "notbilled": "\u20b90",
+     "received": "\u20b922,81,604",
+     "flat_received": "\u20b922,69,500",
+     "other_received": "\u20b912,104",
+     "loan": "\u20b96,05,200",
+     "waived": "\u20b90",
+     "due": "\u20b953,13,656",
+     "advance": "\u20b90",
+     "net": "\u20b953,13,656",
+     "n": "1"
+    }
+   },
+   "report-row-5": {
+    "title": "Priya Thakur",
+    "figs": {
+     "deal": "\u20b968,20,975",
+     "p5": "\u20b910,19,070",
+     "account": "\u20b96,79,380",
+     "billed": "\u20b968,20,975",
+     "notbilled": "\u20b90",
+     "received": "\u20b917,05,244",
+     "flat_received": "\u20b916,98,450",
+     "other_received": "\u20b96,794",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b951,15,731",
+     "advance": "\u20b90",
+     "net": "\u20b951,15,731",
+     "n": "1"
+    }
+   },
+   "report-row-6": {
+    "title": "Amit Jha",
+    "figs": {
+     "deal": "\u20b973,04,100",
+     "p5": "\u20b913,09,500",
+     "account": "\u20b98,73,000",
+     "billed": "\u20b973,04,100",
+     "notbilled": "\u20b90",
+     "received": "\u20b921,89,775",
+     "flat_received": "\u20b921,82,500",
+     "other_received": "\u20b97,275",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b951,14,325",
+     "advance": "\u20b90",
+     "net": "\u20b951,14,325",
+     "n": "1"
+    }
+   },
+   "report-row-7": {
+    "title": "ZZ App Test 7",
+    "figs": {
+     "deal": "\u20b950,87,250",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b950,87,250",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b950,87,250",
+     "advance": "\u20b90",
+     "net": "\u20b950,87,250",
+     "n": "1"
+    }
+   },
+   "report-row-8": {
+    "title": "Vikash Jha",
+    "figs": {
+     "deal": "\u20b983,26,674",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b949,96,004",
+     "notbilled": "\u20b933,30,670",
+     "received": "\u20b94,976",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b94,976",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b949,91,028",
+     "advance": "\u20b90",
+     "net": "\u20b949,91,028",
+     "n": "1"
+    }
+   },
+   "report-row-9": {
+    "title": "Meera Joshi",
+    "figs": {
+     "deal": "\u20b949,38,832",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b949,38,832",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b949,38,832",
+     "advance": "\u20b90",
+     "net": "\u20b949,38,832",
+     "n": "1"
+    }
+   },
+   "report-row-10": {
+    "title": "Ritu Malhotra",
+    "figs": {
+     "deal": "\u20b971,94,965",
+     "p5": "\u20b98,59,956",
+     "account": "\u20b95,73,304",
+     "billed": "\u20b961,15,720",
+     "notbilled": "\u20b910,79,245",
+     "received": "\u20b914,47,560",
+     "flat_received": "\u20b914,33,260",
+     "other_received": "\u20b914,300",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b946,68,160",
+     "advance": "\u20b90",
+     "net": "\u20b946,68,160",
+     "n": "1"
+    }
+   }
+  },
+  "totals": {
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-flat_received-value": "\u20b937,44,31,791",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-notbilled-value": "\u20b97,24,13,436",
+   "report-total-loan-value": "\u20b93,82,77,664",
+   "report-total-n-value": "88",
+   "report-total-refunds_owed-value": "\u20b928,01,341",
+   "report-total-refunds_n-value": "1",
+   "report-total-refunds_unsplit-value": "\u20b90"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ },
+ "fin-1/customer": {
+  "rows": {
+   "report-row-1": {
+    "title": "ZZ App Test 5",
+    "figs": {
+     "deal": "\u20b979,43,250",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b979,43,250",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b9315",
+     "due": "\u20b979,42,935",
+     "advance": "\u20b90",
+     "net": "\u20b979,42,935",
+     "n": "1"
+    }
+   },
+   "report-row-2": {
+    "title": "ZZ App Test 6",
+    "figs": {
+     "deal": "\u20b974,54,800",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b974,54,800",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b974,54,800",
+     "advance": "\u20b90",
+     "net": "\u20b974,54,800",
+     "n": "1"
+    }
+   },
+   "report-row-3": {
+    "title": "Nandini Malhotra",
+    "figs": {
+     "deal": "\u20b971,22,175",
+     "p5": "\u20b910,64,070",
+     "account": "\u20b97,09,380",
+     "billed": "\u20b971,22,175",
+     "notbilled": "\u20b90",
+     "received": "\u20b917,80,544",
+     "flat_received": "\u20b917,73,450",
+     "other_received": "\u20b97,094",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b953,41,631",
+     "advance": "\u20b90",
+     "net": "\u20b953,41,631",
+     "n": "1"
+    }
+   },
+   "report-row-4": {
+    "title": "Arun Malhotra",
+    "figs": {
+     "deal": "\u20b975,95,260",
+     "p5": "\u20b913,61,700",
+     "account": "\u20b99,07,800",
+     "billed": "\u20b975,95,260",
+     "notbilled": "\u20b90",
+     "received": "\u20b922,81,604",
+     "flat_received": "\u20b922,69,500",
+     "other_received": "\u20b912,104",
+     "loan": "\u20b96,05,200",
+     "waived": "\u20b90",
+     "due": "\u20b953,13,656",
+     "advance": "\u20b90",
+     "net": "\u20b953,13,656",
+     "n": "1"
+    }
+   },
+   "report-row-5": {
+    "title": "Priya Thakur",
+    "figs": {
+     "deal": "\u20b968,20,975",
+     "p5": "\u20b910,19,070",
+     "account": "\u20b96,79,380",
+     "billed": "\u20b968,20,975",
+     "notbilled": "\u20b90",
+     "received": "\u20b917,05,244",
+     "flat_received": "\u20b916,98,450",
+     "other_received": "\u20b96,794",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b951,15,731",
+     "advance": "\u20b90",
+     "net": "\u20b951,15,731",
+     "n": "1"
+    }
+   },
+   "report-row-6": {
+    "title": "Amit Jha",
+    "figs": {
+     "deal": "\u20b973,04,100",
+     "p5": "\u20b913,09,500",
+     "account": "\u20b98,73,000",
+     "billed": "\u20b973,04,100",
+     "notbilled": "\u20b90",
+     "received": "\u20b921,89,775",
+     "flat_received": "\u20b921,82,500",
+     "other_received": "\u20b97,275",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b951,14,325",
+     "advance": "\u20b90",
+     "net": "\u20b951,14,325",
+     "n": "1"
+    }
+   },
+   "report-row-7": {
+    "title": "ZZ App Test 7",
+    "figs": {
+     "deal": "\u20b950,87,250",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b950,87,250",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b950,87,250",
+     "advance": "\u20b90",
+     "net": "\u20b950,87,250",
+     "n": "1"
+    }
+   },
+   "report-row-8": {
+    "title": "Vikash Jha",
+    "figs": {
+     "deal": "\u20b983,26,674",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b949,96,004",
+     "notbilled": "\u20b933,30,670",
+     "received": "\u20b94,976",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b94,976",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b949,91,028",
+     "advance": "\u20b90",
+     "net": "\u20b949,91,028",
+     "n": "1"
+    }
+   },
+   "report-row-9": {
+    "title": "Meera Joshi",
+    "figs": {
+     "deal": "\u20b949,38,832",
+     "p5": "\u20b90",
+     "account": "\u20b90",
+     "billed": "\u20b949,38,832",
+     "notbilled": "\u20b90",
+     "received": "\u20b90",
+     "flat_received": "\u20b90",
+     "other_received": "\u20b90",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b949,38,832",
+     "advance": "\u20b90",
+     "net": "\u20b949,38,832",
+     "n": "1"
+    }
+   },
+   "report-row-10": {
+    "title": "Ritu Malhotra",
+    "figs": {
+     "deal": "\u20b971,94,965",
+     "p5": "\u20b98,59,956",
+     "account": "\u20b95,73,304",
+     "billed": "\u20b961,15,720",
+     "notbilled": "\u20b910,79,245",
+     "received": "\u20b914,47,560",
+     "flat_received": "\u20b914,33,260",
+     "other_received": "\u20b914,300",
+     "loan": "\u20b90",
+     "waived": "\u20b90",
+     "due": "\u20b946,68,160",
+     "advance": "\u20b90",
+     "net": "\u20b946,68,160",
+     "n": "1"
+    }
+   }
+  },
+  "totals": {
+   "report-total-due-value": "\u20b915,71,90,699",
+   "report-total-deal-value": "\u20b960,79,59,009",
+   "report-total-billed-value": "\u20b953,55,45,573",
+   "report-total-received-value": "\u20b937,95,43,691",
+   "report-total-flat_received-value": "\u20b937,44,31,791",
+   "report-total-other_received-value": "\u20b951,11,900",
+   "report-total-p5-value": "\u20b917,14,78,183",
+   "report-total-account-value": "\u20b920,29,53,608",
+   "report-total-waived-value": "\u20b945,575",
+   "report-total-advance-value": "\u20b912,34,392",
+   "report-total-net-value": "\u20b915,59,56,307",
+   "report-total-notbilled-value": "\u20b97,24,13,436",
+   "report-total-loan-value": "\u20b93,82,77,664",
+   "report-total-n-value": "88",
+   "report-total-refunds_owed-value": "\u20b928,01,341",
+   "report-total-refunds_n-value": "1",
+   "report-total-refunds_unsplit-value": "\u20b90"
+  },
+  "bad": [],
+  "overflow": false,
+  "matches": "\u2713 Matches website"
+ }
+}

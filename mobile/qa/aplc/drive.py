@@ -30,13 +30,22 @@ async def inside(who="owner", width=390, height=844, reduce=False, scheme="light
         await pg.goto(APP + "/", wait_until="domcontentloaded", timeout=90000)
         await pg.wait_for_selector('[data-testid="cover-surface"]', timeout=60000)
         await pg.wait_for_timeout(800)
-        await pg.click('[data-testid="cover-surface"]', force=True)
+        await hold_open(pg)
         await pg.keyboard.type(kit._who(who)["pin"], delay=60)
         await pg.wait_for_timeout(2500)
         try:
             yield pg
         finally:
             await b.close()
+
+
+async def hold_open(pg):
+    """AP-UL: hold the cover until the water box is full (3 s + 1.5 s) and the hidden PIN opens, then lift."""
+    await pg.mouse.move(195, 420)
+    await pg.mouse.down()
+    await pg.wait_for_selector('[data-testid="cover-field"]', state="attached", timeout=15000)
+    await pg.mouse.up()
+    await pg.wait_for_timeout(300)
 
 
 async def go(pg, path, testid, timeout=40000):

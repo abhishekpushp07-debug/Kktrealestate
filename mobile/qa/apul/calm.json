@@ -1,0 +1,21 @@
+{
+ "results": {
+  "drops_visible_1190_rising": 34,
+  "drops_visible_1190_nearly": 34,
+  "1190": {
+   "fill_starts_ms": 3343,
+   "full_ms": 4459,
+   "fill_ms": 1117,
+   "frame_meter": {
+    "frames": 66,
+    "median_ms": 16.7,
+    "dropped": 0,
+    "dropped_pct": 0.0
+   }
+  }
+ },
+ "marks": {
+  "1190_start": 3.24,
+  "1190_end": 8.89
+ }
+}

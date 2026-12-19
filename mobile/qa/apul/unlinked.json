@@ -1,0 +1,60 @@
+{
+ "results": {
+  "rest": {
+   "title": "Shri Krishna",
+   "box_text": "",
+   "link_text": false,
+   "box": [
+    16,
+    584,
+    358,
+    240
+   ],
+   "field": false,
+   "focused": null
+  },
+  "fields": [
+   [
+    "link-company-code-input",
+    true
+   ],
+   [
+    "link-email-input",
+    true
+   ],
+   [
+    "link-phone-input",
+    false
+   ],
+   [
+    "link-pin-input",
+    true
+   ]
+  ],
+  "sent_keys": [
+   "company_code",
+   "device_id",
+   "device_name",
+   "email",
+   "pin"
+  ],
+  "error_text": "Update needed on the server. Linking with email needs the server update (12.2.4).",
+  "back_on_cover": {
+   "title": "Shri Krishna",
+   "box_text": "",
+   "link_text": false,
+   "box": [
+    16,
+    584,
+    358,
+    240
+   ],
+   "field": false,
+   "focused": null
+  }
+ },
+ "marks": {
+  "1188_start": 3.22,
+  "1188_end": 12.53
+ }
+}
