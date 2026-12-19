@@ -1123,3 +1123,7 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
 - MC2-r3: "Company created" history row shows Owner (with code, state; name = record label). Tag phase-mc2-r3.
 - MC3: one-command isolation proof (100% GET + id routes, A↔B↔KKT, leaks, digests, caches, jobs, ownership, numbering, suspend, platform-only) on preview and volume copy + 2 lab companies; wired into r5_gate.sh. Fixes from the proof (integrity report per company, /metrics platform-only, stamping supersede, no-op 200s).
 - Release-5 gate green except the historical F5 test; sign-up OFF on production. Tag phase-release-5, frozen. Next: MC4 (not started; awaiting root).
+
+## 2026-12-19 — R12b-K final owner-deploy gate (12.2.1 → 12.2.2)
+- 11 of 12 items PASS: upgrade/rollback replays, money (FIN/Universal 0 diff, laws 579/581 same on all codes), suites sa/rs/shuffled(seed 12) 0 failed, isolation, P5, load, boot, scans, Emergency Lock with writes, merge_check x3.
+- Open: Q-1685 speed Must (p95 tail on booking detail / inventory grid under 10 users, 12.0.2 → 12.2.x; p50 equal; already live since 12.2.1). Report: memory/qa/phaseR12bK/r12bk_report.md, tag phase-r12bk, OB2 20261219T091530Z.
