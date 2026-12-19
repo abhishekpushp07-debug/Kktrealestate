@@ -13,7 +13,7 @@ import { AppState, Platform } from "react-native";
 import { ApiFail, call, ERRORS, type Reaction, reactionOf } from "./api";
 import { SECTIONS } from "./accents";
 import { type Figure, loadFigures, type Report } from "./cards";
-import { BACKGROUND_PIN_MS, LOCK_MS, POLL_MS } from "./config";
+import { BACKGROUND_PIN_MS, LINK_BY_PHONE_LAB, LOCK_MS, POLL_MS } from "./config";
 import type { Option } from "./reports";
 import { purgeFiles, startFileJanitor } from "./files";
 import { storage } from "./utils/storage";
@@ -42,7 +42,8 @@ export type Catalog = {
 };
 export type Result<T> =
   { ok: true; data: T } | { ok: false; reaction: Reaction };
-export type LinkForm = { code: string; phone: string; pin: string };
+// AP-UL (REQ-1816): company code + email + PIN (LE1, 12.2.4); the phone only behind LINK_BY_PHONE_LAB.
+export type LinkForm = { code: string; email: string; phone: string; pin: string };
 
 // What the app knows inside. Memory only: never written to disk, so a wipe is just dropping it.
 export type Inside = {
@@ -59,7 +60,7 @@ type Session = {
   inside: Inside;
   shield: boolean;
   deviceName: string;
-  unlock: (pin: string) => void;
+  unlock: (pin: string) => Promise<void>;
   link: (f: LinkForm) => Promise<string | null>;
   restartLink: () => void;
   reload: () => Promise<void>;
@@ -101,8 +102,14 @@ const EMPTY: Inside = {
   loading: false,
 };
 const K = { key: "device_key", poll: "poll_secret", id: "device_id" }; // SecureStore names ([A-Za-z0-9._-])
-const WRONG =
-  "The company code, phone or PIN is not right, or this login has no Owner app access.";
+const WRONG = LINK_BY_PHONE_LAB
+  ? "The company code, phone or PIN is not right, or this login has no Owner app access."
+  : "The company code, email or PIN is not right, or this login has no Owner app access.";
+// AP-UL: a server before 12.2.4 rejects the email body (422: "email: Extra inputs…", "phone: Field required").
+// Say so plainly; never fall back to the phone body silently.
+const UPDATE_NEEDED = "Update needed on the server. Linking with email needs the server update (12.2.4).";
+const oldServer = (e: ApiFail) =>
+  e.status === 422 && /email: Extra inputs|phone: Field required/i.test(e.detail ?? "");
 const NO_NET = "No connection — try again";
 export const BOSSES = ["Owner", "Super Admin"];
 export const isBoss = (role?: string) => !!role && BOSSES.includes(role);
@@ -361,7 +368,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
     try {
       const body = {
         company_code: f.code.trim().toUpperCase(),
-        phone: f.phone.trim(),
+        ...(LINK_BY_PHONE_LAB ? { phone: f.phone.trim() } : { email: f.email.trim().toLowerCase() }),
         pin: f.pin,
         device_id: await deviceId(),
         device_name: DEVICE_NAME,
@@ -379,6 +386,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
         ["INVALID_CREDENTIALS", "NOT_FOUND"].includes(e.code)
       )
         return WRONG;
+      if (e instanceof ApiFail && !LINK_BY_PHONE_LAB && oldServer(e)) return UPDATE_NEEDED;
       const r = reactionOf(e);
       return r.kind === "message" ? r.text : NO_NET;
     }

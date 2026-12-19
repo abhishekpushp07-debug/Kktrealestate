@@ -1,0 +1,154 @@
+{
+ "results": {
+  "rest": {
+   "title": "Shri Krishna",
+   "box_text": "",
+   "link_text": false,
+   "box": [
+    16,
+    584,
+    358,
+    240
+   ],
+   "field": false,
+   "focused": null
+  },
+  "1184": {
+   "level_at_1_9s": 0,
+   "field_after_typing": false,
+   "fill_starts_ms": null,
+   "full_ms": null,
+   "fill_ms": null
+  },
+  "1185": {
+   "fill_starts_ms": 3347,
+   "full_ms": 4464,
+   "fill_ms": 1117,
+   "after_full": {
+    "title": "Shri Krishna",
+    "box_text": "",
+    "link_text": false,
+    "box": [
+     16,
+     584,
+     358,
+     240
+    ],
+    "field": true,
+    "focused": "cover-field"
+   },
+   "frame_meter": {
+    "frames": 68,
+    "median_ms": 16.7,
+    "dropped": 0,
+    "dropped_pct": 0.0
+   }
+  },
+  "1187_wrong": {
+   "drain_started_ms_after_typing": 2463,
+   "drain_ms": 550,
+   "after": {
+    "title": "Shri Krishna",
+    "box_text": "",
+    "link_text": false,
+    "box": [
+     16,
+     584,
+     358,
+     240
+    ],
+    "field": false,
+    "focused": null
+   }
+  },
+  "1186": {
+   "level_when_lifted": 0.504329365079365,
+   "drain_ms": 328,
+   "level_2_6s_into_next_hold": 0,
+   "next_hold": {
+    "fill_starts_ms": null,
+    "full_ms": null,
+    "fill_ms": null
+   }
+  },
+  "idle_close": "the PIN entry closed by itself after the 20-s idle",
+  "q1711": [
+   {
+    "fill_starts_ms": 3347,
+    "full_ms": 4463,
+    "fill_ms": 1117,
+    "frames": 66,
+    "median_ms": 16.7,
+    "dropped": 0,
+    "dropped_pct": 0.0
+   },
+   {
+    "fill_starts_ms": 3346,
+    "full_ms": 4463,
+    "fill_ms": 1116,
+    "frames": 68,
+    "median_ms": 16.7,
+    "dropped": 0,
+    "dropped_pct": 0.0
+   },
+   {
+    "fill_starts_ms": 3346,
+    "full_ms": 4463,
+    "fill_ms": 1117,
+    "frames": 68,
+    "median_ms": 16.7,
+    "dropped": 0,
+    "dropped_pct": 0.0
+   },
+   {
+    "fill_starts_ms": 3346,
+    "full_ms": 4463,
+    "fill_ms": 1117,
+    "frames": 67,
+    "median_ms": 16.7,
+    "dropped": 0,
+    "dropped_pct": 0.0
+   },
+   {
+    "fill_starts_ms": 3346,
+    "full_ms": 4463,
+    "fill_ms": 1117,
+    "frames": 63,
+    "median_ms": 16.7,
+    "dropped": 4,
+    "dropped_pct": 5.97
+   }
+  ],
+  "1189_swipe_during_hold": {
+   "level_before": 0.3013095238095238,
+   "level_after": 0,
+   "title_before": "Shri Krishna",
+   "title_after": "Shri Ram",
+   "field": false
+  },
+  "1189_titles": [
+   "Shri Ram",
+   "Maa Durga",
+   "Shri Ram Darbar",
+   "Shri Hanuman",
+   "Mahadev",
+   "Shri Vishnu",
+   "Shri Krishna"
+  ],
+  "1187_right": "Home opened"
+ },
+ "marks": {
+  "1184_start": 3.29,
+  "1184_end": 6.27,
+  "1185_start": 6.27,
+  "1185_end": 12.29,
+  "1187_start": 11.49,
+  "1187_end": 15.11,
+  "1186_start": 15.11,
+  "1186_end": 23.59,
+  "1189_start": 150.49,
+  "1189_end": 161.3,
+  "1187b_start": 162.1,
+  "1187b_end": 171.26
+ }
+}

@@ -10,13 +10,14 @@ import {
   View,
 } from "react-native";
 
+import { LINK_BY_PHONE_LAB } from "@/src/config";
 import { PinBoxes, ScanRing } from "@/src/kit";
 import { GlassSheen, LiquidBackground } from "@/src/motion";
 import { useSession } from "@/src/session";
 import { makeStyles, useTheme } from "@/src/theme";
 import { Button, Header } from "@/src/ui";
 
-// README §4: company code + phone + PIN → POST /link → "waiting" while GET /link polls every 15 s.
+// README §4 + AP-UL (REQ-1816): company code + email + PIN → POST /link → "waiting" while GET /link polls every 15 s.
 export default function LinkScreen() {
   const { phase } = useSession();
   const router = useRouter();
@@ -43,14 +44,17 @@ function LinkFormCard() {
   const { link } = useSession();
   const styles = useStyles();
   const { colors } = useTheme();
-  const [form, setForm] = useState({ code: "", phone: "", pin: "" });
+  const [form, setForm] = useState({ code: "", email: "", phone: "", pin: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof form) => (v: string) =>
     setForm((f) => ({ ...f, [k]: v }));
   const submit = async () => {
-    if (!form.code.trim() || !form.phone.trim() || form.pin.length < 4)
+    const who = LINK_BY_PHONE_LAB ? form.phone.trim() : form.email.trim();
+    if (!form.code.trim() || !who || form.pin.length < 4)
       return setError("Fill in all three.");
+    if (!LINK_BY_PHONE_LAB && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(who))
+      return setError("Check the email address.");
     setBusy(true);
     setError(await link(form));
     setBusy(false);
@@ -64,8 +68,9 @@ function LinkFormCard() {
     <View style={styles.card} testID="link-form">
       <GlassSheen radius={26} />
       <Text style={styles.lead}>
-        Use your own website staff login: the company code, your phone number
-        and your PIN.
+        Use your own website staff login: the company code, your{" "}
+        {LINK_BY_PHONE_LAB ? "phone number" : "email"} and your PIN. You are asked
+        this only once on this phone.
       </Text>
       <Text style={styles.label}>Company code</Text>
       <TextInput
@@ -77,16 +82,36 @@ function LinkFormCard() {
         placeholder="e.g. KK0001"
         maxLength={12}
       />
-      <Text style={styles.label}>Phone number</Text>
-      <TextInput
-        {...field}
-        testID="link-phone-input"
-        value={form.phone}
-        onChangeText={set("phone")}
-        keyboardType="phone-pad"
-        placeholder="10-digit mobile number"
-        maxLength={20}
-      />
+      {LINK_BY_PHONE_LAB ? (
+        <>
+          <Text style={styles.label}>Phone number</Text>
+          <TextInput
+            {...field}
+            testID="link-phone-input"
+            value={form.phone}
+            onChangeText={set("phone")}
+            keyboardType="phone-pad"
+            placeholder="10-digit mobile number"
+            maxLength={20}
+          />
+        </>
+      ) : (
+        <>
+          <Text style={styles.label}>Email</Text>
+          <TextInput
+            {...field}
+            testID="link-email-input"
+            value={form.email}
+            onChangeText={set("email")}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            placeholder="you@example.com"
+            maxLength={120}
+          />
+        </>
+      )}
       <Text style={styles.label}>PIN</Text>
       <PinBoxes
         value={form.pin}
@@ -99,7 +124,7 @@ function LinkFormCard() {
         </Text>
       )}
       <Button
-        label="Link this phone"
+        label="Send request"
         onPress={submit}
         busy={busy}
         testID="link-submit-button"
