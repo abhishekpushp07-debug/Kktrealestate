@@ -38,3 +38,6 @@ yarn-error.*
 *.tsbuildinfo
 
 app-example
+
+# S1 owner showcase (temporary, web preview only; never committed)
+public/showcase/
