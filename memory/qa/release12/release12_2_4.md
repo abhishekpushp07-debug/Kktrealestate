@@ -1,4 +1,4 @@
-# Release 12.2.4 — READY (waiting for the orchestrator's MERGE GO)
+# Release 12.2.4 — MERGED (orchestrator MERGE GO)
 
 12.2.4 = 12.2.3 + **LE1** (link a phone with company code + email + PIN; backend + one line on the website's Owner-app card) + main's **AP-UL** (d7a1e776, the water hold + email link form) and **AP-RC** (26aa24f3, report cards in titled segments) in `mobile/`, with the owner-app README §2/§4 updated to match. No migration.
 Candidate `cand1224`. Full proof: `memory/qa/phaseLE1/le1_report.md`. Owner deploy note: `owner_deploy_12_2_4.md`.
@@ -24,4 +24,9 @@ Candidate `cand1224`. Full proof: `memory/qa/phaseLE1/le1_report.md`. Owner depl
   - openapi + README; history with no PIN.
 
 ## Release record
-(filled after merge_check, tags and OB2)
+- Before the merge: main had moved to AP-UI6 (8631e24e, mobile/ only; `git diff 26aa24f3 8631e24e -- . ':!mobile'` empty). Merged into cand1224, README §2 got the AP-UI6 look line, orchestrator docs phaseAPRC/ + phaseAPUI6/ committed on main (f61fb59e) and merged. Non-mobile/docs/memory diff from the gate SHA 244184a0: empty. Docs / mobile / format / openapi / LE1 tests on the tip: 29 passed; `owner_app_docs --check`: match.
+- Main: `git merge --ff-only cand1224` → **9c5d99e3** (`VERSION = "12.2.4"`, mobile versionCode 3: AP-UL + AP-RC + AP-UI6).
+- merge_check: health ok · build 9c5d99e3 == HEAD · openapi 200 · **SERVED == FRESH** (main.0645c39b.js) · Expo 200 · GET coverage 100 %, leaks 0, 5xx 0 · **FRONTEND == HEAD**. Preview health: 12.2.4, db ok, startup done.
+- Tags: `phase-le1` = 3ba1f6a7 (le1) · `phase-release-12.2.4` = 9c5d99e3 (main).
+- OB2: stamp **20261219T233403Z** (279.6 MB, newest tag phase-release-12.2.4). restore-check: 70 files, sha_bad 0, refs_missing 0, local refs changed since upload 0.
+- This record is a docs-only commit after the stamp. Main is frozen for app code from here.
