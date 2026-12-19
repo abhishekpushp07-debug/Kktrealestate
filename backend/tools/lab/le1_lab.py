@@ -60,7 +60,9 @@ def main():
     ouser = db.users.find_one({"company_id": other["id"], "pin_hash": {"$exists": True}, "is_active": True})
 
     def reset(u):
-        db.users.update_one({"id": u["id"]}, {"$set": {"pin_failed": 0, "pin_locked_until": None}, "$unset": {"pin_fail_since": 1}})
+        db.users.update_one(
+            {"id": u["id"]}, {"$set": {"pin_failed": 0, "pin_locked_until": None}, "$unset": {"pin_fail_since": 1}}
+        )
 
     def link(**kw):
         body = {"pin": PIN, "device_id": f"le1-{uuid.uuid4().hex[:12]}", "device_name": "LE1 lab phone"} | kw
@@ -85,7 +87,8 @@ def main():
     check("JRN-1177 email link → pending, card shows email + device, approve → key → /me",
           st == 200 and js.get("state") == "pending" and row.get("identified_by") == "email" and row.get("device_name") == "LE1 lab phone"
           and s2 == 200 and s3 == 200 and got.get("token") and s4 == 200 and me.get("user_id") == owner["id"],
-          {"st": st, "card_row": {k: row.get(k) for k in ("person", "identified_by", "identifier", "device_name")}, "approve": s2, "poll": s3, "me": s4})  # fmt: skip
+          {"st": st, "card_row": {k: row.get(k) for k in ("person", "identified_by", "identifier", "device_name")},
+           "approve": s2, "poll": s3, "me": s4})  # fmt: skip
     check("history records identified_by + identifier, never the PIN",
           hist and all(PIN not in json.dumps(x) for x in hist) and any((x.get("after") or {}).get("identifier") == owner["email"] for x in hist),
           [x["action"] for x in hist])  # fmt: skip
@@ -99,7 +102,9 @@ def main():
         "another company's code": lambda: dict(company_code=other["company_code"], email=boss["email"]),
         "no Owner-app right": lambda: dict(company_code=code, email=sales["email"]),
         "unknown code": lambda: dict(company_code="NOPE99", email=boss["email"]),
-        "other company's person": lambda: dict(company_code=other["company_code"], email=(ouser or {}).get("email", "x@y.z")),
+        "other company's person": lambda: dict(
+            company_code=other["company_code"], email=(ouser or {}).get("email", "x@y.z")
+        ),
     }
     seen, ms = {}, {k: [] for k in cases}
     for _ in range(20):
@@ -112,27 +117,51 @@ def main():
     med = {k: round(statistics.median(v), 1) for k, v in ms.items()}
     p90 = {k: round(sorted(v)[17], 1) for k, v in ms.items()}
     shapes = [{"status": s[0], "body": s[1], "n": len(v)} for s, v in seen.items()]
-    check("Q-1709 one refusal: every wrong case, 20 tries each → identical status + body", len(seen) == 1 and shapes[0]["status"] == 401, shapes)
+    check(
+        "Q-1709 one refusal: every wrong case, 20 tries each → identical status + body",
+        len(seen) == 1 and shapes[0]["status"] == 401,
+        shapes,
+    )
     spread = max(med.values()) - min(med.values())
-    check("Q-1709 timing: case medians within one ±150 ms bucket", spread <= 150, {"median_ms": med, "p90_ms": p90, "spread_ms": round(spread, 1)})
-    check("a refused request links nothing", db.owner_app_links.count_documents({}) == links0, db.owner_app_links.count_documents({}) - links0)
+    check(
+        "Q-1709 timing: case medians within one ±150 ms bucket",
+        spread <= 150,
+        {"median_ms": med, "p90_ms": p90, "spread_ms": round(spread, 1)},
+    )
+    check(
+        "a refused request links nothing",
+        db.owner_app_links.count_documents({}) == links0,
+        db.owner_app_links.count_documents({}) - links0,
+    )
 
     # ---- JRN-1179: the shared lock, both orders
     def lock_run(first, second, n1):
         reset(boss)
-        seq = [link(company_code=code, **{first: boss[first if first == "email" else "phone"]}, pin="000000")[0] for _ in range(n1)]
-        seq += [link(company_code=code, **{second: boss[second if second == "email" else "phone"]}, pin="000000")[0] for _ in range(5 - n1)]
+        seq = [
+            link(company_code=code, **{first: boss[first if first == "email" else "phone"]}, pin="000000")[0]
+            for _ in range(n1)
+        ]
+        seq += [
+            link(company_code=code, **{second: boss[second if second == "email" else "phone"]}, pin="000000")[0]
+            for _ in range(5 - n1)
+        ]
         right = [link(company_code=code, email=boss["email"])[:2], link(company_code=code, phone=boss["phone"])[:2]]
         locked = db.users.find_one({"id": boss["id"]}).get("pin_locked_until")
         reset(boss)
         return seq, [(s, j.get("code")) for s, j in right], locked
 
     seq, right, locked = lock_run("email", "phone", 3)
-    check("JRN-1179 3 wrong by email + 2 by phone → locked; the right PIN refused on both paths",
-          seq == [401] * 4 + [423] and right == [(423, "PIN_LOCKED")] * 2 and locked, {"seq": seq, "right": right})
+    check(
+        "JRN-1179 3 wrong by email + 2 by phone → locked; the right PIN refused on both paths",
+        seq == [401] * 4 + [423] and right == [(423, "PIN_LOCKED")] * 2 and locked,
+        {"seq": seq, "right": right},
+    )
     seq, right, locked = lock_run("phone", "email", 3)
-    check("lock order reversed: 3 by phone + 2 by email → locked on both paths",
-          seq == [401] * 4 + [423] and right == [(423, "PIN_LOCKED")] * 2 and locked, {"seq": seq, "right": right})
+    check(
+        "lock order reversed: 3 by phone + 2 by email → locked on both paths",
+        seq == [401] * 4 + [423] and right == [(423, "PIN_LOCKED")] * 2 and locked,
+        {"seq": seq, "right": right},
+    )
 
     # ---- JRN-1180: the APK v2 phone body, exactly as 12.2.3
     st, js, _ = link(company_code=code, phone=boss["phone"])
@@ -146,13 +175,20 @@ def main():
     # ---- JRN-1181: both / neither → 422, plain words
     rows = [link(company_code=code, email=boss["email"], phone=boss["phone"]), link(company_code=code),
             link(company_code=code, email=" ", phone="")]  # fmt: skip
-    check("JRN-1181 both / neither → 422 with a plain message",
-          all(r[0] == 422 and "email or your phone" in r[1]["detail"] for r in rows), [(r[0], r[1].get("detail")) for r in rows])
+    check(
+        "JRN-1181 both / neither → 422 with a plain message",
+        all(r[0] == 422 and "email or your phone" in r[1]["detail"] for r in rows),
+        [(r[0], r[1].get("detail")) for r in rows],
+    )
 
     # ---- JRN-1182: openapi shows the email body
     spec = L.s.get(L.B + "/api/openapi.json", timeout=60).json()
     props = spec["components"]["schemas"]["LinkIn"]["properties"]
-    check("JRN-1182 /api/openapi.json LinkIn has email + phone (optional) + pin", {"email", "phone", "pin"} <= set(props), sorted(props))
+    check(
+        "JRN-1182 /api/openapi.json LinkIn has email + phone (optional) + pin",
+        {"email", "phone", "pin"} <= set(props),
+        sorted(props),
+    )
 
     db.users.delete_many({"id": {"$in": [boss["id"], nopin["id"], sales["id"]]}})
     json.dump(R, open(o.out, "w"), indent=1, default=str)

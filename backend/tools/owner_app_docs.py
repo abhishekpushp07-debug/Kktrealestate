@@ -699,7 +699,7 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
             "health": {"method": "GET", "path": f"{BASE}/health", "auth": "none", "live": True,
                        "response": {"ok": "boolean", "server_time": "datetime", "min_app_version": "string"}},
             "link": {"method": "POST", "path": f"{BASE}/link", "auth": "none", "live": True,
-                     "request": {"company_code": "string", "email": "string (LE1, 12.2.4: the person's website email; any case, spaces trimmed) — send email OR phone",
+                     "request": {"company_code": "string", "email": "string (LE1, 12.2.4: the person's website email; any case, trimmed) — email OR phone",
                                  "phone": "string (the APK v2 body; still accepted) — send email OR phone",
                                  "pin": "string (the person's own 6-digit website PIN)",
                                  "device_id": "string (8–128)", "device_name": "string (1–60)"},
