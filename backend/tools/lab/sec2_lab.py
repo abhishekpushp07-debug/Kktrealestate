@@ -219,7 +219,8 @@ class T:
         L = self.L
         was = (L.db.projects.find_one({"id": p}) or {}).get("billing_rule") or "p5_first"
         if rule and rule != was:
-            assert L.call("PATCH", f"/api/projects/{p}", L.tok["owner"], {"billing_rule": rule})[0] == 200
+            st, js, _ = L.call("PATCH", f"/api/projects/{p}", L.tok["owner"], {"billing_rule": rule})
+            assert st == 200, ("PATCH billing_rule", rule, st, str(js)[:300])
         try:
             for _ in range(8):
                 f, c = self.flat(p, staged=plan), self.customer()
@@ -554,8 +555,17 @@ def send(L, m, path, key=None, body=None, raw=None, idem=True, ctype=None, chunk
         h["Content-Type"] = ctype or "application/octet-stream"
         if path.endswith("/parts/1"):
             h["X-Part-Sha256"] = hashlib.sha256(raw).hexdigest()
-    data = (x for x in [raw[i : i + 65536] for i in range(0, len(raw), 65536)]) if chunked and raw else raw
-    r = L.s.request(m, L.B + path, data=data, headers=h, timeout=300)
+
+    def go():
+        data = (x for x in [raw[i : i + 65536] for i in range(0, len(raw), 65536)]) if chunked and raw else raw
+        return L.s.request(m, L.B + path, data=data, headers=h, timeout=300)
+
+    r = go()
+    who = next((w for w, t in L.tok.items() if t == key), None) if key else None
+    if r.status_code == 401 and who and "TOKEN_EXPIRED" in r.text:  # the run outlives the 15-minute access token
+        L.tok[who] = L.login(who)
+        h["Authorization"] = "Bearer " + L.tok[who]
+        r = go()
     try:
         js = r.json()
     except Exception:  # noqa: BLE001

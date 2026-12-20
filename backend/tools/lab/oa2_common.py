@@ -55,6 +55,11 @@ class Lab:
     def call(self, m, path, tok=None, body=None, params=None, hdr=None):
         h = {**(hdr or {}), **({"Authorization": "Bearer " + tok} if tok else {})}
         r = self.s.request(m, self.B + path, json=body, params=params, headers=h, timeout=300)
+        who = next((w for w, t in self.tok.items() if t == tok), None) if tok else None
+        if r.status_code == 401 and who and "TOKEN_EXPIRED" in r.text:  # the run outlives the 15-min access token
+            self.tok[who] = self.login(who)
+            h["Authorization"] = "Bearer " + self.tok[who]
+            r = self.s.request(m, self.B + path, json=body, params=params, headers=h, timeout=300)
         return r.status_code, (r.json() if "json" in r.headers.get("content-type", "") else {}), r
 
     def login(self, who: str) -> str:
