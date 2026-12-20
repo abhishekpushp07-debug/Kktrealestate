@@ -203,6 +203,81 @@ def _err_json(status: int, code: str, msg: str, rid: str) -> JSONResponse:
     )
 
 
+def route_body_cap(path: str) -> tuple[int, int, str, str]:
+    """The per-route body limit and its refusal: the early Content-Length cap and BodyCapMiddleware (DEP B3) share it."""
+    if path.startswith("/api/projects/") and (path.endswith("/photos") or path.endswith("/cover")):
+        return 15 * 1024 * 1024 + 64 * 1024, 422, "BAD_PHOTO", "Photo must be an image under 15 MB"  # REQ-183
+    return body_limit(path), 413, "PAYLOAD_TOO_LARGE", "Request body too large (max 2 MB)"
+
+
+class BodyCapMiddleware:
+    """DEP B3: counts the bytes actually received (Content-Length or chunked) and refuses past the route's limit, so
+    no body is buffered beyond it: the refusal (the usual error JSON) goes out at once, the app then sees a disconnect
+    and whatever it would still send is dropped."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope.get("method") in ("GET", "HEAD", "OPTIONS"):
+            return await self.app(scope, receive, send)
+        limit, status, code, msg = route_body_cap(scope.get("path") or "")
+        seen, started, refused = 0, False, False
+
+        async def capped():
+            nonlocal seen, refused
+            if refused:
+                return {"type": "http.disconnect"}
+            message = await receive()
+            if message["type"] == "http.request":
+                seen += len(message.get("body") or b"")
+                if seen > limit and not started:
+                    refused = True
+                    rid = (scope.get("state") or {}).get("request_id") or uuid.uuid4().hex[:16]
+                    r = _err_json(status, code, msg, rid)
+                    r.headers.update({**_SECURITY_HEADERS, "X-Request-ID": rid, "Connection": "close"})
+                    await r(scope, receive, send)
+                    return {"type": "http.disconnect"}
+            return message
+
+        async def guarded(message):
+            nonlocal started
+            if refused:
+                return
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        await self.app(scope, capped, guarded)
+
+
+FORM_MAX_FILES = int(os.environ.get("FORM_MAX_FILES") or 20)
+FORM_MAX_FIELDS = int(os.environ.get("FORM_MAX_FIELDS") or 100)
+FORM_MAX_PART = int(os.environ.get("FORM_MAX_PART") or 1024 * 1024)  # a non-file field (Starlette's own default)
+
+
+def limit_forms(app) -> int:
+    """DEP B3 (GHSA-82w8): every form parse with explicit max_files / max_fields / max_part_size (FastAPI calls a bare
+    request.form()); each body route's handler gets a Request whose form() carries our limits."""
+    from fastapi.routing import APIRoute
+    from starlette.routing import request_response
+
+    class LimitedRequest(Request):
+        def form(self, *, max_files=FORM_MAX_FILES, max_fields=FORM_MAX_FIELDS, max_part_size=FORM_MAX_PART):
+            return super().form(max_files=max_files, max_fields=max_fields, max_part_size=max_part_size)
+
+    n = 0
+    for r in app.router.routes:
+        if isinstance(r, APIRoute) and r.body_field is not None:
+            handler = r.get_route_handler()
+
+            async def limited(request, handler=handler):
+                return await handler(LimitedRequest(request.scope, request.receive, request._send))
+
+            r.app = request_response(limited)
+            n += 1
+    return n
+
+
 _SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -227,14 +302,9 @@ def _reject_early(request: Request, rid: str) -> JSONResponse | None:
     ):
         return _err_json(404, "NOT_FOUND", "Not found", rid)
     cl = request.headers.get("content-length")
-    limit = body_limit(path)
-    photo = path.startswith("/api/projects/") and (path.endswith("/photos") or path.endswith("/cover"))
-    if photo:  # REQ-183: project photos up to 15 MB (+ multipart overhead)
-        limit = 15 * 1024 * 1024 + 64 * 1024
+    limit, status, code, msg = route_body_cap(path)
     if cl and cl.isdigit() and int(cl) > limit:
-        if photo:
-            return _err_json(422, "BAD_PHOTO", "Photo must be an image under 15 MB", rid)
-        return _err_json(413, "PAYLOAD_TOO_LARGE", "Request body too large (max 2 MB)", rid)
+        return _err_json(status, code, msg, rid)
     return None
 
 

@@ -1,0 +1,659 @@
+{
+ "1243066": {
+  "mod": "zod",
+  "sev": "high",
+  "title": "Zod can exhaust memory while validating oversized constrained collecti",
+  "patched": ">=4.6.6",
+  "vuln": "<4.6.6",
+  "ghsa": "GHSA-mrhx-c7xc-m3w5",
+  "roots": [
+   "zod"
+  ],
+  "versions": [
+   "3.25.76"
+  ],
+  "paths": 1
+ },
+ "1250826": {
+  "mod": "react-router",
+  "sev": "high",
+  "title": "React Router: Unauthenticated denial of service via unbounded route-ma",
+  "patched": ">=7.18.5",
+  "vuln": ">=7.0.0 <7.18.5",
+  "ghsa": "GHSA-2rq8-3rm6-2w8f",
+  "roots": [
+   "react-router-dom"
+  ],
+  "versions": [
+   "7.18.4"
+  ],
+  "paths": 1
+ },
+ "1250828": {
+  "mod": "react-router",
+  "sev": "high",
+  "title": "React Router: Prototype Pollution via Vendored turbo-stream Deserializ",
+  "patched": ">=7.18.5",
+  "vuln": ">=7.0.0 <7.18.5",
+  "ghsa": "GHSA-qhgm-jj2j-75wj",
+  "roots": [
+   "react-router-dom"
+  ],
+  "versions": [
+   "7.18.4"
+  ],
+  "paths": 1
+ },
+ "1242604": {
+  "mod": "follow-redirects",
+  "sev": "high",
+  "title": "follow-redirects array-form headers bypass cross-origin credential str",
+  "patched": ">=1.16.1",
+  "vuln": ">=1.16.0 <1.16.1",
+  "ghsa": "GHSA-q3jh-wrc6-jgq8",
+  "roots": [
+   "axios",
+   "react-scripts"
+  ],
+  "versions": [
+   "1.16.0"
+  ],
+  "paths": 2
+ },
+ "1242605": {
+  "mod": "follow-redirects",
+  "sev": "high",
+  "title": "follow-redirects sensitiveHeaders regex escaping can expose credential",
+  "patched": ">=1.16.1",
+  "vuln": ">=1.16.0 <1.16.1",
+  "ghsa": "GHSA-8r9p-f939-6h3c",
+  "roots": [
+   "axios",
+   "react-scripts"
+  ],
+  "versions": [
+   "1.16.0"
+  ],
+  "paths": 2
+ },
+ "1244003": {
+  "mod": "follow-redirects",
+  "sev": "high",
+  "title": "follow-redirects: Cross-realm sensitiveHeaders arrays are discarded an",
+  "patched": ">=1.16.2",
+  "vuln": ">=1.16.0 <=1.16.1",
+  "ghsa": "GHSA-mrwp-f3q8-3g9p",
+  "roots": [
+   "axios",
+   "react-scripts"
+  ],
+  "versions": [
+   "1.16.0"
+  ],
+  "paths": 2
+ },
+ "1242627": {
+  "mod": "launch-editor",
+  "sev": "moderate",
+  "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+  "patched": ">=2.14.2",
+  "vuln": "<=2.14.1",
+  "ghsa": "GHSA-698v-4r3x-3vcv",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "2.14.1"
+  ],
+  "paths": 1
+ },
+ "1242656": {
+  "mod": "launch-editor",
+  "sev": "moderate",
+  "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary com",
+  "patched": ">=2.14.2",
+  "vuln": "<=2.14.1",
+  "ghsa": "GHSA-r825-w8mm-5pxw",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "2.14.1"
+  ],
+  "paths": 1
+ },
+ "1242663": {
+  "mod": "launch-editor",
+  "sev": "high",
+  "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Wi",
+  "patched": ">=2.14.2",
+  "vuln": "<=2.14.1",
+  "ghsa": "GHSA-587h-7wmj-h5pm",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "2.14.1"
+  ],
+  "paths": 1
+ },
+ "1243073": {
+  "mod": "body-parser",
+  "sev": "high",
+  "title": "body-parser vulnerable to Denial of Service via trailing bytes after a",
+  "patched": ">=1.20.9",
+  "vuln": "<1.20.9",
+  "ghsa": "GHSA-27r3-jxmh-p828",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "1.20.8"
+  ],
+  "paths": 1
+ },
+ "1243098": {
+  "mod": "fast-uri",
+  "sev": "moderate",
+  "title": "fast-uri vulnerable to URI scheme spoofing via percent-encoded scheme ",
+  "patched": ">=3.1.9",
+  "vuln": ">=3.0.0 <3.1.9",
+  "ghsa": "GHSA-w74x-v6f9-j3xg",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "3.1.8"
+  ],
+  "paths": 3
+ },
+ "1243101": {
+  "mod": "fast-uri",
+  "sev": "low",
+  "title": "fast-uri vulnerable to improper path equivalence in relative reference",
+  "patched": ">=3.1.9",
+  "vuln": ">=3.0.0 <3.1.9",
+  "ghsa": "GHSA-xhq7-xmqj-769h",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "3.1.8"
+  ],
+  "paths": 3
+ },
+ "1243104": {
+  "mod": "fast-uri",
+  "sev": "moderate",
+  "title": "fast-uri vulnerable to host confusion via unchecked WHATWG host canoni",
+  "patched": ">=3.1.9",
+  "vuln": ">=3.1.3 <3.1.9",
+  "ghsa": "GHSA-wjr9-j795-jxcr",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "3.1.8"
+  ],
+  "paths": 3
+ },
+ "1243107": {
+  "mod": "fast-uri",
+  "sev": "low",
+  "title": "fast-uri vulnerable to scheme injection via an unescaped first-segment",
+  "patched": ">=3.1.9",
+  "vuln": ">=3.0.0 <3.1.9",
+  "ghsa": "GHSA-333x-w4r6-6crp",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "3.1.8"
+  ],
+  "paths": 3
+ },
+ "1243379": {
+  "mod": "postcss-selector-parser",
+  "sev": "moderate",
+  "title": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exha",
+  "patched": ">=6.1.5",
+  "vuln": "<6.1.5",
+  "ghsa": "GHSA-rj75-hqrm-r3gf",
+  "roots": [
+   "react-scripts",
+   "tailwindcss"
+  ],
+  "versions": [
+   "6.1.4"
+  ],
+  "paths": 5
+ },
+ "1243687": {
+  "mod": "qs",
+  "sev": "moderate",
+  "title": "qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeErro",
+  "patched": ">=6.16.1",
+  "vuln": ">=6.7.0 <=6.16.0",
+  "ghsa": "GHSA-6pq8-jhm2-2vcw",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "6.16.0"
+  ],
+  "paths": 2
+ },
+ "1250741": {
+  "mod": "webpack-dev-middleware",
+  "sev": "high",
+  "title": "webpack-dev-middleware vulnerable to Path Traversal via non-slash-term",
+  "patched": ">=7.4.6",
+  "vuln": "<7.4.6",
+  "ghsa": "GHSA-g84c-rxfj-3j2c",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "7.4.5"
+  ],
+  "paths": 1
+ },
+ "1250823": {
+  "mod": "cross-spawn",
+  "sev": "critical",
+  "title": "cross-spawn: Command injection on Windows when spawning batch files",
+  "patched": ">=7.1.0",
+  "vuln": ">=7.0.0 <7.1.0",
+  "ghsa": "GHSA-ghv9-86vm-4v8m",
+  "roots": [
+   "@craco/craco",
+   "react-scripts"
+  ],
+  "versions": [
+   "7.0.6"
+  ],
+  "paths": 6
+ },
+ "1251546": {
+  "mod": "cross-spawn",
+  "sev": "high",
+  "title": "cross-spawn: Argument injection on Windows via backslashes before a do",
+  "patched": ">=7.1.0",
+  "vuln": ">=7.0.4 <7.1.0",
+  "ghsa": "GHSA-m6qr-m48x-3xhh",
+  "roots": [
+   "@craco/craco",
+   "react-scripts"
+  ],
+  "versions": [
+   "7.0.6"
+  ],
+  "paths": 6
+ },
+ "1251581": {
+  "mod": "cross-spawn",
+  "sev": "high",
+  "title": "cross-spawn: Command injection on Windows when the command is not a pl",
+  "patched": ">=7.1.1",
+  "vuln": ">=7.0.0 <7.1.1",
+  "ghsa": "GHSA-w3gc-668g-rf8f",
+  "roots": [
+   "@craco/craco",
+   "react-scripts"
+  ],
+  "versions": [
+   "7.0.6"
+  ],
+  "paths": 6
+ },
+ "1251024": {
+  "mod": "websocket-driver",
+  "sev": "high",
+  "title": "websocket-driver: Denial of service triggered by malformed Sec-WebSock",
+  "patched": ">=0.8.0",
+  "vuln": "<0.8.0",
+  "ghsa": "GHSA-c4gv-fww2-jp3r",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "0.7.5"
+  ],
+  "paths": 2
+ },
+ "1251025": {
+  "mod": "websocket-driver",
+  "sev": "critical",
+  "title": "websocket-driver: Message corruption and denial of service triggered b",
+  "patched": ">=0.8.0",
+  "vuln": "<0.8.0",
+  "ghsa": "GHSA-v36f-rjg3-3v46",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "0.7.5"
+  ],
+  "paths": 2
+ },
+ "1251026": {
+  "mod": "websocket-driver",
+  "sev": "high",
+  "title": "websocket-driver: Denial of service triggered by client sending a sing",
+  "patched": ">=0.8.0",
+  "vuln": "<0.8.0",
+  "ghsa": "GHSA-9g4r-f5gq-qjrr",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "0.7.5"
+  ],
+  "paths": 2
+ },
+ "1251046": {
+  "mod": "websocket-driver",
+  "sev": "high",
+  "title": "websocket-driver: Memory exhaustion triggered by buffering of zero-len",
+  "patched": ">=0.8.1",
+  "vuln": "<0.8.1",
+  "ghsa": "GHSA-7487-9gcw-9w8w",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "0.7.5"
+  ],
+  "paths": 2
+ },
+ "1251047": {
+  "mod": "websocket-driver",
+  "sev": "high",
+  "title": "websocket-driver: Memory exhaustion triggered by buffering of data rec",
+  "patched": ">=0.8.1",
+  "vuln": "<0.8.1",
+  "ghsa": "GHSA-v674-7268-hvqh",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "0.7.5"
+  ],
+  "paths": 2
+ },
+ "1251349": {
+  "mod": "websocket-driver",
+  "sev": "high",
+  "title": "websocket-driver: Memory exhaustion triggered by small fragment frames",
+  "patched": ">=0.8.2",
+  "vuln": "<0.8.2",
+  "ghsa": "GHSA-j7r2-xppq-m353",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "0.7.5"
+  ],
+  "paths": 2
+ },
+ "1251590": {
+  "mod": "websocket-driver",
+  "sev": "high",
+  "title": "websocket-driver: Server crash triggered by client sending message dat",
+  "patched": ">=0.8.3",
+  "vuln": "<0.8.3",
+  "ghsa": "GHSA-mxfr-rg9v-vp3c",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "0.7.5"
+  ],
+  "paths": 2
+ },
+ "1251591": {
+  "mod": "websocket-driver",
+  "sev": "high",
+  "title": "websocket-driver: Memory exhaustion triggered by client continuing to ",
+  "patched": ">=0.8.3",
+  "vuln": "<0.8.3",
+  "ghsa": "GHSA-pgmr-8h6h-x8vv",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "0.7.5"
+  ],
+  "paths": 2
+ },
+ "1251027": {
+  "mod": "http-proxy-middleware",
+  "sev": "moderate",
+  "title": "http-proxy-middleware smuggles a second request when fixRequestBody ru",
+  "patched": ">=2.0.11",
+  "vuln": ">=2.0.9 <=2.0.10",
+  "ghsa": "GHSA-vp89-2qrg-8fwc",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "2.0.10"
+  ],
+  "paths": 1
+ },
+ "1251039": {
+  "mod": "http-proxy-middleware",
+  "sev": "high",
+  "title": "http-proxy-middleware: Unauthenticated remote gateway crash via an `Up",
+  "patched": ">=2.0.12",
+  "vuln": ">=0.8.0 <2.0.12",
+  "ghsa": "GHSA-hvp5-3mrg-q5hg",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "2.0.10"
+  ],
+  "paths": 1
+ },
+ "1251030": {
+  "mod": "ws",
+  "sev": "high",
+  "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+  "patched": ">=8.23.0",
+  "vuln": ">=8.0.0 <8.23.0",
+  "ghsa": "GHSA-37g9-w4hg-h9qr",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "8.21.1"
+  ],
+  "paths": 1
+ },
+ "1251040": {
+  "mod": "terser",
+  "sev": "moderate",
+  "title": "Terser: Input sourcemap sourcesContent leaks, revealing input source c",
+  "patched": ">=5.51.3",
+  "vuln": ">=5.0.0 <5.51.3",
+  "ghsa": "GHSA-6jpm-p5cq-9q44",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "5.48.0"
+  ],
+  "paths": 3
+ },
+ "1253088": {
+  "mod": "semver",
+  "sev": "moderate",
+  "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range ",
+  "patched": ">=7.8.6",
+  "vuln": ">=7.0.0 <7.8.6",
+  "ghsa": "GHSA-rfgr-cjwv-66j6",
+  "roots": [
+   "@craco/craco",
+   "react-scripts"
+  ],
+  "versions": [
+   "7.8.1"
+  ],
+  "paths": 19
+ },
+ "1139520": {
+  "mod": "svgo",
+  "sev": "high",
+  "title": "SVGO removeScripts plugin leaves some executable scripts intact",
+  "patched": ">=2.8.3",
+  "vuln": ">=1.0.0 <2.8.3",
+  "ghsa": "GHSA-2p49-hgcm-8545",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "1.3.2"
+  ],
+  "paths": 1
+ },
+ "1193740": {
+  "mod": "svgo",
+  "sev": "moderate",
+  "title": "SVGO: removeScripts incompletely sanitizes executable HTML in SVG fore",
+  "patched": ">=2.8.4",
+  "vuln": ">=1.0.0 <2.8.4",
+  "ghsa": "GHSA-4vpr-x523-8j87",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "1.3.2"
+  ],
+  "paths": 1
+ },
+ "1243426": {
+  "mod": "svgo",
+  "sev": "high",
+  "title": "SVGO: removeScripts allows executable links through namespace and cont",
+  "patched": ">=2.8.4",
+  "vuln": ">=1.0.0 <2.8.4",
+  "ghsa": "GHSA-w27v-7q3p-w38r",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "1.3.2"
+  ],
+  "paths": 1
+ },
+ "1243082": {
+  "mod": "serialize-javascript",
+  "sev": "low",
+  "title": "Serialize JavaScript: Cross-site scripting (XSS) via unescaped </scrip",
+  "patched": ">=7.1.3",
+  "vuln": "<7.1.3",
+  "ghsa": "GHSA-m5mm-p8h7-m29v",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "7.0.5"
+  ],
+  "paths": 2
+ },
+ "1251031": {
+  "mod": "ws",
+  "sev": "high",
+  "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+  "patched": ">=7.5.14",
+  "vuln": ">=7.0.0 <7.5.14",
+  "ghsa": "GHSA-37g9-w4hg-h9qr",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "7.5.11"
+  ],
+  "paths": 3
+ },
+ "1251594": {
+  "mod": "glob",
+  "sev": "moderate",
+  "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` pa",
+  "patched": ">=14.0.6",
+  "vuln": "<=14.0.5",
+  "ghsa": "GHSA-c6wh-w8c3-cv3g",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "7.2.3"
+  ],
+  "paths": 9
+ },
+ "1252497": {
+  "mod": "css-what",
+  "sev": "moderate",
+  "title": "css-what accepts and re-emits raw CSS structural delimiters in selecto",
+  "patched": ">=8.1.0",
+  "vuln": ">=3.0.0 <8.1.0",
+  "ghsa": "GHSA-4x64-245j-54h4",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "3.4.2",
+   "6.2.2"
+  ],
+  "paths": 3
+ },
+ "1252498": {
+  "mod": "css-what",
+  "sev": "moderate",
+  "title": "css-what: Deeply nested selectors overflow the parser call stack",
+  "patched": ">=8.1.0",
+  "vuln": ">=2.0.0 <8.1.0",
+  "ghsa": "GHSA-2xp8-p559-r942",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "3.4.2",
+   "6.2.2"
+  ],
+  "paths": 3
+ },
+ "1252499": {
+  "mod": "css-what",
+  "sev": "moderate",
+  "title": "css-what: Serializing deeply nested selector ASTs exhausts the call st",
+  "patched": ">=8.1.0",
+  "vuln": ">=3.0.0 <8.1.0",
+  "ghsa": "GHSA-9j36-46c5-8qff",
+  "roots": [
+   "react-scripts"
+  ],
+  "versions": [
+   "3.4.2",
+   "6.2.2"
+  ],
+  "paths": 3
+ },
+ "1253089": {
+  "mod": "semver",
+  "sev": "moderate",
+  "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range ",
+  "patched": ">=6.3.2",
+  "vuln": ">=6.0.0 <6.3.2",
+  "ghsa": "GHSA-rfgr-cjwv-66j6",
+  "roots": [
+   "@babel/plugin-proposal-private-property-in-object",
+   "react-scripts"
+  ],
+  "versions": [
+   "6.3.1"
+  ],
+  "paths": 12
+ }
+}
