@@ -37,6 +37,8 @@ from core import company_scope as _cs
 from db import POOL, client, db, ensure_indexes
 from deps import refresh_loadtest_projects, require
 from infra import (
+    BodyCapMiddleware,
+    limit_forms,
     START_TIME,
     ETagMiddleware,
     IdempotencyMiddleware,
@@ -1162,6 +1164,7 @@ for r in (
     api_router.include_router(r)
 
 app.include_router(api_router)
+limit_forms(app)  # DEP B3: explicit form limits on every body route
 
 _cors_list, _cors_regex = __import__("services.cors", fromlist=["parse_cors_origins"]).parse_cors_origins(
     os.environ.get("CORS_ORIGINS")
@@ -1210,6 +1213,7 @@ app.add_middleware(ETagMiddleware)
 app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)  # 3I: level 9 cost 90 ms per 3 MB
 app.add_middleware(IdempotencyMiddleware)
 app.add_middleware(ObservabilityMiddleware)
+app.add_middleware(BodyCapMiddleware)  # DEP B3: the streamed body cap (chunked bodies too), outside idempotency
 app.add_middleware(
     __import__("services.loadshed", fromlist=["LoadShedMiddleware"]).LoadShedMiddleware
 )  # Phase K.7: outermost — sheds before any work
