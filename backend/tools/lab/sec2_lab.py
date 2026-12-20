@@ -175,6 +175,7 @@ class T:
         self.P2b = next(p["id"] for p in L.db.projects.find({"company_id": L.home, "id": {"$ne": self.P1}})
                         if L.db.parking_slots.count_documents({"project_id": p["id"], "status": "Available", "flat_id": None}))  # fmt: skip
         self.flats = {p: [f for f in pool if f["project_id"] == p] for p in (self.P1, self.P2)}
+        self.done_towers = set()  # towers whose last stage is already done: a booking on lab_plan demands GST at once
         del act
         self.hr = L.db.hold_reasons.find_one({"company_id": L.home, "is_active": {"$ne": False}})["id"]
         self.other_co = L.db.companies.find_one({"id": {"$ne": L.home}, "company_code": "TS7101"})["id"]
@@ -188,6 +189,8 @@ class T:
 
         def ok(f, seen):
             if f["id"] in seen or L.db.flats.find_one({"id": f["id"]})["status"] != "Available":
+                return False
+            if staged and f["block_id"] in self.done_towers:
                 return False
             return not staged or bool(
                 (L.db.construction_stage_plans.find_one({"block_id": f["block_id"], "is_active": True}) or {}).get(
@@ -234,6 +237,9 @@ class T:
                     extra = {"payment_plan_id": pid}
                 st, js, _ = L.web("/bookings", "owner", {"booking_date": BD, "plan_acceptance_mode": "In person",
                                                          "price": {"p5": 0}, "flat_id": f["id"], "customer_id": c["id"], **extra})  # fmt: skip
+                if st == 201 and plan and all(x.get("demanded_at") for x in (L.db.bookings.find_one({"id": js["id"]}) or {}).get("other_charges") or [{}]):  # fmt: skip
+                    self.done_towers.add(f["block_id"])  # that tower's last stage is done by now (live data): another
+                    continue
                 if st == 201:
                     return js
         finally:
@@ -356,10 +362,14 @@ def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
         if verb == "transfer":
             nb = L.db.bookings.find_one({"id": b["id"]})
             f = L.db.flats.find_one({"block_id": nb["block_id"], "status": "Available", "id": {"$nin": list(t.used)}})
+            assert f, f"no Available priced flat left in {nb['project_id']} (tower {nb['block_id']})"  # a new copy
             t.used.add(f["id"])
             body = {"new_flat_id": f["id"], "reason": "sec2 probe"}
         if verb == "other-charges/demand":
             got = (L.db.bookings.find_one({"id": b["id"]}) or {}).get("other_charges") or []
+            if got and all(x.get("demanded_at") for x in got):  # a request earlier in this run demanded it: a new one
+                b = make()
+                got = (L.db.bookings.find_one({"id": b["id"]}) or {}).get("other_charges") or []
             lines = [x for x in got if not x.get("demanded_at")] or got or [{}]
             body = {"line_id": lines[0].get("line_id", "no-such-line")}
         return S + f"/bookings/{b['id']}/{verb}", body, None
@@ -387,12 +397,15 @@ def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
         verb = path.rsplit("/", 1)[1]
 
         def made():  # the website's own flow: confirm = after the signed-URL PUT; complete = after its one part
-            if verb == "confirm":
-                body = {**meta, "sha256": hashlib.sha256(PDF).hexdigest()}
+            if (
+                verb == "confirm"
+            ):  # its own bytes: the website dedupes an upload of bytes it already holds (mode "done")
+                pdf = PDF[:-32] + uuid.uuid4().hex.encode()
+                body = {**meta, "sha256": hashlib.sha256(pdf).hexdigest()}
                 st, _c, r = send_paced(L, "POST", S + f"/customers/{c['id']}/kyc/upload-url", L.key["owner"], body)
                 js = r.json()
                 assert st == 201 and js.get("signed_url"), (st, str(js)[:200])
-                r = L.s.put(js["signed_url"], data=PDF, headers={"Content-Type": "application/pdf"}, timeout=60)
+                r = L.s.put(js["signed_url"], data=pdf, headers={"Content-Type": "application/pdf"}, timeout=60)
                 assert r.status_code < 300, (r.status_code, r.text[:200])
                 return js["upload_id"]
             st, _c, r = send_paced(L, "POST", S + f"/customers/{c['id']}/kyc/uploads", L.key["owner"], meta)
@@ -819,6 +832,7 @@ def main():
             fh.write("".join(json.dumps(r, default=str) + "\n" for r in got))
         print(R["method"], R["path"], sum(r["ok"] for r in rows if r["route"].endswith(R["path"])), file=sys.stderr)
     rows += lock_all(L, M, sel, owner) + rate_all(L, M, sel, k3)
+    L.cache.clear()  # the controls get their own fixtures: a probe's legitimate first call may have used up a cached one
     for R in sel:  # the control: a fresh valid request with a fresh stamp, as the website would
         if R["lane"] != "open" and not R["path"].endswith(("/panic", "/unlink")):
             unlock = R["path"].endswith(
