@@ -1,0 +1,10 @@
+before | single bytes=0-99 | status [206] | latency max 6 ms | server CPU max 10 ms
+before | CVE 1,000 overlapping | status [206] | latency max 5 ms | server CPU max 10 ms
+before | CVE 5,000 overlapping | status [206] | latency max 9 ms | server CPU max 10 ms
+before | CVE 5,000 disjoint reversed | status [206] | latency max 1566 ms | server CPU max 1640 ms
+before | CVE 8,000 disjoint reversed | status [206] | latency max 2244 ms | server CPU max 2280 ms
+after | single bytes=0-99 | status [206] | latency max 6 ms | server CPU max 10 ms
+after | CVE 1,000 overlapping | status [416] | latency max 1 ms | server CPU max 0 ms
+after | CVE 5,000 overlapping | status [416] | latency max 2 ms | server CPU max 0 ms
+after | CVE 5,000 disjoint reversed | status [416] | latency max 2 ms | server CPU max 0 ms
+after | CVE 8,000 disjoint reversed | status [416] | latency max 2 ms | server CPU max 0 ms
