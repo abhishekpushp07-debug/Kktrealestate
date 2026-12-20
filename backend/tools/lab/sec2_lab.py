@@ -728,6 +728,19 @@ def na(R) -> dict:
     return {c: v for c, v in out.items() if v}
 
 
+def range_rows(L) -> list[dict]:
+    """CVE-2025-62727 row (DEP B3b): 5,000 disjoint ranges on a FileResponse route (the signed-in docs PDF). Refused
+    (416, fast) or served within 1 s count as ok; the row keeps the time and what one plain range answers (0.37: 200)."""
+    rng = "bytes=" + ",".join(f"{i * 20}-{i * 20 + 9}" for i in range(5000, 0, -1))
+    h = {"Authorization": "Bearer " + L.tok["owner"], "Range": rng}
+    t = time.perf_counter()
+    r = L.s.get(L.B + "/api/admin/docs/technical.pdf", headers=h, timeout=120)
+    ms = round((time.perf_counter() - t) * 1000)
+    one = L.s.get(L.B + "/api/admin/docs/technical.pdf", headers={**h, "Range": "bytes=0-99"}, timeout=60)
+    return [{"route": "GET /api/admin/docs/technical.pdf", "class": "range", "status": r.status_code,
+             "code": None, "writes": [], "ms": ms, "one_range": one.status_code, "ok": r.status_code == 416 or ms < 1000}]  # fmt: skip
+
+
 def relock(L, code):
     """The unlock code at sign-in; then every website session again (a lock ends them) and each phone checked."""
     L.call("POST", "/api/auth/staff/login", body={"code": "", "phone": "", "pin": code})
@@ -845,6 +858,7 @@ def main():
             ok = 200 <= st < 300  # a refusal only proves something when the same request without the attack succeeds
             rows.append({"route": f"{R['method']} {R['path']}", "class": "control", "status": st, "code": code, "writes": [],
                          "ok": ok, **({} if ok else {"answer": _r.text[:300]})})  # fmt: skip
+    rows += range_rows(L)
     bad = [r for r in rows if not r["ok"]]
     out = {"table": table, "routes": routes, "idle_writes": sorted({f"{e['coll']}:{e['op']}" for e in idle}),
            "na": {f"{R['method']} {R['path']}": na(R) for R in sel}, "probes": len([r for r in rows if r["class"] != "control"]),
