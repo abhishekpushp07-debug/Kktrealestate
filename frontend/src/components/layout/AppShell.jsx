@@ -289,7 +289,7 @@ function Sidebar({ collapsed, setCollapsed, mobile, onClose }) {
     >
       <div className="flex h-[84px] items-center gap-3 px-5">
         <KktLogo
-          className={cn("shrink-0", collapsed ? "h-9" : "h-[46px]")}
+          className={cn("shrink-0", collapsed ? "h-auto w-8" : "h-[46px]")}
           testId="sidebar-monogram"
         />
         {mobile && (
