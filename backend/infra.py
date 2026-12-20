@@ -210,6 +210,24 @@ def route_body_cap(path: str) -> tuple[int, int, str, str]:
     return body_limit(path), 413, "PAYLOAD_TOO_LARGE", "Request body too large (max 2 MB)"
 
 
+RANGE_MAX_LEN = 100
+_ONE_RANGE = re.compile(rb"bytes=(\d+-\d*|-\d+)")
+
+
+def _many_ranges(scope) -> bool:
+    """CVE-2025-62727 (Starlette < 0.49.1: many ranges cost quadratic CPU in FileResponse). Every route: one plain byte
+    range ("bytes=a-b", "bytes=a-", "bytes=-n") passes untouched; 2+ ranges, > 100 chars or anything else is refused."""
+    v = next((v for k, v in scope.get("headers") or [] if k == b"range"), None)
+    return v is not None and (len(v) > RANGE_MAX_LEN or not _ONE_RANGE.fullmatch(v.strip()))
+
+
+async def _refuse(scope, receive, send, status: int, code: str, msg: str):
+    rid = (scope.get("state") or {}).get("request_id") or uuid.uuid4().hex[:16]
+    r = _err_json(status, code, msg, rid)
+    r.headers.update({**_SECURITY_HEADERS, "X-Request-ID": rid, "Connection": "close"})
+    await r(scope, receive, send)
+
+
 class BodyCapMiddleware:
     """DEP B3: counts the bytes actually received (Content-Length or chunked) and refuses past the route's limit, so
     no body is buffered beyond it: the refusal (the usual error JSON) goes out at once, the app then sees a disconnect
@@ -219,6 +237,8 @@ class BodyCapMiddleware:
         self.app = app
 
     async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and _many_ranges(scope):
+            return await _refuse(scope, receive, send, 416, "RANGE_NOT_SATISFIABLE", "Only one byte range is supported")
         if scope["type"] != "http" or scope.get("method") in ("GET", "HEAD", "OPTIONS"):
             return await self.app(scope, receive, send)
         limit, status, code, msg = route_body_cap(scope.get("path") or "")
@@ -233,10 +253,7 @@ class BodyCapMiddleware:
                 seen += len(message.get("body") or b"")
                 if seen > limit and not started:
                     refused = True
-                    rid = (scope.get("state") or {}).get("request_id") or uuid.uuid4().hex[:16]
-                    r = _err_json(status, code, msg, rid)
-                    r.headers.update({**_SECURITY_HEADERS, "X-Request-ID": rid, "Connection": "close"})
-                    await r(scope, receive, send)
+                    await _refuse(scope, receive, send, status, code, msg)
                     return {"type": "http.disconnect"}
             return message
 
