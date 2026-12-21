@@ -296,6 +296,7 @@ async def cached(key: str, ttl: float, compute, stamped: bool = False, stamp: st
         return val
     except BaseException as e:
         fut.set_exception(e)
+        fut.exception()  # LOGN1: marked retrieved here (coalesced waiters still get it), so no "never retrieved" log
         raise
     finally:
         if _inflight.get(key) is fut:
