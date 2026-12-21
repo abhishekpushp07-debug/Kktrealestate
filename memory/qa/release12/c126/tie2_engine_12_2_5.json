@@ -1,0 +1,698 @@
+{
+ "2019-03-15": {
+  "winners": [
+   "NEFT / RTGS brought the most: 50 %.",
+   "P5 mode brought the most: 50 %."
+  ],
+  "runs": [
+   {
+    "run": 0,
+    "index": false,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 1,
+    "index": true,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 2,
+    "index": false,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ],
+     [
+      "P5 mode",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 3,
+    "index": true,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 4,
+    "index": false,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 5,
+    "index": true,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 6,
+    "index": false,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ],
+     [
+      "P5 mode",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 7,
+    "index": true,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 8,
+    "index": false,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 9,
+    "index": true,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 10,
+    "index": false,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ],
+     [
+      "P5 mode",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 11,
+    "index": true,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 12,
+    "index": false,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 13,
+    "index": true,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 14,
+    "index": false,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ],
+     [
+      "P5 mode",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 15,
+    "index": true,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 16,
+    "index": false,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 17,
+    "index": true,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   },
+   {
+    "run": 18,
+    "index": false,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ],
+     [
+      "P5 mode",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 19,
+    "index": true,
+    "modes": [
+     [
+      "P5 mode",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "P5 mode brought the most: 50 %."
+   }
+  ]
+ },
+ "2019-03-16": {
+  "winners": [
+   "NEFT / RTGS brought the most: 50 %.",
+   "UPI brought the most: 50 %."
+  ],
+  "runs": [
+   {
+    "run": 0,
+    "index": false,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 1,
+    "index": true,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 2,
+    "index": false,
+    "modes": [
+     [
+      "UPI",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ]
+    ],
+    "winner": "UPI brought the most: 50 %."
+   },
+   {
+    "run": 3,
+    "index": true,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 4,
+    "index": false,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 5,
+    "index": true,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 6,
+    "index": false,
+    "modes": [
+     [
+      "UPI",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ]
+    ],
+    "winner": "UPI brought the most: 50 %."
+   },
+   {
+    "run": 7,
+    "index": true,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 8,
+    "index": false,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 9,
+    "index": true,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 10,
+    "index": false,
+    "modes": [
+     [
+      "UPI",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ]
+    ],
+    "winner": "UPI brought the most: 50 %."
+   },
+   {
+    "run": 11,
+    "index": true,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 12,
+    "index": false,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 13,
+    "index": true,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 14,
+    "index": false,
+    "modes": [
+     [
+      "UPI",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ]
+    ],
+    "winner": "UPI brought the most: 50 %."
+   },
+   {
+    "run": 15,
+    "index": true,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 16,
+    "index": false,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 17,
+    "index": true,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   },
+   {
+    "run": 18,
+    "index": false,
+    "modes": [
+     [
+      "UPI",
+      1,
+      5000000
+     ],
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ]
+    ],
+    "winner": "UPI brought the most: 50 %."
+   },
+   {
+    "run": 19,
+    "index": true,
+    "modes": [
+     [
+      "NEFT / RTGS",
+      2,
+      5000000
+     ],
+     [
+      "UPI",
+      1,
+      5000000
+     ]
+    ],
+    "winner": "NEFT / RTGS brought the most: 50 %."
+   }
+  ]
+ }
+}

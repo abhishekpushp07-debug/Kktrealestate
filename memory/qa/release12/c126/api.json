@@ -1,0 +1,85 @@
+{
+ "tie2": {
+  "2019-03-15": {
+   "website": [
+    200,
+    [
+     "P5 mode brought the most: 50 %."
+    ]
+   ],
+   "app": [
+    200,
+    [
+     "P5 mode brought the most: 50 %."
+    ]
+   ]
+  },
+  "2019-03-16": {
+   "website": [
+    200,
+    [
+     "NEFT / RTGS brought the most: 50 %."
+    ]
+   ],
+   "app": [
+    200,
+    [
+     "NEFT / RTGS brought the most: 50 %."
+    ]
+   ]
+  }
+ },
+ "badf1": [
+  {
+   "case": "no dates",
+   "params": {},
+   "status": 200,
+   "code": "CASH-DAY",
+   "days": [
+    "2026-12-21",
+    "2026-12-21"
+   ],
+   "msg": ""
+  },
+  {
+   "case": "lone To yesterday",
+   "params": {
+    "date_to": "2026-12-20"
+   },
+   "status": 200,
+   "code": "CASH-DAY",
+   "days": [
+    "2026-12-20",
+    "2026-12-20"
+   ],
+   "msg": ""
+  },
+  {
+   "case": "lone From 120d ago",
+   "params": {
+    "date_from": "2026-08-23"
+   },
+   "status": 200,
+   "code": "CASH-DAY",
+   "days": [
+    "2026-08-23",
+    "2026-08-23"
+   ],
+   "msg": ""
+  },
+  {
+   "case": "real 120-day range",
+   "params": {
+    "date_from": "2026-08-23",
+    "date_to": "2026-12-20"
+   },
+   "status": 422,
+   "code": "BAD_FILTER",
+   "days": [
+    null,
+    null
+   ],
+   "msg": "Range must be ascending and at most 92 days"
+  }
+ ]
+}

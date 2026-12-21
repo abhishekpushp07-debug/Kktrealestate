@@ -1,0 +1,96 @@
+{
+ "lg2": [
+  {
+   "theme": "day",
+   "actual_theme": "day",
+   "w_vp": 1280,
+   "collapsed": {
+    "w": 52,
+    "h": 18,
+    "src": "kkt_mark.webp",
+    "natural": 208,
+    "inside": true,
+    "rail": 72
+   },
+   "expanded": {
+    "w": 117.0625,
+    "h": 46,
+    "src": "kkt_logo_day.webp"
+   }
+  },
+  {
+   "theme": "day",
+   "actual_theme": "day",
+   "w_vp": 1440,
+   "collapsed": {
+    "w": 52,
+    "h": 18,
+    "src": "kkt_mark.webp",
+    "natural": 208,
+    "inside": true,
+    "rail": 72
+   },
+   "expanded": {
+    "w": 117.0625,
+    "h": 46,
+    "src": "kkt_logo_day.webp"
+   }
+  },
+  {
+   "theme": "night",
+   "actual_theme": "night",
+   "w_vp": 1280,
+   "collapsed": {
+    "w": 52,
+    "h": 18,
+    "src": "kkt_mark.webp",
+    "natural": 208,
+    "inside": true,
+    "rail": 72
+   },
+   "expanded": {
+    "w": 117.0625,
+    "h": 46,
+    "src": "kkt_logo_night.webp"
+   }
+  },
+  {
+   "theme": "night",
+   "actual_theme": "night",
+   "w_vp": 1440,
+   "collapsed": {
+    "w": 52,
+    "h": 18,
+    "src": "kkt_mark.webp",
+    "natural": 208,
+    "inside": true,
+    "rail": 72
+   },
+   "expanded": {
+    "w": 117.0625,
+    "h": 46,
+    "src": "kkt_logo_night.webp"
+   }
+  }
+ ],
+ "tt1": {
+  "signed_out": {
+   "start": "night",
+   "picked": "day",
+   "after_reload": "day",
+   "toasts": [
+    0,
+    0
+   ],
+   "pref_calls": 0
+  },
+  "signed_in": {
+   "from": "night",
+   "to": "day",
+   "db_before": "night",
+   "db_after": "day",
+   "pref_calls": 1,
+   "toast": 0
+  }
+ }
+}

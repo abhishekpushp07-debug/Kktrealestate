@@ -195,3 +195,14 @@
 - **Commit**: 8631e24e07547cbe5c2cd297e21ad80b32392a00 (versionCode 3 / 1.0.2 unchanged)
 - **Changes**: src/ui/liquid/Orb.tsx (LiquidOrb + shared clock, JellyPill, LensDrop); aurora_night/day webp (motion LiquidBackground, star dust, drift 24 s); Glass theme page → pearl-lilac + indigo onBg; clearer glassSolid; night muted tones lifted; Home folder orbs (live); report segment bands + static orbs, tile orbs; Segmented lens drop + stretch; GlassDisc clear bubble; StatusPill jelly; bar centre violet bubble; water bar glowing waterline.
 - **Q**: Q-1715 0 % Home / 0.33 % report; Q-1717 0 of 1,014 < 4.5; Q-1718 +45.4 KB (net +27.2). Showcase refreshed (uncommitted).
+
+## AP-UI7 — Quiet Luxury silk headline, glass skeleton, fade-rise figures, glass toasts, Day blue pill (1.0.3 / vc 4)
+- **Commit**: 9e7aecf0a17e80d3496a65dfe1a07dd30b594c03 (tag phase-apui7)
+- **Changes**: silk headline card for the report hero; glass skeleton + PulseDots; count-up replaced by one shared fade-rise; toast glass stack (≤3); Button squish + Day blue-violet tilt pill; tick() haptic on Segmented change and folder open; useNameTip on Header back and toast close; Downloads line no longer clamped; contrast fixes (badges, sales fills, night muted/aurora, jelly blue)
+- **Not done**: ✓ morph (REQ-1843), glass checkbox/menus (JRN-1227), full Day white glass for segmented/toggles/search (REQ-1846 partial), name tips on all icon buttons (REQ-1847 partial)
+- **Proof**: mobile/qa/apui7/report.md (cut 0/2508, contrast 0/2384, open −3.8 %, 0 % dropped, +5.4 KB)
+
+## AP-UI7b — finish AP-UI7 (1.0.3 / vc 4)
+- **Commit**: c14323a29ce231c761ff2d561c708cff94a6f6e5 (tag phase-apui7b)
+- **Changes**: src/ui/liquid/Controls.tsx (DAY_GLASS/DAY_TRACK, GlassSearch+GlassX, GlassCheck, useBand, DoneMark/useDoneFlash); Day glass on Button/Chip/Segmented/LiquidSwitch/ChipX/Stepper/Header back; useNameTip(name, at, above) on every icon-only button (back, settings, theme switch, centre orb, chip ✕, toast ✕, stepper −/+, search ✕); ✓ morph wired (filter Done, Downloads Open/Share, Docs Open/Share/Send, FlatSheet hold/release/undo); toasts stack ≤3; dev-only /lab-ui demo; showcase now committed (.gitignore line removed)
+- **Proof**: mobile/qa/apui7b/ (cut 0/13,902 full-scroll, contrast 0/13,008, calm pass, open +1.5 %, 0 % dropped, bundle +13.2 KB vs AP-UI6, parity 29/0, tips 14/14); final status mobile/qa/apui7/report.md
