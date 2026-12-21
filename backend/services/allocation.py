@@ -6,10 +6,16 @@ from db import db
 from services import clock
 
 
+def fifo_key(d: dict) -> tuple:
+    """ORD2: THE oldest-first order of a booking's bills: due date, then posted, then bill number (exact ties). One key
+    for the ledger's status FIFO, receipt allocation and FIN-3, so they can never drift or follow the database read order."""
+    return (d.get("due_date") or d.get("demand_date") or "", d.get("posted_at") or "", d.get("demand_number") or "")
+
+
 def _demand_bucket_open(demands: list[dict], cash_paid: int, account_paid: int) -> list[dict]:
-    """Per-demand open amount per bucket using the same FIFO (by posted_at) the ledger uses for demand statuses."""
+    """Per-demand open amount per bucket using the same FIFO (fifo_key) the ledger uses for demand statuses."""
     out, cum_c, cum_a = [], 0, 0
-    for d in sorted(demands, key=lambda x: x["posted_at"]):
+    for d in sorted(demands, key=fifo_key):
         prev_c, prev_a = cum_c, cum_a
         cum_c += d["cash_demand_paise"]
         cum_a += d["account_demand_paise"]
@@ -59,7 +65,7 @@ async def open_items(booking: dict, bucket: str) -> list[dict]:
                     "open_paise": open_p,
                 }
             )
-    items.sort(key=lambda i: (i["due_date"], i["posted_at"]))
+    items.sort(key=fifo_key)
     return items
 
 

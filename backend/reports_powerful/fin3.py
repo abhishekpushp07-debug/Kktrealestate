@@ -8,6 +8,7 @@ from datetime import date, timedelta
 
 from db import db
 from reports_powerful import base as B
+from services import allocation as AL
 from services import clock
 from services import definitions as D
 
@@ -240,7 +241,7 @@ async def _compute(miss: list[dict], day: date, past: bool, p5: bool) -> dict:
     for r in miss:
         s = shares.get(r["id"], {}) if past else (r.get("summary") or {})
         oc = (ex.get(r["id"]) or {}).get("other_charges") or []
-        ds = dem.get(r["id"], [])
+        ds = sorted(dem.get(r["id"], []), key=AL.fifo_key)  # ORD2: the ledger's own oldest-first order
         b, bl, adv = _age(r, s, ds, oc, day, day if past else None, p5)
         trend = []
         for me in ends:

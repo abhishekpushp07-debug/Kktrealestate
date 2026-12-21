@@ -6,7 +6,7 @@ from datetime import date, timedelta
 from db import db
 from services import billing_rule as BR
 from services import clock
-from services.allocation import explode
+from services.allocation import explode, fifo_key
 from services.gapless import DEMAND
 from services.money import pct_of
 from utils import new_id, now_iso
@@ -274,7 +274,10 @@ async def _rebuild(booking_id: str, also_set: dict | None = None, dry: bool = Fa
     if not b:
         return []
     b.update(also_set)
-    demands = await db.demands.find({"booking_id": booking_id, "voided": {"$ne": True}}, {"_id": 0}).to_list(None)
+    demands = sorted(  # ORD2: events on one timestamp (a batch of bills) in the one shared order, never the read order
+        await db.demands.find({"booking_id": booking_id, "voided": {"$ne": True}}, {"_id": 0}).to_list(None),
+        key=fifo_key,
+    )
     payments = await db.payments.find(
         {"booking_id": booking_id, "status": {"$in": ["Cleared", "Reversed"]}}, {"_id": 0}
     ).to_list(None)
@@ -388,12 +391,12 @@ async def _rebuild(booking_id: str, also_set: dict | None = None, dry: bool = Fa
     summary["net_balance_paise"] = (
         summary["outstanding_paise"] - summary["advance_paise"]
     )  # == balance_paise by the two-sided law
-    # demand statuses: FIFO per bucket
+    # demand statuses: FIFO per bucket, in the one shared oldest-first order (ORD2: never the database read order)
     from services import money_snapshot
 
     cum_c = cum_a = 0
     snap, writes = [], []
-    for d in sorted(demands, key=lambda x: x["posted_at"]):
+    for d in sorted(demands, key=fifo_key):
         prev_c, prev_a = cum_c, cum_a
         cum_c += d["cash_demand_paise"]
         cum_a += d["account_demand_paise"]
