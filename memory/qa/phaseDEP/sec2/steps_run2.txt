@@ -1,0 +1,4 @@
+SEC2 cand pass 1 20:06:06 routes 40 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 637, "PASS": true, "failed": 0}
+SEC2 cand DONE 20:06:06
+SEC2 m24 pass 1 20:17:06 routes 40 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 637, "PASS": false, "failed": 2}
+SEC2 m24 DONE 20:17:06

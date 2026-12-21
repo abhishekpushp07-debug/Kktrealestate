@@ -1,0 +1,27 @@
+SEC2 cand pass 1 21:14:06 routes 40 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 637, "PASS": true, "failed": 0}
+SEC2 cand DONE 21:14:06
+SEC2 m24 pass 1 21:23:29 routes 40 AssertionError: no Available priced flat left in 8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a (tower 432fda0a-fea4-484f-a5f6-a6cb1209ceb4)
+SEC2 m24 pass 2 21:33:06 routes 40 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 637, "PASS": true, "failed": 0}
+SEC2 m24 DONE 21:33:06
+SEC2 cand2 pass 1 00:01:37 routes 29 AssertionError: no Available priced flat left in 8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a
+SEC2 cand2 pass 2 00:26:38 routes 40 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 638, "PASS": false, "failed": 4}
+SEC2 cand2 DONE 00:26:38
+SEC2 m24range pass 1 00:28:05 routes 0 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 1, "PASS": true, "failed": 0}
+SEC2 m24range DONE 00:28:05
+SEC2 cand2 pass 1 02:24:06 routes 40 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 638, "PASS": true, "failed": 0}
+SEC2 cand2 DONE 02:24:06
+SEC2 m24 pass 1 02:27:23 routes 36 AssertionError: no Available priced flat left in 414ae789-e1cb-446b-ae5f-68ea8d373a4b
+SEC2 m24 pass 2 02:30:39 routes 36 AssertionError: no Available priced flat left in 414ae789-e1cb-446b-ae5f-68ea8d373a4b
+SEC2 m24 pass 3 02:33:56 routes 36 AssertionError: no Available priced flat left in 414ae789-e1cb-446b-ae5f-68ea8d373a4b
+SEC2 cand2 pass 1 02:41:57 routes 37 AssertionError: no Available priced flat left in 414ae789-e1cb-446b-ae5f-68ea8d373a4b
+SEC2 cand2 pass 2 02:57:06 routes 40 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 638, "PASS": true, "failed": 0}
+SEC2 cand2 DONE 02:57:06
+SEC2 m24 pass 1 03:02:12 routes 37 AssertionError: no Available priced flat left in 414ae789-e1cb-446b-ae5f-68ea8d373a4b
+SEC2 m24 pass 2 03:05:05 routes 37 AssertionError: no Available priced flat left in 414ae789-e1cb-446b-ae5f-68ea8d373a4b
+SEC2 m24 pass 3 03:07:58 routes 37 AssertionError: no Available priced flat left in 414ae789-e1cb-446b-ae5f-68ea8d373a4b
+SEC2 cand2 pass 1 03:28:39 routes 40 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 638, "PASS": false, "failed": 3}
+SEC2 cand2 DONE 03:28:39
+SEC2 cand2 pass 1 03:41:06 routes 40 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 638, "PASS": true, "failed": 0}
+SEC2 cand2 DONE 03:41:06
+SEC2 m24 pass 1 03:59:05 routes 40 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 638, "PASS": true, "failed": 0}
+SEC2 m24 DONE 03:59:05

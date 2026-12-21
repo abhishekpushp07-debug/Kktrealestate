@@ -1,0 +1,6 @@
+STEP snap DONE 22:52:53 
+STEP m24 DONE 22:53:46 dumped 396 FIN entries -> /root/c125/money_c125/m24_fin.json.gz
+STEP c125 DONE 22:54:44 dumped 396 FIN entries -> /root/c125/money_c125/c125_fin.json.gz
+m24 vs c125 FIN: 396 responses compared: 0 differences, 0 added fields, 0 order-only lists
+m24 vs c125 Universal presets 23 (+ as-of) differences 0
+MONEY DONE 22:54:58

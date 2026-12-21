@@ -1,0 +1,6 @@
+requirements.txt view: exit 1
+installed venv view (/var/lib/kkt_lab/dep_venv_b3/lib/python3.11/site-packages): exit 1
+yarn audit: exit 12 (non-zero = advisories found)
+pip_audit_requirements.json no result (see its .err)
+pip_audit_venv.json 42 unique per package: {'litellm 1.80.0': 24, 'orjson 3.13.0': 4, 'pip 24.0': 6, 'setuptools 79.0.1': 2, 'starlette 0.48.0': 6}
+yarn_audit 7 unique: [('css-what', 'moderate'), ('glob', 'moderate'), ('svgo', 'high'), ('svgo', 'moderate')]

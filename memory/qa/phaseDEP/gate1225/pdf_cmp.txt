@@ -1,0 +1,1 @@
+pypdf 6.21.2 -> 6.21.4 | pages+text same True | bytes-identical 3 of 3

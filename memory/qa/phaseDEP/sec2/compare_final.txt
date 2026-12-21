@@ -1,0 +1,4 @@
+12.2.4 probes 638 failed [] PASS True idle_writes ['scope_observations:insert', 'scope_observations:update'] range row [(200, 19, 200)]
+12.2.5 cand probes 638 failed [] PASS True idle_writes [] range row [(416, 2, 206)]
+same probe set True 675 rows | differences 33 {'k2': 32, 'range': 1}
+k2 pairs [((((422, 'VALIDATION_ERROR'),), ((413, 'PAYLOAD_TOO_LARGE'),)), 30), ((((401, 'PIN_REQUIRED'),), ((413, 'PAYLOAD_TOO_LARGE'),)), 1), ((((413, 'FILE_TOO_LARGE'),), ((413, 'PAYLOAD_TOO_LARGE'),)), 1)]

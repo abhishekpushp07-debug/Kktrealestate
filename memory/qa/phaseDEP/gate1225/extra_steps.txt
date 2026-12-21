@@ -1,0 +1,5 @@
+STEP burst DONE 22:55:46 round 1: 20 sign-ins p50 1.99s p95 3.75s max 3.94s statuses ['200'] non-200 0 | health 200 round 2: 20 sign-ins p50 1.99s p95 3.75s max 3.95s statuses ['200'] non-200 0 | health 200 round 3: 20 sign-ins p50 2.06s p95 3.83s max 4.03s statuses ['200'] non-200 0 | health 200 
+STEP pdf DONE 22:55:47 pypdf 6.21.2 -> 6.21.4 | pages+text same True | bytes-identical 3 of 3
+STEP audit DONE 22:56:34 pip-audit + yarn audit written
+STEP build DONE 22:57:09 EXIT 0
+EXTRA DONE 22:57:09

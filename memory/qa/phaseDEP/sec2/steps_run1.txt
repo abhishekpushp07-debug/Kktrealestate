@@ -1,0 +1,7 @@
+SEC2 m24 pass 1 17:24:49 routes 0 
+SEC2 cand pass 1 18:23:44 routes 37 AssertionError: no Available priced flat left in 8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a
+SEC2 cand pass 2 18:37:06 routes 40 {"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 637, "PASS": false, "failed": 1}
+SEC2 cand DONE 18:37:06
+SEC2 m24 pass 1 19:27:34 routes 29 AssertionError: no Available priced flat left in 8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a
+SEC2 m24 pass 2 19:51:05 routes 40 AssertionError: (201, "{'mode': 'done', 'upload_id': 'fc4b276b479748cd80cdc5b9994cb81d'}")
+SEC2 m24 DONE 19:51:05
