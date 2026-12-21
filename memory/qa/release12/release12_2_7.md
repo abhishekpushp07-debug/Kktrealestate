@@ -53,4 +53,14 @@ copies: worktree and lab data on /var/lib/kkt_lab, /app disk ≥ 1.5 GB free, 6.
 - FLK-S1 diagnostic plugin on in sa + rs: passed in sa (09:14) and rs (10:33); no recurrence.
 
 ## Merge
-MERGE_SECTION
+- main fast-forwarded to cand1227 (112a5513). The release docs, phaseORD and tester files commit is **3a97b068**
+  (pathspec). Tags `phase-ord`, `phase-logn1`, `phase-release-12.2.7` → 3a97b068.
+- Preview, after a backend + frontend restart: /api/health 12.2.7, build 3a97b068, startup done; /login 200; /api
+  multi-range 416. backend.err.log has 0 "never retrieved" lines since the 12.2.7 start; the 6 earlier lines are from
+  12.2.6.
+- `merge_check.sh` exit 0: FRONTEND == HEAD, 428 GET routes at 100 % coverage, 0 leaks, 0 5xx.
+- OB2 off-box upload: stamp 20261221T110021Z (306,028,136 bytes), exit 0. restore-check exit 0, 0 refs changed.
+- test_credentials.md is unchanged and current.
+- Left untracked for the orchestrator: backend/e1_tests/test_tscheck_badf1_cash_day_dates.py (not on the list), and
+  the working-tree edit to memory/mobile/commit_log.md.
+- Live does not change until the owner Publishes (owner_deploy_12_2_7.md).
