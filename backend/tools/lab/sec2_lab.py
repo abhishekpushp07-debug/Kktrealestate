@@ -294,8 +294,14 @@ class T:
         return b
 
     def waiver(self, p, who="accounts"):
-        b = self.L.cache.setdefault(p, {}).get("wbk") or self.booking_due(p, 30001)
+        b = self.L.cache.setdefault(p, {}).get("wbk") or self.booking(p)
         self.L.cache[p]["wbk"] = b
+        for _ in range(40):
+            if (self.L.db.bookings.find_one({"id": b["id"]}, {"summary": 1}).get("summary") or {}).get(
+                "account_due_paise", 0
+            ) > 30000:
+                break
+            time.sleep(0.5)
         st, js, _ = self.L.web("/waivers", who, {"booking_id": b["id"], "target": share_of(self.L, b["id"], 300),
                                                          "amount": 300, "reason": "sec2 probe"})  # fmt: skip
         return js.get("id") if st == 201 else None
