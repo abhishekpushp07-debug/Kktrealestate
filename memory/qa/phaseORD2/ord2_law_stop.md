@@ -1,5 +1,7 @@
 # ORD2 / 12.2.8: STOPPED at the new law (red). Nothing merged. Read-only checks on the preview DB, in process.
 
+> **SUPERSEDED (2026-12-21, ord2b_report.md §0):** the "ledger" side below used a replica fed with FIN-3's own read order. Against the ledger's STORED status/paid_parts, the ORD2 key makes FIN-3 match on every tie and oldest_bill (15 → 7 fails, the 7 being definition cases).
+
 Law under test (orchestrator): for every booking, FIN-3 per-bill open == the ledger's per-bill open (P5 = cash bucket,
 Account), and FIN-3 oldest_bill == the ledger's oldest open bill. "Ledger" here means
 `services/allocation._demand_bucket_open`: per-demand open in **posted_at** order, the FIFO that drives demand statuses.
