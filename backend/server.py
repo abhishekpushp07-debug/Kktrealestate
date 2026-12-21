@@ -150,7 +150,7 @@ logging.getLogger("uvicorn.access").disabled = True
 for _n in ("httpx", "httpcore"):  # 5S S7: one INFO line per outbound call (storage, email) carried full URLs
     logging.getLogger(_n).setLevel(logging.WARNING)
 logger = logging.getLogger("kkt")
-VERSION = "12.2.8"
+VERSION = "12.2.9"
 
 STATUS_CODES = {
     400: "BAD_REQUEST",
@@ -215,6 +215,11 @@ async def _reconcile():
 
 async def _integrity_one():
     ir = await integrity_report()
+    if ir.get("findings"):  # name the bookings, not just the counts (diagnosable from the boot log)
+        logging.getLogger("kkt.integrity").info(
+            "[phase7] integrity findings: %s",
+            [(f["kind"], f.get("booking_number"), f.get("booking_id")) for f in ir["findings"][:10]],
+        )
     await db.settings.update_one({"key": "integrity_last_report"}, {"$set": {"value": ir}}, upsert=True)  # per company
     return ir
 

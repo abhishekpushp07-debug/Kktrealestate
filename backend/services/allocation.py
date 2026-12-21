@@ -6,10 +6,24 @@ from db import db
 from services import clock
 
 
+def history_key(d: dict) -> tuple:
+    """ORD2: the order in which money ALREADY received fills a booking's bills: posted, then bill number (exact ties).
+    Used by the ledger's status FIFO (rebuild, _demand_bucket_open) and FIN-3's per-bill open / oldest_bill.
+    Recorded history is posted order: a bill raised later never takes money that was received before it existed."""
+    return (d.get("posted_at") or "", d.get("demand_number") or "")
+
+
+def receipt_key(d: dict) -> tuple:
+    """ORD2: the order in which a NEW receipt pays a booking's open bills: due date first, then posted, then bill
+    number. It differs from history_key on purpose: new money goes to what falls due first; old money stays where
+    it was recorded. Both are total orders, so neither depends on the database read order."""
+    return (d.get("due_date") or d.get("demand_date") or "", d.get("posted_at") or "", d.get("demand_number") or "")
+
+
 def _demand_bucket_open(demands: list[dict], cash_paid: int, account_paid: int) -> list[dict]:
-    """Per-demand open amount per bucket using the same FIFO (by posted_at) the ledger uses for demand statuses."""
+    """Per-demand open amount per bucket using the same FIFO (history_key) the ledger uses for demand statuses."""
     out, cum_c, cum_a = [], 0, 0
-    for d in sorted(demands, key=lambda x: x["posted_at"]):
+    for d in sorted(demands, key=history_key):
         prev_c, prev_a = cum_c, cum_a
         cum_c += d["cash_demand_paise"]
         cum_a += d["account_demand_paise"]
@@ -59,7 +73,7 @@ async def open_items(booking: dict, bucket: str) -> list[dict]:
                     "open_paise": open_p,
                 }
             )
-    items.sort(key=lambda i: (i["due_date"], i["posted_at"]))
+    items.sort(key=receipt_key)
     return items
 
 

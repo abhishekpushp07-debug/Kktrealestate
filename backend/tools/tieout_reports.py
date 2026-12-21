@@ -667,6 +667,7 @@ def main(base):
     _inventory_f5(g, g_as("accounts@kkt.in"), tie, db, cid, g_as("sales@kkt.in"))
     _leads_f6(g, tie, db, cid)
     _bridges_f7(g, tie)
+    _fin3_ledger_law(A, H, tie, db, cid)
 
     REP = os.path.join(os.path.dirname(BACKEND), "memory/qa/reports")
     os.makedirs(REP, exist_ok=True)
@@ -685,6 +686,29 @@ def main(base):
         print(f"{r[4]:4s} [{r[0]}] {r[1]:70s} report={str(r[2])[:30]} raw={str(r[3])[:30]}")
     print(f"{sum(1 for r in out if r[4] == 'PASS')}/{len(out)} PASS")
     return all(r[4] == "PASS" for r in out)
+
+
+def _fin3_ledger_law(A, H, tie, db, cid):
+    """ORD2 (REQ-1864): FIN-3 per-bill open == the ledger's stored per-bill open, oldest_bill == the ledger's oldest open
+    demand, for every live booking; only the named definition cases (tools/fin3_ledger_law.EXCEPTIONS) are excused."""
+    from tools import fin3_ledger_law as LAW
+
+    def post(p, **b):
+        r = HTTP.post(A + p, headers=H, json=b, timeout=120)
+        r.raise_for_status()
+        return r.json()
+
+    run, rows = post("/powerful/fin/FIN-3"), post("/powerful/fin/FIN-3/drill", by="all")["rows"]
+    bks = {b["id"]: b["booking_number"] for b in db.bookings.find(
+        {"company_id": cid, "status": {"$in": definitions.LIVE_BOOKING_STATUSES}}, {"id": 1, "booking_number": 1})}  # fmt: skip
+    dem = list(db.demands.find({"booking_id": {"$in": list(bks)}, "voided": {"$ne": True}}, {"_id": 0}))
+    excused, breaking = LAW.verdict(LAW.check(bks, rows, run["debtors"], dem, clock.today().isoformat()))
+    names = ", ".join(f"{r['booking']} ({r['kind']})" for r in breaking[:12]) or "none"
+    tie("fin3-ledger", f"FIN-3 per-bill open + oldest_bill == ledger, {len(bks)} bookings: breaking = {names}", len(breaking), 0)  # fmt: skip
+    extra = sorted({r["booking"] for r in excused} ^ set(LAW.EXCEPTIONS))
+    tie("fin3-ledger", f"excused definition cases == the {len(LAW.EXCEPTIONS)} named (off-list: {', '.join(extra) or 'none'})",
+        len({r["booking"] for r in excused}), len(LAW.EXCEPTIONS))  # fmt: skip
+    tie("fin3-ledger", "named cases off the named list", len(extra), 0)
 
 
 def _v3_rows(g, key, **params):
