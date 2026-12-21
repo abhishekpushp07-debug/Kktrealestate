@@ -88,3 +88,16 @@ Not counted:
 - The Settings line "App version" shows 1.0.0 on the **web preview**. Expo web takes the manifest from when Metro started, before the version bumps. A phone build reads app.json (1.0.3). Not changed: UI only, no Metro restart.
 - On the preview server, Cash-day at company level answers BAD_FILTER ("Some filters no longer exist — reset?"). It does so before and after this pocket; it is server data, not UI.
 - Home shows the company name that the server sends. This is not new in this pocket.
+
+## AP-Q6: Cash day book range message (still 1.0.3 / versionCode 4)
+- **Change:** a BAD_FILTER answer whose detail is about the date range now says "Choose dates up to 92 days apart, From before To." with a **Reset dates** button.
+  - It is detected by the server's detail mentioning "range" or "92 days" (`src/api.ts` `reactionOf`). The detail comes from `ApiFail.detail` = the body's `detail` string.
+  - On Cash day book (dates only), every BAD_FILTER counts as a range answer.
+  - The button runs the same reset action as before, which clears From/To. Opening the date filter from the message is not supported today: its wheel lives inside the filter bar. So I added no new navigation.
+  - Every other BAD_FILTER keeps "Some filters no longer exist — reset?" and **Reset**.
+- **Proof** (`qa/apq6/`, 390 px @2x, Day + Night; `results.json` is 12 / 12 pass):
+  - MOCKED range 422 on CASH-DAY → new words and Reset dates.
+  - MOCKED other BAD_FILTER on FIN-1 → old words and Reset.
+  - LIVE on preview 12.2.6: a real 120-day range (22 Aug – 20 Dec 2026) picked in the date filter. The server answered 422 → new words. Reset dates → the book loads.
+  - LIVE: a lone To = yesterday → 200, loads (BADF1).
+- **Text checks:** cut 0 on the message, button and old message (14 rows, `scan.json`). Contrast: 0 of 94 samples on these screens under 4.5:1.

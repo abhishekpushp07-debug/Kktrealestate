@@ -5,7 +5,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { Reaction } from "@/src/api";
+import { RANGE_FILTER, type Reaction } from "@/src/api";
 import { sectionOf, useAccent } from "@/src/accents";
 import { BAR_SPACE } from "@/src/bar";
 import { BulgeDrop, useBulge } from "@/src/bulge";
@@ -99,7 +99,11 @@ export default function ReportScreen() {
         if (r.reaction.kind === "offline") {
           setOffline(true); // REQ-1418: keep the last answer
           toast("No network — check the connection", "close");
-        } else setProblem(r.reaction);
+        } else
+          setProblem(
+            // AP-Q6: Cash day book has only From/To, so its BAD_FILTER is always about the range
+            r.reaction.kind === "bad-filter" && rep.id === "cash-day" ? RANGE_FILTER : r.reaction,
+          );
         return;
       }
       setProblem(null);
@@ -466,7 +470,7 @@ function Problem({
       <Text style={styles.problemText}>{text}</Text>
       {r.kind === "bad-filter" && (
         <Button
-          label="Reset"
+          label={r.range ? "Reset dates" : "Reset"}
           onPress={onReset}
           testID="report-problem-reset-button"
         />

@@ -17,7 +17,7 @@ export type Reaction =
   | { kind: "denied"; text: string }
   | { kind: "not-found"; text: string }
   | { kind: "lock" }
-  | { kind: "bad-filter"; text: string }
+  | { kind: "bad-filter"; text: string; range?: boolean }
   | { kind: "retry"; text: string }
   | { kind: "offline" }
   | { kind: "message"; text: string };
@@ -42,9 +42,15 @@ export const ERRORS: Record<string, Reaction> = {
   OFFLINE: { kind: "offline" }, // 5xx or no network
 };
 
+// AP-Q6: a BAD_FILTER about the From/To range (server 12.2.6 BADF1: "Range must be ascending and at most 92 days")
+// gets its own words; every other BAD_FILTER keeps the text above.
+export const RANGE_TEXT = "Choose dates up to 92 days apart, From before To.";
+export const RANGE_FILTER: Reaction = { kind: "bad-filter", text: RANGE_TEXT, range: true };
+
 export function reactionOf(e: unknown): Reaction {
   if (!(e instanceof ApiFail) || e.status >= 500) return ERRORS.OFFLINE;
   if (e.status === 403) return ERRORS.NOT_ALLOWED;
+  if (e.code === "BAD_FILTER" && /\brange\b|92 days/i.test(e.detail)) return RANGE_FILTER;
   return (
     ERRORS[e.code] ?? {
       kind: "message",

@@ -1,0 +1,106 @@
+{
+ "as_of": "2026-12-21",
+ "range": [
+  "2026-08-22",
+  "2026-12-20"
+ ],
+ "results": [
+  {
+   "scheme": "light",
+   "step": "mock_range",
+   "text": "Choose dates up to 92 days apart, From before To.",
+   "button": "Reset dates",
+   "pass": true
+  },
+  {
+   "scheme": "light",
+   "step": "mock_other",
+   "text": "Some filters no longer exist \u2014 reset?",
+   "button": "Reset",
+   "pass": true
+  },
+  {
+   "scheme": "light",
+   "step": "live_120_days",
+   "text": "Choose dates up to 92 days apart, From before To.",
+   "button": "Reset dates",
+   "pass": true
+  },
+  {
+   "scheme": "light",
+   "step": "live_120_days_request",
+   "server": [
+    [
+     422,
+     "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/reports/cash-day?level=company&size=30&date_from=2026-08-22&date_to=2026-12-20"
+    ]
+   ],
+   "pass": true
+  },
+  {
+   "scheme": "light",
+   "step": "reset_dates_loads",
+   "pass": true
+  },
+  {
+   "scheme": "light",
+   "step": "live_lone_to_yesterday",
+   "server": [
+    [
+     200,
+     "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/reports/cash-day?level=company&size=30&date_to=2026-12-20"
+    ]
+   ],
+   "pass": true
+  },
+  {
+   "scheme": "dark",
+   "step": "mock_range",
+   "text": "Choose dates up to 92 days apart, From before To.",
+   "button": "Reset dates",
+   "pass": true
+  },
+  {
+   "scheme": "dark",
+   "step": "mock_other",
+   "text": "Some filters no longer exist \u2014 reset?",
+   "button": "Reset",
+   "pass": true
+  },
+  {
+   "scheme": "dark",
+   "step": "live_120_days",
+   "text": "Choose dates up to 92 days apart, From before To.",
+   "button": "Reset dates",
+   "pass": true
+  },
+  {
+   "scheme": "dark",
+   "step": "live_120_days_request",
+   "server": [
+    [
+     422,
+     "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/reports/cash-day?level=company&size=30&date_from=2026-08-22&date_to=2026-12-20"
+    ]
+   ],
+   "pass": true
+  },
+  {
+   "scheme": "dark",
+   "step": "reset_dates_loads",
+   "pass": true
+  },
+  {
+   "scheme": "dark",
+   "step": "live_lone_to_yesterday",
+   "server": [
+    [
+     200,
+     "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/reports/cash-day?level=company&size=30&date_to=2026-12-20"
+    ]
+   ],
+   "pass": true
+  }
+ ],
+ "pass": true
+}
