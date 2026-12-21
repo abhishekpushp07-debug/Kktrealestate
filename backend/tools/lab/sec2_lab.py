@@ -238,7 +238,8 @@ class T:
                     extra = {"payment_plan_id": pid}
                 st, js, _ = L.web("/bookings", "owner", {"booking_date": BD, "plan_acceptance_mode": "In person",
                                                          "price": {"p5": 0}, "flat_id": f["id"], "customer_id": c["id"], **extra})  # fmt: skip
-                if st == 201 and plan and all(x.get("demanded_at") for x in (L.db.bookings.find_one({"id": js["id"]}) or {}).get("other_charges") or [{}]):  # fmt: skip
+                oc = (L.db.bookings.find_one({"id": js["id"]}) or {}).get("other_charges") if st == 201 else None
+                if st == 201 and plan and all(x.get("demanded_at") for x in oc or [{}]):
                     self.done_towers.add(f["block_id"])  # that tower's last stage is done by now (live data): another
                     continue
                 if st == 201:
@@ -285,7 +286,8 @@ class T:
         for _ in range(3):
             b = self.booking(p)
             for _ in range(40):
-                if ((self.L.db.bookings.find_one({"id": b["id"]}, {"summary": 1}) or {}).get("summary") or {}).get("account_due_paise", 0) >= paise:  # fmt: skip
+                sm = (self.L.db.bookings.find_one({"id": b["id"]}, {"summary": 1}) or {}).get("summary") or {}
+                if sm.get("account_due_paise", 0) >= paise:
                     return b
                 time.sleep(0.5)
             self.nodue_towers.add(b.get("block_id") or self.L.db.bookings.find_one({"id": b["id"]})["block_id"])
