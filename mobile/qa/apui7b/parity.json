@@ -1,0 +1,243 @@
+{
+ "compared": 29,
+ "diffs": 0,
+ "rows": [
+  {
+   "where": "home",
+   "code": "FIN-1",
+   "app": "₹15,71,90,699",
+   "web": 15719069900,
+   "kind": "money",
+   "result": "same"
+  },
+  {
+   "where": "home",
+   "code": "FIN-2",
+   "app": "₹3,000",
+   "web": 300000,
+   "kind": "money",
+   "result": "same"
+  },
+  {
+   "where": "home",
+   "code": "FIN-3",
+   "app": "₹13,06,07,669",
+   "web": 13060766900,
+   "kind": "money",
+   "result": "same"
+  },
+  {
+   "where": "home",
+   "code": "CASH-DAY",
+   "app": "₹1,27,91,781",
+   "web": null,
+   "result": "not comparable (no figure)"
+  },
+  {
+   "where": "home",
+   "code": "SAL-1",
+   "app": "3",
+   "web": 3,
+   "kind": "count",
+   "result": "same"
+  },
+  {
+   "where": "home",
+   "code": "CUS-1",
+   "app": "82",
+   "web": null,
+   "result": "not comparable (no figure)"
+  },
+  {
+   "where": "home",
+   "code": "INV-1",
+   "app": "147",
+   "web": 147,
+   "kind": "count",
+   "result": "same"
+  },
+  {
+   "where": "home",
+   "code": "PRJ-1",
+   "app": "37%",
+   "web": 37.0,
+   "kind": "percent",
+   "result": "same"
+  },
+  {
+   "where": "home",
+   "code": "UNI-BOOK",
+   "app": "₹60,79,41,199",
+   "web": null,
+   "result": "not comparable (no figure)"
+  },
+  {
+   "where": "home",
+   "code": "HISTORY",
+   "app": "100+",
+   "web": null,
+   "result": "not comparable (no figure)"
+  },
+  {
+   "where": "FIN-1",
+   "code": "due",
+   "app": "₹15,71,90,699",
+   "web": 15719069900,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "deal",
+   "app": "₹60,79,59,009",
+   "web": 60795900900,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "billed",
+   "app": "₹53,55,45,573",
+   "web": 53554557300,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "received",
+   "app": "₹37,95,43,691",
+   "web": 37954369100,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "flat_received",
+   "app": "₹37,44,31,791",
+   "web": 37443179100,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "other_received",
+   "app": "₹51,11,900",
+   "web": 511190000,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "p5",
+   "app": "₹17,14,78,183",
+   "web": 17147818300,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "account",
+   "app": "₹20,29,53,608",
+   "web": 20295360800,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "waived",
+   "app": "₹45,575",
+   "web": 4557500,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "advance",
+   "app": "₹12,34,392",
+   "web": 123439200,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "net",
+   "app": "₹15,59,56,307",
+   "web": 15595630700,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "notbilled",
+   "app": "₹7,24,13,436",
+   "web": 7241343600,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "loan",
+   "app": "₹3,82,77,664",
+   "web": 3827766400,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "n",
+   "app": "88",
+   "web": 88,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "refunds_owed",
+   "app": "₹28,01,341",
+   "web": 280134100,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "refunds_n",
+   "app": "1",
+   "web": 1,
+   "result": "same"
+  },
+  {
+   "where": "FIN-1",
+   "code": "refunds_unsplit",
+   "app": "₹0",
+   "web": 0,
+   "result": "same"
+  },
+  {
+   "where": "booking",
+   "code": "booking-total-deal",
+   "app": "₹79,43,250",
+   "web": 794325000,
+   "result": "same"
+  },
+  {
+   "where": "booking",
+   "code": "booking-total-agreement",
+   "app": "₹79,43,250",
+   "web": 794325000,
+   "result": "same"
+  },
+  {
+   "where": "booking",
+   "code": "booking-total-p5",
+   "app": "₹0",
+   "web": 0,
+   "result": "same"
+  },
+  {
+   "where": "booking",
+   "code": "booking-money-agreement",
+   "app": "₹75,65,000",
+   "web": 756500000,
+   "result": "same"
+  },
+  {
+   "where": "booking",
+   "code": "booking-money-billed",
+   "app": "₹79,43,250",
+   "web": 794325000,
+   "result": "same"
+  },
+  {
+   "where": "booking",
+   "code": "booking-money-received",
+   "app": "₹0",
+   "web": 0,
+   "result": "same"
+  }
+ ]
+}

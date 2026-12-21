@@ -32,7 +32,6 @@ import { HEADLINES, type Report } from "@/src/cards";
 import { Fit } from "@/src/fit";
 import { figure, short } from "@/src/format";
 import {
-  AccentBubble,
   GlassDisc,
   Icon,
   LiveDot,
@@ -43,8 +42,7 @@ import {
   Skeleton,
   Spring,
 } from "@/src/kit";
-import { LiquidOrb, orbOf } from "@/src/ui/liquid/Orb";
-import { tick } from "@/src/ui/liquid/Orb";
+import { LiquidOrb, orbOf, tick, useNameTip } from "@/src/ui/liquid/Orb";
 import { LinearGradient } from "expo-linear-gradient";
 import { GlassSheen, LiquidBackground, useCalm } from "@/src/motion";
 import { modeWord } from "@/src/reports";
@@ -185,6 +183,7 @@ const HomeBody = memo(function HomeBody({
 }) {
   const { inside, reload } = useSession();
   const router = useRouter();
+  const settingsTip = useNameTip("Settings", "right"); // AP-UI7b (REQ-1847)
   const { width } = useWindowDimensions();
   const ring = Math.min(76, Math.floor((width - 56) / 4)); // 4 rings always fit
   const cardW = (Math.min(width, 760) - 32 - 12) / 2; // two equal columns, full width, one 12 gap
@@ -325,6 +324,7 @@ const HomeBody = memo(function HomeBody({
                 onPress={() => router.push("/settings")}
                 style={styles.profile}
                 label="Settings"
+                tip={settingsTip}
                 testID="home-settings-button"
               >
                 <Icon name="person" size={22} color={colors.heading} />

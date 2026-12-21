@@ -1,0 +1,129 @@
+{
+ "results": [
+  {
+   "button": "home-settings-button",
+   "name": "Settings",
+   "expected": "Settings",
+   "long_press_changed_nothing": true,
+   "pill_faded": true,
+   "tap_same_as_1_0_2": true,
+   "pass": true
+  },
+  {
+   "button": "home-theme-switch",
+   "name": "Night theme",
+   "expected": "Night theme",
+   "long_press_changed_nothing": true,
+   "pill_faded": true,
+   "tap_same_as_1_0_2": true,
+   "pass": true
+  },
+  {
+   "button": "centre-orb",
+   "name": "All reports",
+   "expected": "All reports",
+   "long_press_changed_nothing": true,
+   "pill_faded": true,
+   "tap_same_as_1_0_2": true,
+   "pass": true
+  },
+  {
+   "button": "report-header-back-button",
+   "name": "Back",
+   "expected": "Back",
+   "long_press_changed_nothing": true,
+   "pill_faded": true,
+   "tap_same_as_1_0_2": true,
+   "pass": true
+  },
+  {
+   "button": "filter-search-clear",
+   "name": "Clear search",
+   "expected": "Clear search",
+   "long_press_changed_nothing": true,
+   "pill_faded": true,
+   "tap_same_as_1_0_2": true,
+   "pass": true
+  },
+  {
+   "button": "filter-done-button",
+   "done_morph_seen": true,
+   "then_same_next_step_sheet_closed": true,
+   "pass": true
+  },
+  {
+   "button": "report-chip-0-remove",
+   "name": "Remove Veena Vatika",
+   "expected": "Remove Veena Vatika",
+   "long_press_changed_nothing": true,
+   "pill_faded": true,
+   "tap_same_as_1_0_2": true,
+   "pass": true
+  },
+  {
+   "button": "cashday-stepper-minus",
+   "name": "Previous day",
+   "expected": "Previous day",
+   "long_press_changed_nothing": true,
+   "pill_faded": true,
+   "tap_same_as_1_0_2": true,
+   "pass": true
+  },
+  {
+   "button": "cashday-stepper-plus",
+   "name": "Next day",
+   "expected": "Next day",
+   "long_press_changed_nothing": true,
+   "pill_faded": true,
+   "tap_same_as_1_0_2": true,
+   "pass": true
+  },
+  {
+   "button": "toast-close",
+   "name": "Close message",
+   "expected": "Close message",
+   "long_press_changed_nothing": true,
+   "pill_faded": "n/a (a toast lives 2.6 s)",
+   "tap_same_as_1_0_2": true,
+   "pass": true
+  },
+  {
+   "button": "bookings-search-clear",
+   "name": "Clear search",
+   "expected": "Clear search",
+   "long_press_changed_nothing": true,
+   "pill_faded": true,
+   "tap_same_as_1_0_2": true,
+   "pass": true
+  },
+  {
+   "button": "booking-doc-cn-81ddbd93-e238-4a27-9bbe-5913923d039b-open",
+   "done_morph_seen": true,
+   "pass": true
+  },
+  {
+   "button": "lab-ui-primary",
+   "mocked": true,
+   "done_morph_seen": true,
+   "pass": true
+  },
+  {
+   "button": "lab-ui-quiet",
+   "mocked": true,
+   "done_morph_seen": true,
+   "pass": true
+  }
+ ],
+ "marks": {
+  "tips_start": 11.85,
+  "tips_end": 40.69,
+  "check_start": 43.16,
+  "check_end": 50.97,
+  "done_start": 50.97,
+  "done_end": 52.8,
+  "doc_start": 86.37,
+  "doc_end": 88.09,
+  "demo_start": 89.68,
+  "demo_end": 96.38
+ }
+}

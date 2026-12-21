@@ -41,7 +41,7 @@ const GLASS: LiquidTokens = {
   lensCore: "#F4FBFF",
   lensRing: ["#FF99CC", "#AA88FF", "#88DDFF"],
   halo: "#AA88FF",
-  track: ["#221E33", "#3A354D"],
+  track: ["#D9DCE8", "#EEF0F6"], // AP-UI7b (REQ-1846): Day switches sit in a soft white-grey glass track
   trackGlow: "#9FC8FF",
   void: "#05060E",
 };

@@ -1,50 +1,90 @@
-# AP-UI7 report (1.0.3 / versionCode 4)
+# AP-UI7 report: final (1.0.3 / versionCode 4, AP-UI7 + AP-UI7b)
 
-UI only. No API call, figure, order, rule, timing, P5 gating, hold-to-confirm or PIN change. No new package
-(package.json, yarn.lock, app.config.js unchanged). Package `in.bharat.hindu` unchanged.
+UI only. No API call, figure, order, rule, P5 gating, hold-to-confirm or PIN change. No new package (package.json,
+yarn.lock and app.config.js are unchanged). Package `in.bharat.hindu` is unchanged. AP-UI7 is commit 9e7aecf0
+(tag phase-apui7). AP-UI7b finishes it (tag phase-apui7b). AP-UI7 proof is in this folder; AP-UI7b proof is in
+`../apui7b/` (see its README).
 
-## Evidence
-- Screens before/after, 390 px, Day + Night: `before/{light,dark}/`, `after/{light,dark}/` (14 screens each). Made by `shots.py`.
-- Cut text: `shots.py` records every visible text and marks it cut if it is clamped/ellipsised and actually overflows.
-  360/390/412 × Day/Night × 14 screens = 2,508 texts, **0 cut**. Before the fix, only Home "Prepare a book" was cut.
-- Contrast: `contrast.py` → `contrast.txt`: 2,384 text samples, **0 under 4.5:1**.
-- Frame meter (`perf.py`, 3 runs each): Home scroll 0.0 % dropped in all 3 runs (336 frames, median 16.7 ms); long report
-  scroll (FIN-1 by customer) 0.0 % dropped in all 3 runs. → `perf_after.json`, `perf_before.json`.
-- Report open time, 10 runs: 1.0.2 median 198.5 ms → 1.0.3 median 191 ms (**−3.8 %**). Before I switched the
-  per-figure entering animation to one shared value, the median was 217.5 ms (+9.6 %).
-- Size: source change +5.4 KB net, no new assets → **+5.4 KB** (limit 150 KB).
-- Clips (`clips/`, 390 px): `headline_ribbons` (Night), `skeleton_figures` (Night), `toast_stack` (Night, offline toast),
-  `day_pill_press` (Day; I pressed and then released off the button, so nothing ran). Made by `clips.py`.
-- Showcase: new section "New in 1.0.3 (AP-UI7)" at /showcase/ (4 clips + 14 Day/Night pairs). The earlier sections
-  are still there. Not committed.
+## Final results
+| Check | Result | Limit | Evidence |
+|---|---|---|---|
+| Cut text, every screen scrolled to its end, 360/390/412 × Day/Night | **0** of 13,902 texts (20 screens, 438 scroll stops) | 0 | `apui7b/cut_scan.json` |
+| Contrast | **0** of 13,008 samples under 4.5:1 | 0 | `apui7b/contrast.txt` / `.json` |
+| Reduce motion | still: 0 elements change on Home, a report and the controls demo (Day + Night); without it they move | still | `apui7b/calm.json`, `calm_*.jpg` |
+| Frame meter, 3 runs each | Home 0.0 % dropped; long report (FIN-1 by customer) 0.0 % dropped | ≤ 5 % | `apui7b/perf_after.json` |
+| Report open, 10 runs | 1.0.2 median 198.5 ms → 1.0.3 median 201.5 ms (**+1.5 %**) | ≤ +5 % | `perf_before.json`, `apui7b/perf_after.json` |
+| Size vs AP-UI6 (release, minified) | android **+13.2 KB**, web **+12.4 KB**; no new assets; source +24.4 KB | ≤ 150 KB | `apui7b/size.json` |
+| Figures vs the website, same account | **29 compared, 0 differ** (Home 6, FIN-1 17, booking 6) | identical | `apui7b/parity.json` |
+| Long-press names + tap unchanged | **14 / 14 pass** | all | `apui7b/tips.json` |
+
+How these were measured:
+- **Cut text:** two long paged lists stop at 14 scroll stops (about 11 screen heights): Bookings and FIN-1 by customer.
+- **Contrast:** list text that is passing under the floating bar's glass is covered, so it is not judged. The bar's own labels are judged.
+- **Report open:** the 1.0.2 baseline was measured in AP-UI7 on the same box with the same harness.
+- **Size:** the AP-UI6 bundle was built from the same Metro with the phase-apui6 sources put back for a moment, then restored (md5-checked). The dev-only controls demo is not in release bundles (0 hits).
+- **Figures:** the website side comes from its own endpoints: `/powerful/headlines`, `POST /powerful/fin/FIN-1` and `/bookings/{id}`. Home cards CASH-DAY, CUS-1, UNI-BOOK and HISTORY have no headline on the website, so they could not be compared.
 
 ## REQ
 | REQ | Result | Evidence / note |
 |---|---|---|
-| 1839 silk headline card | pass | `after/*/05_report_fin1.jpg`, clip headline_ribbons. Thin figure on the right, silk ribbons and one sweep (svg + gradient) |
-| 1840 skeleton + breathing dots | report: pass; link screen: kept as before | Report: glass rows with a shimmer and three dots (clip skeleton_figures). The link screen already uses breathing dots while busy (the Button busy state); I did not add skeleton rows there |
-| 1841 fade-rise once, no counting | pass | The count-up was removed. The totals block fades and rises once (280 ms) |
-| 1842 glass toasts | pass | Same text and timing, stack of up to 3. Identical texts are still deduplicated, so the clip shows one |
-| 1843 ✓ morph | **not done** | I ran out of time for this pocket. It needs each success path wired separately, and preview data is read-only, so I could not prove it |
-| 1844 squish | pass | Tiles already used Spring 0.97. Buttons now press to scale 0.97 |
-| 1845 haptic | pass (code) | `tick()` fires on a lens-drop change and when a Home folder opens. Haptics cannot be felt on web |
-| 1846 Day white glass | **partial** | Day primary is now a glowing blue-violet pill that tilts on press. Segmented, toggles, search and the glass ✕ keep the AP-UI6 Day glass |
-| 1847 long-press names | **partial** | The Header back and toast close buttons show a glass name pill for 1.5 s and have accessibilityLabel. Other icon-only buttons are unchanged |
-| 1848 tap unchanged | pass | A short tap still runs onPress exactly as before |
-| 1849 no cut text | pass | 0 / 2,508 |
-| 1850 "Prepare a book" whole | pass | `after/*/03_home_lower.jpg` |
-| 1851 reduce motion = still look | pass (code) | Sweep, shimmer and rise are static under useCalm. Not re-measured in this pocket |
-| 1852 same figures/rows/rules | pass (diff) | No data, API or rule code changed. The AP-RC compare was not re-run |
-| 1853 no new library | pass | Dependency files are unchanged |
-| 1854 PIN invisible | pass | cover.tsx is untouched. Every QA run unlocked through the hidden PIN |
+| 1839 silk headline card | pass | `after/*/05_report_fin1.jpg`, clip headline_ribbons |
+| 1840 skeleton + breathing dots | pass | Report: glass rows, a shimmer and three dots (clip skeleton_figures). Link screen: **kept, already compliant**. It already shows breathing dots while it checks; skeleton rows are not needed there |
+| 1841 fade-rise once, no counting | pass | One shared value fades and rises the totals block once (280 ms); no count-up |
+| 1842 glass toasts | pass | Same text and timing. AP-UI7b fix: toasts now really stack (≤ 3, each keeps its 2.6 s). In 1.0.2 a new toast replaced the old one. Clip toast_stack_night shows two stacked |
+| 1843 ✓ morph | pass | `Button done` prop + `useDoneFlash` (≈ 0.7 s ✓ "Done", then the same next step). Wired where success is already known in code: filter **Done** (apply), Downloads **Open / Share**, booking document **Open / Share / Send to customer**, flat **Confirm hold / Release / Undo**. Proven live on read-only successes: filter Done and a document Open. Write buttons proven only on the MOCKED dev-only demo `/lab-ui` (no network); no real write was made |
+| 1844 squish | pass | Tiles (Spring 0.97), buttons 0.97, pills 0.96 |
+| 1845 haptic | pass (code) | `tick()` on a lens-drop change and when a Home folder opens. It can't be felt on the web |
+| 1846 Day white glass | pass | Day: white glass buttons and pills with a soft shadow, a blue-violet primary that tilts, a grey glass segmented track with a white drop, white-grey switch tracks with a blue-violet "on", white glass search fields with a lens icon, and a glass ✕ on every search that can be cleared (filters, Bookings, booking wizard customer, swap picker). Night is unchanged: the 390 Night screens against AP-UI7 differ by a mean of 0.0–0.6 / 255 (live data and animation) |
+| 1847 long-press names | pass | Inventory below. Each button shows its name in a glass pill for about 1.5 s, which then fades; accessibilityLabel is the same name |
+| 1848 tap unchanged | pass | Every button in the inventory was tapped after its long press and did its 1.0.2 action (`tips.json`). A long press changes nothing |
+| 1849 no cut text | pass | 0 / 13,902, scrolled to the end |
+| 1850 "Prepare a book" whole | pass | AP-UI7 fix; still 0 cut |
+| 1851 reduce motion = still look | pass | `apui7b/calm.json` |
+| 1852 same figures/rows/rules | pass | Parity 29 / 0. No API, data or rule code changed. The 0.7 s ✓ is the only timing added, before an existing next step (REQ-1843 asks for it) |
+| 1853 no new library | pass | Dependency files unchanged |
+| 1854 PIN invisible | pass | cover.tsx untouched; every QA run unlocked through the hidden PIN |
 
-Contrast fixes made for the scan: Home folder badges are now white with indigo text. Sales grid Booked/Available fills
-were darkened/lightened slightly (same meaning). The Night aurora is a little dimmer, Night muted text is a little
-lighter, and the jelly blue chip highlight is softer.
+### Icon-only buttons (REQ-1847 inventory)
+I searched for Pressable/Spring/TouchableOpacity with an icon or glyph and no visible text label:
+
+| Button | Name shown |
+|---|---|
+| Header Back (every screen) | Back |
+| Home person icon | Settings |
+| Home theme switch | Night theme |
+| Bottom bar centre orb | All reports |
+| Active filter chip ✕ | Remove <chip> |
+| Toast ✕ | Close message |
+| Cash-day − / + | Previous day / Next day |
+| Search ✕ (filter sheet, Bookings, wizard customer search, swap picker) | Clear search |
+
+Not counted:
+- The sheet backdrop is a scrim, not a button.
+- The bottom-bar tabs carry visible labels.
+- Glass discs and bubbles sit inside labelled tiles.
 
 ## JRN
-1215/1216 pass (shots). 1217 pass (clip). 1218 kept as before (see 1840). 1219 pass: LiveDot already breathes.
-1220 pass (offline toast). 1221 not done (see 1843). 1222 pass. 1223 pass (code, haptic). 1224 partial (see 1846).
-1225 partial (see 1847). 1226 pass. 1227 **not done**: glass checkbox and glass menus are left as in AP-UI6, for time.
-1228 pass. 1229 pass (cut 0, contrast 0). 1230 pass (code). 1231 pass (0 % dropped). 1232 pass (−3.8 %).
-1233 pass by diff (no data code touched). 1234 pass. 1235 pass.
+- **1215/1216 pass:** shots, Night and Day.
+- **1217 pass:** clip skeleton_figures.
+- **1218 kept, already compliant:** breathing dots on the link screen.
+- **1219 pass:** LiveDot breathes.
+- **1220 pass:** two quick toasts stack.
+- **1221 pass:** ✓ then the same next step. Live on filter Done and document Open; the lab booking writes were not run, and write buttons are shown only in the mocked demo.
+- **1222 pass.**
+- **1223 pass:** haptic in code.
+- **1224 pass:** Settings, the Bookings search and a report filter sheet in Day (`apui7b/after/light/14_settings`, `10b_bookings_search`, `06b_filter_sheet`).
+- **1225/1226 pass:** 14 / 14.
+- **1227 pass:** glass checkboxes with a glossy spring check, and a band under the pressed item in the Actions menu and filter lists; same items, same order. Interpretation: menus are dark glass on Night. On Day they stay white glass with the band, because REQ-1846 makes Day controls white glass and dark-on-dark text would fail contrast.
+- **1228 pass.**
+- **1229 pass:** cut 0, contrast 0, scrolled to the end.
+- **1230 pass.**
+- **1231 pass:** 0 % dropped.
+- **1232 pass:** +1.5 %.
+- **1233 pass:** parity 0 diffs.
+- **1234 pass.**
+- **1235 pass.**
+
+## Still not done / observations
+- The Settings line "App version" shows 1.0.0 on the **web preview**. Expo web takes the manifest from when Metro started, before the version bumps. A phone build reads app.json (1.0.3). Not changed: UI only, no Metro restart.
+- On the preview server, Cash-day at company level answers BAD_FILTER ("Some filters no longer exist — reset?"). It does so before and after this pocket; it is server data, not UI.
+- Home shows the company name that the server sends. This is not new in this pocket.

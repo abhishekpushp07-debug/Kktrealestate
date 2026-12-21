@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hindu app: a look inside</title>
+<style>
+body{margin:0;background:#0d0b12;color:#eee6f5;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:24px;margin:8px 0 4px;color:#f4c95d} h2{font-size:19px;margin:30px 0 10px;color:#f4c95d}
+p.lead{color:#b9aecb;margin:0 0 8px}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+figure{margin:0;background:#17131f;border:1px solid #2a2336;border-radius:14px;padding:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+img,video{width:100%;height:auto;border-radius:10px;display:block;background:#000}
+figcaption{font-size:14px;color:#cfc4de;margin-top:8px} figcaption b{color:#fff}
+.tag{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:#8f84a3;text-align:center;margin-bottom:4px}
+</style></head><body><main>
+<h1>Hindu app: the new look (Aurora Liquid Orbs)</h1>
+<p class="lead">The owner app with the new look, on the test server with its demo data. Nothing was changed or saved. In every pair the left picture is the <b>Day</b> look (Glass theme, pearl-lilac aurora) and the right one is the <b>Night</b> look (deep aurora). Tap a picture to open it big. The clips are Night.</p>
+<h2>New in 1.0.3 (AP-UI7 + AP-UI7b)</h2>
+<p class="lead">Day = white liquid glass pills, buttons, segmented controls, switches and search fields; Night is unchanged. Every picture below is the finished 1.0.3.</p>
+<div class="clips">
+<figure class="clip"><video src="clips/headline_ribbons.webm" autoplay muted loop playsinline controls></video><figcaption><b>Silk headline card</b><br>The first total of a report sits on a quiet silk-glass card: label left, figure large and thin on the right, slow silk ribbons and one light sweep.</figcaption></figure>
+<figure class="clip"><video src="clips/skeleton_figures.webm" autoplay muted loop playsinline controls></video><figcaption><b>Loading, then figures</b><br>While a report loads: glass rows with a soft shimmer and three breathing dots; the figures then fade and rise in once.</figcaption></figure>
+<figure class="clip"><video src="clips/toast_stack_night.webm" autoplay muted loop playsinline controls></video><figcaption><b>Glass toasts that stack</b><br>Two quick messages stack on glass; each leaves on its own time. Same words as before, no new buttons.</figcaption></figure>
+<figure class="clip"><video src="clips/day_pill_press.webm" autoplay muted loop playsinline controls></video><figcaption><b>Day blue pill</b><br>In Day the main button is a glowing blue-violet pill that squishes and tilts a little while pressed.</figcaption></figure>
+<figure class="clip"><video src="clips/name_tips.webm" autoplay muted loop playsinline controls></video><figcaption><b>Icons say their name</b><br>Hold an icon-only button (Settings, theme switch, the centre orb, Back, ✕, − / +) and its name shows in a small glass pill for about 1.5 s. Nothing else happens; a tap works as before.</figcaption></figure>
+<figure class="clip"><video src="clips/glass_checkbox_search.webm" autoplay muted loop playsinline controls></video><figcaption><b>Glass checkboxes and search</b><br>Glossy checkboxes with a springy check; a white glass search field whose glass ✕ empties it.</figcaption></figure>
+<figure class="clip"><video src="clips/done_morph_filter.webm" autoplay muted loop playsinline controls></video><figcaption><b>✓ after a success</b><br>When an action has already succeeded (here: applying a filter), its button shows &quot;✓ Done&quot; for a moment, then the same next step.</figcaption></figure>
+<figure class="clip"><video src="clips/controls_demo_mocked.webm" autoplay muted loop playsinline controls></video><figcaption><b>Controls in Day (demo, mocked)</b><br>The Day controls together: white glass pills, segmented control, switch, checkboxes. The two buttons show the ✓ after a pretend success; nothing is sent.</figcaption></figure>
+<figure class="clip"><video src="clips/checkbox_night.webm" autoplay muted loop playsinline controls></video><figcaption><b>Night checkboxes</b><br>The same glass checkboxes on the Night look.</figcaption></figure>
+<figure class="clip"><video src="clips/menu_band_night.webm" autoplay muted loop playsinline controls></video><figcaption><b>Menus with a band</b><br>In the Actions menu a soft glass band sits under the item you press. Same items, same order.</figcaption></figure>
+</div>
+<div class="grid">
+<figure><div class="pair"><a href="ui7/light/01_cover.jpg"><img loading="lazy" src="ui7/light/01_cover.jpg" alt="Cover in Day"></a><a href="ui7/dark/01_cover.jpg"><img loading="lazy" src="ui7/dark/01_cover.jpg" alt="Cover in Night"></a></div>
+<figcaption><b>Cover</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/02_home.jpg"><img loading="lazy" src="ui7/light/02_home.jpg" alt="Home in Day"></a><a href="ui7/dark/02_home.jpg"><img loading="lazy" src="ui7/dark/02_home.jpg" alt="Home in Night"></a></div>
+<figcaption><b>Home</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/03_home_lower.jpg"><img loading="lazy" src="ui7/light/03_home_lower.jpg" alt="Home, lower part in Day"></a><a href="ui7/dark/03_home_lower.jpg"><img loading="lazy" src="ui7/dark/03_home_lower.jpg" alt="Home, lower part in Night"></a></div>
+<figcaption><b>Home, lower part</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/04_folder_money.jpg"><img loading="lazy" src="ui7/light/04_folder_money.jpg" alt="Money folder in Day"></a><a href="ui7/dark/04_folder_money.jpg"><img loading="lazy" src="ui7/dark/04_folder_money.jpg" alt="Money folder in Night"></a></div>
+<figcaption><b>Money folder</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/05_report_fin1.jpg"><img loading="lazy" src="ui7/light/05_report_fin1.jpg" alt="Report with the silk headline card in Day"></a><a href="ui7/dark/05_report_fin1.jpg"><img loading="lazy" src="ui7/dark/05_report_fin1.jpg" alt="Report with the silk headline card in Night"></a></div>
+<figcaption><b>Report with the silk headline card</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/06_report_by_customer.jpg"><img loading="lazy" src="ui7/light/06_report_by_customer.jpg" alt="Report by customer in Day"></a><a href="ui7/dark/06_report_by_customer.jpg"><img loading="lazy" src="ui7/dark/06_report_by_customer.jpg" alt="Report by customer in Night"></a></div>
+<figcaption><b>Report by customer</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/06b_filter_sheet.jpg"><img loading="lazy" src="ui7/light/06b_filter_sheet.jpg" alt="Filter: glass search ✕ and checkboxes in Day"></a><a href="ui7/dark/06b_filter_sheet.jpg"><img loading="lazy" src="ui7/dark/06b_filter_sheet.jpg" alt="Filter: glass search ✕ and checkboxes in Night"></a></div>
+<figcaption><b>Filter: glass search ✕ and checkboxes</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/06c_cash_day.jpg"><img loading="lazy" src="ui7/light/06c_cash_day.jpg" alt="Cash-day with the − / + stepper in Day"></a><a href="ui7/dark/06c_cash_day.jpg"><img loading="lazy" src="ui7/dark/06c_cash_day.jpg" alt="Cash-day with the − / + stepper in Night"></a></div>
+<figcaption><b>Cash-day with the − / + stepper</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/07_universal.jpg"><img loading="lazy" src="ui7/light/07_universal.jpg" alt="Universal in Day"></a><a href="ui7/dark/07_universal.jpg"><img loading="lazy" src="ui7/dark/07_universal.jpg" alt="Universal in Night"></a></div>
+<figcaption><b>Universal</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/07b_sales_projects.jpg"><img loading="lazy" src="ui7/light/07b_sales_projects.jpg" alt="Flats: projects in Day"></a><a href="ui7/dark/07b_sales_projects.jpg"><img loading="lazy" src="ui7/dark/07b_sales_projects.jpg" alt="Flats: projects in Night"></a></div>
+<figcaption><b>Flats: projects</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/08_sales_grid.jpg"><img loading="lazy" src="ui7/light/08_sales_grid.jpg" alt="Sales grid in Day"></a><a href="ui7/dark/08_sales_grid.jpg"><img loading="lazy" src="ui7/dark/08_sales_grid.jpg" alt="Sales grid in Night"></a></div>
+<figcaption><b>Sales grid</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/09_flat_card.jpg"><img loading="lazy" src="ui7/light/09_flat_card.jpg" alt="Flat card in Day"></a><a href="ui7/dark/09_flat_card.jpg"><img loading="lazy" src="ui7/dark/09_flat_card.jpg" alt="Flat card in Night"></a></div>
+<figcaption><b>Flat card</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/10_bookings.jpg"><img loading="lazy" src="ui7/light/10_bookings.jpg" alt="Bookings in Day"></a><a href="ui7/dark/10_bookings.jpg"><img loading="lazy" src="ui7/dark/10_bookings.jpg" alt="Bookings in Night"></a></div>
+<figcaption><b>Bookings</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/10b_bookings_search.jpg"><img loading="lazy" src="ui7/light/10b_bookings_search.jpg" alt="Bookings search with the glass ✕ in Day"></a><a href="ui7/dark/10b_bookings_search.jpg"><img loading="lazy" src="ui7/dark/10b_bookings_search.jpg" alt="Bookings search with the glass ✕ in Night"></a></div>
+<figcaption><b>Bookings search with the glass ✕</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/11_booking_detail.jpg"><img loading="lazy" src="ui7/light/11_booking_detail.jpg" alt="Booking detail in Day"></a><a href="ui7/dark/11_booking_detail.jpg"><img loading="lazy" src="ui7/dark/11_booking_detail.jpg" alt="Booking detail in Night"></a></div>
+<figcaption><b>Booking detail</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/12_actions_sheet.jpg"><img loading="lazy" src="ui7/light/12_actions_sheet.jpg" alt="Actions menu in Day"></a><a href="ui7/dark/12_actions_sheet.jpg"><img loading="lazy" src="ui7/dark/12_actions_sheet.jpg" alt="Actions menu in Night"></a></div>
+<figcaption><b>Actions menu</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/13_payment_form.jpg"><img loading="lazy" src="ui7/light/13_payment_form.jpg" alt="Payment form in Day"></a><a href="ui7/dark/13_payment_form.jpg"><img loading="lazy" src="ui7/dark/13_payment_form.jpg" alt="Payment form in Night"></a></div>
+<figcaption><b>Payment form</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/14_settings.jpg"><img loading="lazy" src="ui7/light/14_settings.jpg" alt="Settings (Day switches) in Day"></a><a href="ui7/dark/14_settings.jpg"><img loading="lazy" src="ui7/dark/14_settings.jpg" alt="Settings (Day switches) in Night"></a></div>
+<figcaption><b>Settings (Day switches)</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/15_downloads.jpg"><img loading="lazy" src="ui7/light/15_downloads.jpg" alt="Downloads in Day"></a><a href="ui7/dark/15_downloads.jpg"><img loading="lazy" src="ui7/dark/15_downloads.jpg" alt="Downloads in Night"></a></div>
+<figcaption><b>Downloads</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/16_cheques.jpg"><img loading="lazy" src="ui7/light/16_cheques.jpg" alt="Cheques in hand in Day"></a><a href="ui7/dark/16_cheques.jpg"><img loading="lazy" src="ui7/dark/16_cheques.jpg" alt="Cheques in hand in Night"></a></div>
+<figcaption><b>Cheques in hand</b></figcaption></figure>
+<figure><div class="pair"><a href="ui7/light/17_controls_demo.jpg"><img loading="lazy" src="ui7/light/17_controls_demo.jpg" alt="Controls demo (development build only) in Day"></a><a href="ui7/dark/17_controls_demo.jpg"><img loading="lazy" src="ui7/dark/17_controls_demo.jpg" alt="Controls demo (development build only) in Night"></a></div>
+<figcaption><b>Controls demo (development build only)</b></figcaption></figure>
+</div>
+<h2>Movement (short clips)</h2>
+<div class="clips">
+<figure class="clip"><video src="clips/unlock.webm" autoplay muted loop playsinline controls></video><figcaption><b>Water unlock</b><br>Hold the cover: after 3 s water flows into the glass box with a glowing waterline; when full, the PIN; then Home.</figcaption></figure>
+<figure class="clip"><video src="clips/home_orbs.webm" autoplay muted loop playsinline controls></video><figcaption><b>Home orbs</b><br>The liquid in each orb moves gently, bubbles rise. They stop when you leave Home or turn on reduce motion.</figcaption></figure>
+<figure class="clip"><video src="clips/lens_drop.webm" autoplay muted loop playsinline controls></video><figcaption><b>Lens drop</b><br>The clear glass drop glides between the levels with a little liquid stretch and magnifies the chosen one.</figcaption></figure>
+<figure class="clip"><video src="clips/report_card.webm" autoplay muted loop playsinline controls></video><figcaption><b>A report card</b><br>Each part of a card (Deal, Billing, Received, Due, Counts) is its own glass band with a small orb. Full figures, nothing squeezed.</figcaption></figure>
+</div>
+<h2>Screens</h2>
+<div class="grid">
+<figure><div class="pair"><a href="light/01_cover.jpg"><img loading="lazy" src="light/01_cover.jpg" alt="Cover in Day"></a><a href="dark/01_cover.jpg"><img loading="lazy" src="dark/01_cover.jpg" alt="Cover in Night"></a></div>
+<figcaption><b>Cover</b><br>Only the god&#x27;s picture and a clear glass water box. Hold anywhere 3 seconds: water fills the box, then your hidden PIN.</figcaption></figure>
+<figure><div class="pair"><a href="light/02_home.jpg"><img loading="lazy" src="light/02_home.jpg" alt="Home in Day"></a><a href="dark/02_home.jpg"><img loading="lazy" src="dark/02_home.jpg" alt="Home in Night"></a></div>
+<figcaption><b>Home</b><br>Over the aurora sky. Every folder has its own glowing liquid orb: Money gold, Cash amber, Sales green, Stock blue.</figcaption></figure>
+<figure><div class="pair"><a href="light/03_home_lower.jpg"><img loading="lazy" src="light/03_home_lower.jpg" alt="Home, lower part in Day"></a><a href="dark/03_home_lower.jpg"><img loading="lazy" src="dark/03_home_lower.jpg" alt="Home, lower part in Night"></a></div>
+<figcaption><b>Home, lower part</b><br>Books (violet) and Downloads (magenta) orbs.</figcaption></figure>
+<figure><div class="pair"><a href="light/04_folder_money.jpg"><img loading="lazy" src="light/04_folder_money.jpg" alt="Money folder in Day"></a><a href="dark/04_folder_money.jpg"><img loading="lazy" src="dark/04_folder_money.jpg" alt="Money folder in Night"></a></div>
+<figcaption><b>Money folder</b><br>A folder opens as a glass sheet with its reports.</figcaption></figure>
+<figure><div class="pair"><a href="light/05_folder_sales.jpg"><img loading="lazy" src="light/05_folder_sales.jpg" alt="Sales folder in Day"></a><a href="dark/05_folder_sales.jpg"><img loading="lazy" src="dark/05_folder_sales.jpg" alt="Sales folder in Night"></a></div>
+<figcaption><b>Sales folder</b><br>Flats and towers, Bookings, Cheques in hand, and the sales reports.</figcaption></figure>
+<figure><div class="pair"><a href="light/06_folder_stock.jpg"><img loading="lazy" src="light/06_folder_stock.jpg" alt="Stock folder in Day"></a><a href="dark/06_folder_stock.jpg"><img loading="lazy" src="dark/06_folder_stock.jpg" alt="Stock folder in Night"></a></div>
+<figcaption><b>Stock folder</b><br>Available flats and the project snapshot.</figcaption></figure>
+<figure><div class="pair"><a href="light/07_folder_books.jpg"><img loading="lazy" src="light/07_folder_books.jpg" alt="Books folder in Day"></a><a href="dark/07_folder_books.jpg"><img loading="lazy" src="dark/07_folder_books.jpg" alt="Books folder in Night"></a></div>
+<figcaption><b>Books folder</b><br>The Universal book and the activity log.</figcaption></figure>
+<figure><div class="pair"><a href="light/08_report_fin1.jpg"><img loading="lazy" src="light/08_report_fin1.jpg" alt="Report: Money Position (FIN-1) in Day"></a><a href="dark/08_report_fin1.jpg"><img loading="lazy" src="dark/08_report_fin1.jpg" alt="Report: Money Position (FIN-1) in Night"></a></div>
+<figcaption><b>Report: Money Position (FIN-1)</b><br>Clear glass tiles, each with a small orb in its group&#x27;s colour.</figcaption></figure>
+<figure><div class="pair"><a href="light/09_report_by_project.jpg"><img loading="lazy" src="light/09_report_by_project.jpg" alt="Same report, by project in Day"></a><a href="dark/09_report_by_project.jpg"><img loading="lazy" src="dark/09_report_by_project.jpg" alt="Same report, by project in Night"></a></div>
+<figcaption><b>Same report, by project</b><br>The level bar: the chosen level sits under a clear glass drop that magnifies it.</figcaption></figure>
+<figure><div class="pair"><a href="light/09b_report_drill_down.jpg"><img loading="lazy" src="light/09b_report_drill_down.jpg" alt="One level deeper in Day"></a><a href="dark/09b_report_drill_down.jpg"><img loading="lazy" src="dark/09b_report_drill_down.jpg" alt="One level deeper in Night"></a></div>
+<figcaption><b>One level deeper</b><br>Tap a project: only that project, split by tower.</figcaption></figure>
+<figure><div class="pair"><a href="light/10_universal.jpg"><img loading="lazy" src="light/10_universal.jpg" alt="Universal in Day"></a><a href="dark/10_universal.jpg"><img loading="lazy" src="dark/10_universal.jpg" alt="Universal in Night"></a></div>
+<figcaption><b>Universal</b><br>The Universal book and, later, report downloads.</figcaption></figure>
+<figure><div class="pair"><a href="light/11_sales_grid.jpg"><img loading="lazy" src="light/11_sales_grid.jpg" alt="Sales: tower grid in Day"></a><a href="dark/11_sales_grid.jpg"><img loading="lazy" src="dark/11_sales_grid.jpg" alt="Sales: tower grid in Night"></a></div>
+<figcaption><b>Sales: tower grid</b><br>Every flat of the tower. Green = available, blue = booked.</figcaption></figure>
+<figure><div class="pair"><a href="light/12_flat_card.jpg"><img loading="lazy" src="light/12_flat_card.jpg" alt="Flat card in Day"></a><a href="dark/12_flat_card.jpg"><img loading="lazy" src="dark/12_flat_card.jpg" alt="Flat card in Night"></a></div>
+<figcaption><b>Flat card</b><br>Tap a flat: its facts and price, Hold, Present to customer, Book this flat.</figcaption></figure>
+<figure><div class="pair"><a href="light/13_present.jpg"><img loading="lazy" src="light/13_present.jpg" alt="Present mode in Day"></a><a href="dark/13_present.jpg"><img loading="lazy" src="dark/13_present.jpg" alt="Present mode in Night"></a></div>
+<figcaption><b>Present mode</b><br>A clean screen to show a customer. No company figures.</figcaption></figure>
+<figure><div class="pair"><a href="light/14_bookings.jpg"><img loading="lazy" src="light/14_bookings.jpg" alt="Bookings list in Day"></a><a href="dark/14_bookings.jpg"><img loading="lazy" src="dark/14_bookings.jpg" alt="Bookings list in Night"></a></div>
+<figcaption><b>Bookings list</b><br>Each booking with a glossy jelly status pill (blue Active, green Completed, red otherwise).</figcaption></figure>
+<figure><div class="pair"><a href="light/15_booking_detail.jpg"><img loading="lazy" src="light/15_booking_detail.jpg" alt="Booking detail in Day"></a><a href="dark/15_booking_detail.jpg"><img loading="lazy" src="dark/15_booking_detail.jpg" alt="Booking detail in Night"></a></div>
+<figcaption><b>Booking detail</b><br>Totals, the payment plan, documents and actions of one booking.</figcaption></figure>
+<figure><div class="pair"><a href="light/16_actions_sheet.jpg"><img loading="lazy" src="light/16_actions_sheet.jpg" alt="Actions sheet in Day"></a><a href="dark/16_actions_sheet.jpg"><img loading="lazy" src="dark/16_actions_sheet.jpg" alt="Actions sheet in Night"></a></div>
+<figcaption><b>Actions sheet</b><br>Everything you can do with a booking. Each one asks before it changes anything.</figcaption></figure>
+<figure><div class="pair"><a href="light/17_payment_form.jpg"><img loading="lazy" src="light/17_payment_form.jpg" alt="Payment form in Day"></a><a href="dark/17_payment_form.jpg"><img loading="lazy" src="dark/17_payment_form.jpg" alt="Payment form in Night"></a></div>
+<figcaption><b>Payment form</b><br>Record a payment: mode, amount, date. (Nothing was saved for these pictures.)</figcaption></figure>
+<figure><div class="pair"><a href="light/18_settings.jpg"><img loading="lazy" src="light/18_settings.jpg" alt="Settings in Day"></a><a href="dark/18_settings.jpg"><img loading="lazy" src="dark/18_settings.jpg" alt="Settings in Night"></a></div>
+<figcaption><b>Settings</b><br>Company, your name, app version and the Server line.</figcaption></figure>
+<figure><div class="pair"><a href="light/19_settings_server.jpg"><img loading="lazy" src="light/19_settings_server.jpg" alt="Settings, theme in Day"></a><a href="dark/19_settings_server.jpg"><img loading="lazy" src="dark/19_settings_server.jpg" alt="Settings, theme in Night"></a></div>
+<figcaption><b>Settings, theme</b><br>Theme choice: Glass (day aurora), Pearl, Night (night aurora) or System.</figcaption></figure>
+</div>
+</main></body></html>

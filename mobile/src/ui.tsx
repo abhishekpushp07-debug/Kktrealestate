@@ -1,3 +1,4 @@
+import { DAY_GLASS, DoneMark, useDay } from "./ui/liquid/Controls";
 import { useNameTip } from "./ui/liquid/Orb";
 import type { ReactNode } from "react";
 import { LinearGradient } from "expo-linear-gradient";
@@ -26,6 +27,7 @@ export function Header(p: {
 }) {
   const pressedLook = usePressed();
   const backTip = useNameTip("Back");
+  const day = useDay();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors, variant } = useTheme();
@@ -45,7 +47,7 @@ export function Header(p: {
             hitSlop={6}
             accessibilityRole="button"
             accessibilityLabel="Back"
-            style={({ pressed }) => [styles.back, pressed && pressedLook]}
+            style={({ pressed }) => [styles.back, day && DAY_GLASS, pressed && pressedLook]}
             testID={`${p.testID}-back-button`}
           >
             <View style={styles.flip}>
@@ -79,6 +81,7 @@ export function Button(p: {
   testID: string;
   tint?: [string, string]; // AP-UI3: a section accent fills a primary button
   onTint?: string; // its text colour (≥ 4.5:1 on the fill)
+  done?: boolean; // AP-UI7b (REQ-1843): the action already ended in success → a short "✓ Done" morph
 }) {
   const pressedLook = usePressed();
   const styles = useStyles();
@@ -87,14 +90,20 @@ export function Button(p: {
   const tinted = kind === "primary" && !!p.tint;
   // AP-UI7 (REQ-1846): in Day the primary is a glowing blue-violet pill that tilts a little when pressed
   const dayPill = kind === "primary" && !tinted && variant === "glass";
+  // AP-UI7b (REQ-1846): in Day the other buttons are white liquid glass pills with a soft shadow
+  const dayGlass = variant === "glass" && (kind === "quiet" || kind === "danger");
+  const r = variant === "glass" && kind !== "ghost" ? 24 : 12;
   return (
     <Pressable
       testID={p.testID}
       onPress={p.onPress}
-      disabled={p.busy}
+      disabled={p.busy || p.done}
       style={({ pressed }) => [
         styles.button,
         styles[kind],
+        { borderRadius: r },
+        dayGlass && kind === "quiet" && DAY_GLASS,
+        dayGlass && kind === "danger" && styles.dayDanger,
         tinted && { overflow: "hidden", shadowColor: p.tint![0] },
         dayPill && styles.dayPill,
         pressed && pressedLook,
@@ -116,12 +125,12 @@ export function Button(p: {
           colors={[colors.error, scheme === "dark" ? "#E35D52" : "#7F1D1D"]} // Night keeps dark text ≥ 4.5:1
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: 12 }]}
+          style={[StyleSheet.absoluteFill, { borderRadius: r }]}
         />
       )}
       {kind !== "ghost" && (
         <LiquidSkin
-          radius={12}
+          radius={r}
           accent={kind === "danger" ? colors.error : undefined}
           strength={kind === "quiet" ? 0.6 : 0.9}
         />
@@ -136,6 +145,11 @@ export function Button(p: {
                 : colors.onBrandPrimary
           }
           testID={`${p.testID}-busy`}
+        />
+      ) : p.done ? (
+        <DoneMark
+          color={tinted ? (p.onTint ?? "#111827") : kind === "quiet" ? colors.onSurface : kind === "danger" ? colors.onError : "#FFFFFF"}
+          testID={`${p.testID}-done`}
         />
       ) : (
         <Text
@@ -161,14 +175,17 @@ export function Chip(p: {
 }) {
   const pressedLook = usePressed();
   const styles = useStyles();
+  const day = useDay(); // AP-UI7b (REQ-1846): Day pills are white liquid glass with a soft shadow
   return (
     <Pressable
       testID={p.testID}
       onPress={p.onPress}
       style={({ pressed }) => [
         styles.chip,
+        day && !p.active && DAY_GLASS,
         p.active && styles.chipOn,
         pressed && pressedLook,
+        pressed && { transform: [{ scale: 0.96 }] },
       ]}
     >
       <LiquidSkin radius={20} strength={0.6} />
@@ -183,6 +200,7 @@ export function Chip(p: {
 }
 
 const useStyles = makeStyles((c) => ({
+  dayDanger: { shadowColor: "#B91C1C", shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 4, borderWidth: 1, borderColor: "rgba(255,255,255,0.7)" },
   dayPill: { shadowColor: "#6D5CFF", shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.7)" },
   chip: {
     minHeight: 44, // AP-Q3: tap targets ≥ 44

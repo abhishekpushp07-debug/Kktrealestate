@@ -9,7 +9,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -31,6 +30,7 @@ import { Glass, LiquidBackground } from "@/src/motion";
 import { useSession } from "@/src/session";
 import { makeStyles } from "@/src/theme";
 import { Chip, Header } from "@/src/ui";
+import { GlassSearch } from "@/src/ui/liquid/Controls";
 
 type State = {
   items: Row[];
@@ -146,13 +146,14 @@ export default function Bookings() {
       {/* the search and filters stay put (the field keeps focus); each filter gets its own list from the top */}
       <View style={styles.bar}>
         <View style={styles.tools}>
-          <TextInput
+          <GlassSearch
             value={typed}
             onChangeText={setTyped}
             placeholder="Search customer, booking or flat"
             placeholderTextColor="#6B7280"
             style={styles.input}
             autoCorrect={false}
+            whiteField
             testID="bookings-search"
           />
           <ScrollView

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -40,7 +40,7 @@ import {
 } from "@/src/reports";
 import { useSession } from "@/src/session";
 import { makeStyles, useTheme } from "@/src/theme";
-import { Button, Chip, Header } from "@/src/ui";
+import { Button, Header } from "@/src/ui";
 
 const PAGE = 30; // rows per page; page.next continues (REQ-1414)
 type Store = { pages: Answer[]; at: number };
@@ -262,6 +262,8 @@ export default function ReportScreen() {
           )}
           onMinus={() => stepDay(-1)}
           onPlus={() => stepDay(1)}
+          minusName="Previous day"
+          plusName="Next day"
           plusDisabled={
             (dateValue("date_to", dates, first) || "") >=
             (inside.catalog?.as_of ?? "")

@@ -9,6 +9,7 @@ import { Button, Chip } from "../ui";
 import { runWrite } from "../write/client";
 import { KycBlock } from "./Kyc";
 import type { Draft, Who } from "./draft";
+import { GlassSearch } from "../ui/liquid/Controls";
 
 type Cust = { id: string; full_name: string; phone?: string | null };
 
@@ -90,7 +91,7 @@ export function WhoStep({ d, set, askPin }: { d: Draft; set: (p: Partial<Draft>)
       {d.who && <KycBlock customerId={d.who.id} />}
       {!d.who && !form && (
         <>
-          <TextInput value={q} onChangeText={setQ} placeholder="Search name or phone" placeholderTextColor="#8A8FA8" style={styles.input} testID="book-who-search" />
+          <GlassSearch value={q} onChangeText={setQ} placeholder="Search name or phone" placeholderTextColor="#8A8FA8" style={styles.input} whiteField testID="book-who-search" />
           {hits.map((c) => (
             <Pressable key={c.id} onPress={() => pick(c)} style={styles.hit} testID={`book-who-hit-${c.id}`}>
               <Text style={styles.hitName}>{c.full_name}</Text>

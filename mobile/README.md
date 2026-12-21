@@ -132,3 +132,9 @@ build profile or the shell, e.g. `EXPO_PUBLIC_APP_VARIANT=store npx expo export 
 
 Proof (`qa/apv/`): store export has 27 assets, 0 deity images; private export has 32, including the 5 deity images
 (`store_export_assets.txt`, `private_export_assets.txt`).
+
+## AP-UI7 / AP-UI7b (1.0.3) material notes
+- Day ("glass" variant) controls come from `src/ui/liquid/Controls.tsx`: `DAY_GLASS` / `DAY_TRACK`, `GlassSearch` (glass ✕ empties the field), `GlassX`, `GlassCheck`, `useBand` (the band under a pressed menu item), `DoneMark` + `useDoneFlash` (the short "✓ Done" before an existing next step; `Button done`). Night keeps the AP-UI6 look.
+- Icon-only buttons say their name on a long press: `useNameTip(name, at, above)` in `src/ui/liquid/Orb.tsx`; the tap stays `onPress`; accessibilityLabel = the same name. Inventory: `qa/apui7/report.md`.
+- Toasts stack (≤ 3), each leaving after its own 2.6 s.
+- `/lab-ui` is a development-only controls demo (mocked successes, no network); release bundles drop it like `/lab-write`.

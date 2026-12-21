@@ -10,6 +10,7 @@ import { postRead } from "../sales/model";
 import { useSession } from "../session";
 import { makeStyles } from "../theme";
 import { Button } from "../ui";
+import { useDoneFlash } from "../ui/liquid/Controls";
 import { endAction, runWrite, textFor } from "../write/client";
 
 type Json = Record<string, unknown>;
@@ -55,6 +56,7 @@ export function DocRow({ d }: { d: Doc }) {
   const [link, setLink] = useState<{ url: string; until: number } | null>(null);
   const [noShare, setNoShare] = useState<string | null>(null);
   const sending = useRef(false);
+  const { done, flash } = useDoneFlash(); // AP-UI7b (REQ-1843)
   const kb = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
   const go = async (share: boolean) => {
     setBusy(share ? "share" : "open");
@@ -78,7 +80,10 @@ export function DocRow({ d }: { d: Doc }) {
       share,
     );
     setBusy(null);
-    if (out.ok) return setNote(`${out.note} · ${size}`);
+    if (out.ok) {
+      void flash(share ? "share" : "open"); // the file is open / shared: a short ✓ on its button
+      return setNote(`${out.note} · ${size}`);
+    }
     if (out.status === 404 || out.status === 410) {
       setNote("This copy expired");
       return setExpired("file");
@@ -112,6 +117,7 @@ export function DocRow({ d }: { d: Doc }) {
     const url = `${ORIGIN}${out.data.url}`;
     setLink({ url, until });
     setExpired(null);
+    await flash("send"); // the link is made: ✓, then the same share sheet as before
     try {
       await Share.share({ message: url });
     } catch {
@@ -128,9 +134,9 @@ export function DocRow({ d }: { d: Doc }) {
     <View style={styles.row} testID={`booking-doc-${d.key}`}>
       <Text style={styles.k}>{d.label}</Text>
       <View style={styles.btns}>
-        <Button label="Open" kind="quiet" busy={busy === "open"} onPress={() => void go(false)} testID={`booking-doc-${d.key}-open`} />
-        <Button label="Share" kind="quiet" busy={busy === "share"} onPress={() => void go(true)} testID={`booking-doc-${d.key}-share`} />
-        {d.share && !noShare && <Button label="Send to customer" kind="quiet" busy={busy === "send"} onPress={() => void send()} testID={`booking-doc-${d.key}-send`} />}
+        <Button label="Open" kind="quiet" busy={busy === "open"} done={done === "open"} onPress={() => void go(false)} testID={`booking-doc-${d.key}-open`} />
+        <Button label="Share" kind="quiet" busy={busy === "share"} done={done === "share"} onPress={() => void go(true)} testID={`booking-doc-${d.key}-share`} />
+        {d.share && !noShare && <Button label="Send to customer" kind="quiet" busy={busy === "send"} done={done === "send"} onPress={() => void send()} testID={`booking-doc-${d.key}-send`} />}
       </View>
       {noShare && <Text style={styles.muted} testID={`booking-doc-${d.key}-no-share`}>{noShare}</Text>}
       {link && expired !== "link" && <Text style={styles.muted} testID={`booking-doc-${d.key}-link`}>{`Customer link valid until ${time(link.until)}`}</Text>}

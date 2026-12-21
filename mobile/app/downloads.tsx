@@ -20,6 +20,7 @@ import { deliverFile } from "@/src/files";
 import { useSession } from "@/src/session";
 import { makeStyles } from "@/src/theme";
 import { Button, Header } from "@/src/ui";
+import { useDoneFlash } from "@/src/ui/liquid/Controls";
 import { runWrite, type Status, textFor } from "@/src/write/client";
 
 type Kind = { id: string; code: string; title: string; section: string; formats: string[] };
@@ -227,6 +228,7 @@ function Progress({ a, onClear }: { a: Active; onClear: () => void }) {
   const acc = useAccent("universal");
   const { writer, request } = useSession();
   const [fileNote, setFileNote] = useState<string | null>(null);
+  const { done, flash } = useDoneFlash(); // AP-UI7b (REQ-1843)
   const ready = a.book?.status === "ready";
   const pct = ready ? 100 : (a.book?.progress ?? 0);
   // GET /books/{id}/file with the device key → the phone's private cache → the share sheet (web: the browser).
@@ -246,7 +248,10 @@ function Progress({ a, onClear }: { a: Active; onClear: () => void }) {
       token,
       share,
     );
-    if (out.ok) return setFileNote(out.note);
+    if (out.ok) {
+      void flash(share ? "share" : "open"); // opened / shared: a short ✓ on its button
+      return setFileNote(out.note);
+    }
     // 409 / 401: the session's own reaction (curtain / link again). The phone build does not see the code, so
     // it asks the book's status, which carries it.
     if (out.status === 409 || out.status === 401) {
@@ -273,8 +278,8 @@ function Progress({ a, onClear }: { a: Active; onClear: () => void }) {
       </Text>
       {ready && (
         <View style={styles.formats}>
-          <Button label="Open" onPress={() => void file(false)} testID="downloads-open-button" />
-          <Button label="Share" kind="quiet" onPress={() => void file(true)} testID="downloads-share-button" />
+          <Button label="Open" done={done === "open"} onPress={() => void file(false)} testID="downloads-open-button" />
+          <Button label="Share" kind="quiet" done={done === "share"} onPress={() => void file(true)} testID="downloads-share-button" />
         </View>
       )}
       {fileNote && <Text style={styles.state} testID="downloads-file-note">{fileNote}</Text>}

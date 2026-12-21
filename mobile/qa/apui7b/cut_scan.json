@@ -1,0 +1,87 @@
+{
+ "combos": {
+  "dark_360": {
+   "screens": 20,
+   "scroll_stops": 74,
+   "texts": 2318
+  },
+  "dark_390": {
+   "screens": 20,
+   "scroll_stops": 73,
+   "texts": 2322
+  },
+  "dark_412": {
+   "screens": 20,
+   "scroll_stops": 72,
+   "texts": 2318
+  },
+  "light_360": {
+   "screens": 20,
+   "scroll_stops": 74,
+   "texts": 2318
+  },
+  "light_390": {
+   "screens": 20,
+   "scroll_stops": 73,
+   "texts": 2323
+  },
+  "light_412": {
+   "screens": 20,
+   "scroll_stops": 72,
+   "texts": 2303
+  }
+ },
+ "texts": 13902,
+ "cut": 0,
+ "cut_list": [],
+ "capped_at_14_stops": [
+  [
+   "dark_360",
+   "10_bookings"
+  ],
+  [
+   "dark_360",
+   "06_report_by_customer"
+  ],
+  [
+   "dark_390",
+   "10_bookings"
+  ],
+  [
+   "dark_390",
+   "06_report_by_customer"
+  ],
+  [
+   "dark_412",
+   "10_bookings"
+  ],
+  [
+   "dark_412",
+   "06_report_by_customer"
+  ],
+  [
+   "light_360",
+   "10_bookings"
+  ],
+  [
+   "light_360",
+   "06_report_by_customer"
+  ],
+  [
+   "light_390",
+   "10_bookings"
+  ],
+  [
+   "light_390",
+   "06_report_by_customer"
+  ],
+  [
+   "light_412",
+   "10_bookings"
+  ],
+  [
+   "light_412",
+   "06_report_by_customer"
+  ]
+ ]
+}

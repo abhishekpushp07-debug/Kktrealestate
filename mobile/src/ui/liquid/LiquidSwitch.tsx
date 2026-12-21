@@ -23,6 +23,7 @@ import Svg, {
 } from "react-native-svg";
 
 import { useCalm } from "../../motion";
+import { useNameTip } from "./Orb";
 import { LiquidSkin } from "./Skin";
 import { nextId, useLiquid } from "./tokens";
 
@@ -47,6 +48,10 @@ export function LiquidSwitch({
 }) {
   const L = useLiquid();
   const calm = useCalm();
+  // AP-UI7b (REQ-1846): Day = a white-grey glass track, a blue-violet fill when on, a white lens knob
+  const day = L.variant === "glass";
+  // the theme switch has no words beside it: a long press says its name (REQ-1847); a tap flips as before
+  const tip = useNameTip(label ?? "Theme", "right");
   const p = useSharedValue(on ? 1 : 0);
   const fade = useSharedValue(1);
   const first = useRef(true);
@@ -103,6 +108,8 @@ export function LiquidSwitch({
   return (
     <Pressable
       onPress={() => onChange(!on)}
+      onLongPress={kind === "theme" ? tip.onLongPress : undefined}
+      delayLongPress={tip.delayLongPress}
       testID={testID}
       accessibilityRole="switch"
       accessibilityLabel={label}
@@ -120,14 +127,14 @@ export function LiquidSwitch({
         {/* the inner pale glow (stronger when a toggle is on) and the sunken top shadow */}
         <Animated.View style={[StyleSheet.absoluteFill, onGlow]}>
           <LinearGradient
-            colors={["rgba(0,0,0,0)", `${L.trackGlow}66`]}
+            colors={day && kind === "toggle" ? ["#3D5BF5", "#6A3FE6"] : ["rgba(0,0,0,0)", `${L.trackGlow}66`]}
             start={{ x: 0.5, y: 0 }}
             end={{ x: 0.5, y: 1 }}
             style={StyleSheet.absoluteFill}
           />
         </Animated.View>
         <LinearGradient
-          colors={["rgba(0,0,0,0.38)", "rgba(0,0,0,0)"]}
+          colors={[day ? "rgba(30,27,75,0.12)" : "rgba(0,0,0,0.38)", "rgba(0,0,0,0)"]}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 0.55 }}
           style={StyleSheet.absoluteFill}
@@ -135,10 +142,10 @@ export function LiquidSwitch({
         {kind === "theme" && (
           <>
             <View style={[s.trackIcon, { left: (height - 14) / 2 }]}>
-              <SunIcon size={14} color="rgba(255,255,255,0.45)" />
+              <SunIcon size={14} color={day ? "rgba(67,74,107,0.6)" : "rgba(255,255,255,0.45)"} />
             </View>
             <View style={[s.trackIcon, { right: (height - 14) / 2 }]}>
-              <MoonIcon size={14} color="rgba(255,255,255,0.45)" />
+              <MoonIcon size={14} color={day ? "rgba(67,74,107,0.6)" : "rgba(255,255,255,0.45)"} />
             </View>
           </>
         )}
@@ -147,7 +154,7 @@ export function LiquidSwitch({
       <Animated.View
         style={[
           s.knob,
-          { height: k, borderRadius: k / 2, shadowColor: L.halo },
+          { height: k, borderRadius: k / 2, shadowColor: day ? "#2B2F6B" : L.halo },
           knob,
         ]}
       >
@@ -169,6 +176,7 @@ export function LiquidSwitch({
           </View>
         )}
       </Animated.View>
+      {tip.tip}
     </Pressable>
   );
 }

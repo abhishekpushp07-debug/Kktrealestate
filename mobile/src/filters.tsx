@@ -5,7 +5,6 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from "react-native";
 
@@ -24,6 +23,7 @@ import { DATE_NAMES, FILTER_NAMES, type Option } from "./reports";
 import { makeStyles, useTheme } from "./theme";
 import { Button, Chip } from "./ui";
 import { GlassSheen } from "./motion";
+import { GlassCheck, GlassSearch, useBand, useDoneFlash } from "./ui/liquid/Controls";
 
 type Props = {
   filters: string[]; // only the kinds this report's contract lists (REQ-1413)
@@ -130,6 +130,8 @@ function Picker(p: {
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const band = useBand(); // AP-UI7b (JRN-1227): the pressed option sits on a glass band
+  const { done, flash } = useDoneFlash();
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<string[]>(p.initial);
   useHideBar(); // the bar hides while this sheet is open
@@ -150,25 +152,15 @@ function Picker(p: {
           <GlassSheen radius={20} />
           <Text style={styles.title}>{p.title}</Text>
           <View>
-            <TextInput
+            <GlassSearch
               value={q}
               onChangeText={setQ}
               placeholder="Search"
               placeholderTextColor={colors.muted}
               style={styles.search}
               testID="filter-search-input"
+              clearTestID="filter-search-clear"
             />
-            {q !== "" && (
-              <Pressable
-                onPress={() => setQ("")}
-                style={styles.searchX}
-                hitSlop={10}
-                accessibilityLabel="Clear search"
-                testID="filter-search-clear"
-              >
-                <Text style={styles.searchXText}>×</Text>
-              </Pressable>
-            )}
           </View>
           <View style={styles.row}>
             <Chip
@@ -191,12 +183,12 @@ function Picker(p: {
               return (
                 <Pressable
                   onPress={() => toggle(item.id)}
-                  style={styles.option}
+                  style={({ pressed }) => [styles.option, pressed && band]}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
                   testID={`filter-option-${index}`}
                 >
-                  <View style={[styles.box, on && styles.boxOn]}>
-                    {on && <Text style={styles.tick}>✓</Text>}
-                  </View>
+                  <GlassCheck on={on} testID={`filter-option-${index}-check`} />
                   <Text style={styles.optionText}>
                     {item.code ? `${item.name} (${item.code})` : item.name}
                   </Text>
@@ -213,7 +205,11 @@ function Picker(p: {
             />
             <Button
               label={`Done${sel.length ? ` · ${sel.length}` : ""}`}
-              onPress={() => p.onDone(sel)}
+              onPress={() => {
+                if (done) return;
+                void flash("done").then(() => p.onDone(sel)); // AP-UI7b (REQ-1843): ✓, then the same apply
+              }}
+              done={done === "done"}
               testID="filter-done-button"
             />
           </View>
@@ -334,6 +330,8 @@ const useStyles = makeStyles((c) => ({
     alignItems: "center",
     gap: 12,
     minHeight: 48,
+    paddingHorizontal: 8,
+    marginHorizontal: -8,
     borderBottomWidth: 1,
     borderBottomColor: c.divider,
   },

@@ -14,6 +14,7 @@ import { usePresent } from "../present";
 import { useSession } from "../session";
 import { makeStyles } from "../theme";
 import { Button, Chip } from "../ui";
+import { useDoneFlash } from "../ui/liquid/Controls";
 import { runWrite } from "../write/client";
 import { usePinConfirm } from "../write/PinSheet";
 import { type Grid, type GridFlat, postRead, rupeesOf, STATUS } from "./model";
@@ -55,6 +56,7 @@ export function FlatSheet({ flat, grid, onClose, onChanged }: {
   const [reason, setReason] = useState<string | null>(null);
   const [days, setDays] = useState(3);
   const [busy, setBusy] = useState(false);
+  const { done, flash } = useDoneFlash(); // AP-UI7b (REQ-1843)
   const [undo, setUndo] = useState<Undo | null>(null);
   // Q-1603: the answers mount after the sheet's opening spring, not in the middle of it.
   const [settled, setSettled] = useState(false);
@@ -97,6 +99,7 @@ export function FlatSheet({ flat, grid, onClose, onChanged }: {
     );
     setBusy(false);
     if (!out.ok) return setNote(out.text);
+    await flash(verb); // the server said yes: a short ✓ on the pressed button, then the same next step
     setForm(false);
     const t = out.data.undo_token;
     setUndo(verb !== "undo" && t ? { token: t, until: Date.parse(out.data.undo_expires_at ?? "") || Date.now() + 60000 } : null);
@@ -164,7 +167,7 @@ export function FlatSheet({ flat, grid, onClose, onChanged }: {
                 <Chip key={d} label={`${d} day${d > 1 ? "s" : ""}`} active={days === d} onPress={() => setDays(d)} testID={`sales-hold-days-${d}`} />
               ))}
             </View>
-            <Button label="Confirm hold" tint={[acc.a, acc.a]} busy={busy} onPress={() => void write("hold", { reason_id: reason, hold_days: days, version: card?.version })} testID="sales-hold-confirm" />
+            <Button label="Confirm hold" tint={[acc.a, acc.a]} busy={busy} done={done === "hold"} onPress={() => void write("hold", { reason_id: reason, hold_days: days, version: card?.version })} testID="sales-hold-confirm" />
           </Glass>
         )}
         <View style={styles.actions}>
@@ -172,10 +175,10 @@ export function FlatSheet({ flat, grid, onClose, onChanged }: {
             <Button label="Hold" kind="quiet" onPress={() => void openForm()} testID="sales-hold-button" />
           )}
           {card?.status === "Hold" && (
-            <Button label="Release" kind="quiet" busy={busy} onPress={() => void write("release", { version: card.version })} testID="sales-release-button" />
+            <Button label="Release" kind="quiet" busy={busy} done={done === "release"} onPress={() => void write("release", { version: card.version })} testID="sales-release-button" />
           )}
           {undo && (
-            <Button label="Undo" kind="quiet" busy={busy} onPress={() => void write("undo", { token: undo.token })} testID="sales-undo-button" />
+            <Button label="Undo" kind="quiet" busy={busy} done={done === "undo"} onPress={() => void write("undo", { token: undo.token })} testID="sales-undo-button" />
           )}
           <Button label="Present to customer" onPress={toPresent} testID="sales-present-button" />
         </View>

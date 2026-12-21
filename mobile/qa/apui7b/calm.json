@@ -1,0 +1,59 @@
+{
+ "light_no-preference": {
+  "home": {
+   "moving": true,
+   "elements_changed": 36
+  },
+  "report": {
+   "moving": true,
+   "elements_changed": 3
+  },
+  "demo": {
+   "moving": true,
+   "elements_changed": 4
+  }
+ },
+ "light_reduce": {
+  "home": {
+   "moving": false,
+   "elements_changed": 0
+  },
+  "report": {
+   "moving": false,
+   "elements_changed": 0
+  },
+  "demo": {
+   "moving": false,
+   "elements_changed": 0
+  }
+ },
+ "dark_no-preference": {
+  "home": {
+   "moving": true,
+   "elements_changed": 36
+  },
+  "report": {
+   "moving": true,
+   "elements_changed": 3
+  },
+  "demo": {
+   "moving": true,
+   "elements_changed": 4
+  }
+ },
+ "dark_reduce": {
+  "home": {
+   "moving": false,
+   "elements_changed": 0
+  },
+  "report": {
+   "moving": false,
+   "elements_changed": 0
+  },
+  "demo": {
+   "moving": false,
+   "elements_changed": 0
+  }
+ },
+ "pass": true
+}

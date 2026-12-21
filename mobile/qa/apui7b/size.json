@@ -1,0 +1,21 @@
+{
+ "bundle_release_minified_bytes": {
+  "android": {
+   "apui6": 3522191,
+   "now": 3535709,
+   "diff": 13518
+  },
+  "web": {
+   "apui6": 2664674,
+   "now": 2677396,
+   "diff": 12722
+  }
+ },
+ "source_diff_vs_apui6_bytes": 24411,
+ "source_note": "src/app/assets incl. the dev-only lab demo (4.9 KB) that release bundles drop",
+ "new_assets": 0,
+ "lab_demo_in_release_bundles": {
+  "android": 0,
+  "web": 0
+ }
+}

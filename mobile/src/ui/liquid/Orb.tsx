@@ -30,7 +30,10 @@ export const tick = () => {
 
 // AP-UI7 (REQ-1847/1848): an icon-only button says its name in a small glass pill on a long press (≈ 1.5 s, then
 // it fades). A tap is untouched (onPress stays as it was).
-export function useNameTip(name: string) {
+// at: which edge the pill lines up with ("left" for a button on the left, "right" on the right edge, "center");
+// above: the pill sits over the button (a button near the bottom). The pill box is wider than the button, so the
+// name never wraps or gets cut.
+export function useNameTip(name: string, at: "left" | "right" | "center" = "left", above = false) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (!on) return;
@@ -38,8 +41,15 @@ export function useNameTip(name: string) {
     return () => clearTimeout(t);
   }, [on]);
   const tip = on ? (
-    <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(250)} style={st.tip} pointerEvents="none" testID="name-tip">
-      <Text style={st.tipText}>{name}</Text>
+    <Animated.View
+      entering={FadeIn.duration(150)}
+      exiting={FadeOut.duration(250)}
+      style={[st.tipBox, above ? st.tipAbove : st.tipBelow, at === "left" ? st.tipLeft : at === "right" ? st.tipRight : st.tipCenter]}
+      pointerEvents="none"
+    >
+      <View style={st.tip} testID="name-tip">
+        <Text style={st.tipText}>{name}</Text>
+      </View>
     </Animated.View>
   ) : null;
   return { onLongPress: () => setOn(true), delayLongPress: 450, tip };
@@ -269,7 +279,13 @@ const st = StyleSheet.create({
   ball: { overflow: "hidden", backgroundColor: "rgba(255,255,255,0.07)" },
   dot: { position: "absolute", borderRadius: 99, backgroundColor: "rgba(255,255,255,0.35)", borderWidth: 0.8, borderColor: "rgba(255,255,255,0.9)" },
   icon: { position: "absolute", left: 0, right: 0, alignItems: "center", justifyContent: "center" },
-  tip: { position: "absolute", top: "100%", left: 0, marginTop: 6, zIndex: 50, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: "rgba(18,20,40,0.92)", borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" },
+  tipBox: { position: "absolute", width: 240, zIndex: 50 },
+  tipBelow: { top: "100%", marginTop: 6 },
+  tipAbove: { bottom: "100%", marginBottom: 8 },
+  tipLeft: { left: 0, alignItems: "flex-start" },
+  tipRight: { right: 0, alignItems: "flex-end" },
+  tipCenter: { left: "50%", marginLeft: -120, alignItems: "center" },
+  tip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: "rgba(18,20,40,0.92)", borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" },
   tipText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   jelly: { borderRadius: 999, overflow: "hidden", paddingHorizontal: 12, paddingVertical: 4, minHeight: 26, justifyContent: "center", alignSelf: "flex-start" },
   jellyHi: { position: "absolute", left: 4, right: 4, top: 1, height: "52%", borderRadius: 999 },

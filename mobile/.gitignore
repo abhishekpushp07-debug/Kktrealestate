@@ -39,5 +39,4 @@ yarn-error.*
 
 app-example
 
-# S1 owner showcase (temporary, web preview only; never committed)
-public/showcase/
+# S1 owner showcase: committed since AP-UI7b (owner request); web preview only, native builds do not ship public/

@@ -31,6 +31,7 @@ import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 
 import { ACCENTS, BLENDS, type SectionId, sectionOf } from "./accents";
 import { LensTab } from "./ui/liquid/LensTab";
+import { useNameTip } from "./ui/liquid/Orb";
 import { LiquidSkin } from "./ui/liquid/Skin";
 import { useRadar } from "./bulge";
 import { Icon, Sheet, Spring, useSheetOpen } from "./kit";
@@ -147,6 +148,7 @@ export function BottomBar() {
 
 // The raised dark glossy orb: breathes when idle, a radar sweep while refreshing.
 function Orb({ busy, onPress }: { busy: boolean; onPress: () => void }) {
+  const tip = useNameTip("All reports", "center", true); // AP-UI7b (REQ-1847): the centre orb says its name
   const styles = useStyles();
   const calm = useCalm();
   const b = useSharedValue(0);
@@ -197,6 +199,8 @@ function Orb({ busy, onPress }: { busy: boolean; onPress: () => void }) {
     <View style={styles.orbBox}>
       <Pressable
         onPress={onPress}
+        onLongPress={tip.onLongPress}
+        delayLongPress={tip.delayLongPress}
         onPressIn={pull}
         onPressOut={release}
         testID="centre-orb"
@@ -241,6 +245,7 @@ function Orb({ busy, onPress }: { busy: boolean; onPress: () => void }) {
             </View>
           </View>
         </Animated.View>
+        {tip.tip}
       </Pressable>
     </View>
   );

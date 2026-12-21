@@ -54,7 +54,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCalm } from "./motion";
 import { LiquidSwitch } from "./ui/liquid/LiquidSwitch";
 import { LiquidSkin } from "./ui/liquid/Skin";
-import { LensDrop, tick } from "./ui/liquid/Orb";
+import { DAY_GLASS, DAY_TRACK, useDay } from "./ui/liquid/Controls";
+import { LensDrop, tick, useNameTip } from "./ui/liquid/Orb";
 import { makeStyles, useTheme } from "./theme";
 
 const SPRING = { damping: 16, stiffness: 220 };
@@ -111,6 +112,7 @@ export function Spring(
     testID?: string;
     disabled?: boolean;
     label?: string; // AP-Q3: the words for an icon-only button
+    tip?: ReturnType<typeof useNameTip>; // AP-UI7b (REQ-1847): an icon-only Spring says its name on a long press
   }>,
 ) {
   const calm = useCalm();
@@ -123,6 +125,8 @@ export function Spring(
   return (
     <APressable
       onPress={p.onPress}
+      onLongPress={p.tip?.onLongPress}
+      delayLongPress={p.tip?.delayLongPress}
       onPressIn={() => to(0.97)}
       onPressOut={() => to(1)}
       testID={p.testID}
@@ -132,6 +136,7 @@ export function Spring(
       style={[p.style, a]}
     >
       {p.children}
+      {p.tip?.tip}
     </APressable>
   );
 }
@@ -389,6 +394,7 @@ export function Segmented({
 }) {
   const styles = useStyles();
   const calm = useCalm();
+  const day = useDay(); // AP-UI7b (REQ-1846): Day = a soft grey track and a raised white glass drop
   const [w, setW] = useState(0);
   const i = Math.max(
     0,
@@ -415,15 +421,16 @@ export function Segmented({
   );
   return (
     <View
-      style={styles.seg}
+      style={[styles.seg, day && DAY_TRACK]}
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
       testID={testID}
     >
-      <LiquidSkin radius={22} strength={0.7} />
+      <LiquidSkin radius={22} strength={day ? 0.4 : 0.7} />
       {w > 0 && (
         <Animated.View
           style={[
             styles.segPill,
+            day && DAY_GLASS,
             tint && { borderWidth: 1.5, borderColor: tint, shadowColor: tint },
             pill,
           ]}
@@ -474,8 +481,10 @@ export function ChipX({
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const day = useDay();
+  const tip = useNameTip(`Remove ${label}`, "right");
   return (
-    <View style={styles.chipX} testID={testID}>
+    <View style={[styles.chipX, day && DAY_GLASS]} testID={testID}>
       <LiquidSkin radius={17} strength={0.6} />
       <Text style={styles.chipXText} numberOfLines={1}>
         {label}
@@ -483,11 +492,16 @@ export function ChipX({
       {onRemove && (
         <Pressable
           onPress={onRemove}
+          onLongPress={tip.onLongPress}
+          delayLongPress={tip.delayLongPress}
           hitSlop={10}
-          style={styles.chipXBtn}
+          style={[styles.chipXBtn, day && DAY_TRACK]}
+          accessibilityRole="button"
+          accessibilityLabel={`Remove ${label}`}
           testID={`${testID}-remove`}
         >
           <Icon name="close" size={12} color={colors.onSurface} />
+          {tip.tip}
         </Pressable>
       )}
     </View>
@@ -501,19 +515,28 @@ export function Stepper({
   onPlus,
   plusDisabled,
   testID,
+  minusName = "Less",
+  plusName = "More",
 }: {
   value: string;
   onMinus: () => void;
   onPlus: () => void;
   plusDisabled?: boolean;
   testID: string;
+  minusName?: string; // AP-UI7b (REQ-1847): the − / + buttons say their names on a long press
+  plusName?: string;
 }) {
   const styles = useStyles();
+  const day = useDay();
+  const minusTip = useNameTip(minusName, "left");
+  const plusTip = useNameTip(plusName, "right");
   return (
-    <View style={styles.stepper} testID={testID}>
+    <View style={[styles.stepper, day && [DAY_GLASS, styles.stepperDay]]} testID={testID}>
       <Spring
         onPress={onMinus}
-        style={styles.stepBtn}
+        style={[styles.stepBtn, day && DAY_TRACK]}
+        label={minusName}
+        tip={minusTip}
         testID={`${testID}-minus`}
       >
         <Text style={styles.stepSign}>−</Text>
@@ -523,8 +546,10 @@ export function Stepper({
       </Text>
       <Spring
         onPress={onPlus}
-        style={[styles.stepBtn, plusDisabled && styles.dim]}
+        style={[styles.stepBtn, day && DAY_TRACK, plusDisabled && styles.dim]}
         disabled={plusDisabled}
+        label={plusName}
+        tip={plusTip}
         testID={`${testID}-plus`}
       >
         <Text style={styles.stepSign}>+</Text>
@@ -566,7 +591,7 @@ const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 export function toast(text: string, icon = "check") {
   const t = { id: Date.now() + Math.random(), text, icon };
-  toasts = [t]; // one toast at a time: a new one replaces the old
+  toasts = [...toasts, t].slice(-3); // AP-UI7b (JRN-1220): two quick toasts stack (≤ 3); each leaves on its own time
   emit();
   setTimeout(() => dismiss(t.id), 2600);
 }
@@ -604,17 +629,29 @@ export function ToastHost() {
             )}
           </View>
           <Text style={styles.toastText}>{t.text}</Text>
-          <Pressable
-            onPress={() => dismiss(t.id)}
-            hitSlop={10}
-            testID="toast-close"
-          >
-            <Icon name="close" size={14} color={colors.muted} />
-          </Pressable>
+          <ToastClose onPress={() => dismiss(t.id)} color={colors.muted} />
           <ToastLine />
         </Animated.View>
       ))}
     </View>
+  );
+}
+// The toast's ✕ is icon-only: a long press says its name (REQ-1847); a tap closes it as before.
+function ToastClose({ onPress, color }: { onPress: () => void; color: string }) {
+  const tip = useNameTip("Close message", "right", true);
+  return (
+    <Pressable
+      onPress={onPress}
+      onLongPress={tip.onLongPress}
+      delayLongPress={tip.delayLongPress}
+      hitSlop={10}
+      accessibilityRole="button"
+      accessibilityLabel="Close message"
+      testID="toast-close"
+    >
+      <Icon name="close" size={14} color={color} />
+      {tip.tip}
+    </Pressable>
   );
 }
 function ToastLine() {
@@ -1118,6 +1155,7 @@ const useStyles = makeStyles((c) => ({
     alignSelf: "center",
     paddingVertical: 8,
   },
+  stepperDay: { borderRadius: 30, paddingHorizontal: 8 },
   stepBtn: {
     width: 44,
     height: 44,

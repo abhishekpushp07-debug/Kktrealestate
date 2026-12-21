@@ -2,7 +2,7 @@
 // than this booking's own can be tapped (the website's list: GET /flats status=Available, minus the booking's flat).
 // Swap: the website's own list of other Active bookings (GET /sales/bookings status=Active), searchable.
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { money } from "../format";
 import { PulseDots } from "../kit";
@@ -11,6 +11,7 @@ import { type Grid, type GridFlat, loadGrid } from "../sales/model";
 import { useSession } from "../session";
 import { makeStyles } from "../theme";
 import { Chip } from "../ui";
+import { GlassSearch } from "../ui/liquid/Controls";
 
 type Json = Record<string, unknown>;
 type Item = { id: string; name: string };
@@ -95,7 +96,7 @@ export function SwapPicker({ b, chosen, onPick }: { b: Json; chosen: Json | null
   }, [request, q, b.id]);
   return (
     <View style={styles.wrap} testID="life-swap-picker">
-      <TextInput value={q} onChangeText={setQ} placeholder="Search a booking, customer or flat" placeholderTextColor="#6B7280" style={styles.input} testID="life-swap-search" />
+      <GlassSearch value={q} onChangeText={setQ} placeholder="Search a booking, customer or flat" placeholderTextColor="#6B7280" style={styles.input} whiteField testID="life-swap-search" />
       {!items && <PulseDots color="#B79CFF" testID="life-swap-loading" />}
       {items?.length === 0 && <Text style={styles.muted}>No other active booking found.</Text>}
       {items?.map((x) => {

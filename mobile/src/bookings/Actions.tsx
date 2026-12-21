@@ -9,6 +9,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Sheet } from "../kit";
 import { makeStyles } from "../theme";
 import { Button } from "../ui";
+import { useBand } from "../ui/liquid/Controls";
 import { actionName } from "./data";
 
 type Json = Record<string, unknown>;
@@ -37,6 +38,7 @@ export function Actions({ actions, b, rights, note, onRecord, onAct }: {
   onAct: (k: string) => void;
 }) {
   const styles = useStyles();
+  const band = useBand(); // AP-UI7b (JRN-1227): the pressed action sits on a glass band
   const [open, setOpen] = useState(false);
   const signed = !!(b.plan_acceptance as Json | undefined)?.marked_at;
   const list = Object.entries(actions ?? {}).filter(([k]) => (k === "agreement_signed" ? !signed : k === "correct_signed" ? signed : true));
@@ -62,7 +64,7 @@ export function Actions({ actions, b, rights, note, onRecord, onAct }: {
                     if (k === "record_payment") return onRecord(); // AP-PY
                     onAct(k);
                   }}
-                  style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+                  style={({ pressed }) => [styles.row, pressed && band]}
                   testID={`booking-action-${k}`}
                 >
                   <Text style={[styles.name, !opens && styles.off]}>{actionName(k)}</Text>
@@ -82,7 +84,7 @@ const useStyles = makeStyles((c) =>
     wrap: { gap: 8 },
     sheet: { paddingHorizontal: 20, paddingBottom: 24 },
     title: { color: c.onGlass, fontSize: 20, fontWeight: "800", marginBottom: 8 },
-    row: { minHeight: 56, paddingVertical: 10, gap: 2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.ringTrack },
+    row: { minHeight: 56, paddingVertical: 10, paddingHorizontal: 12, marginHorizontal: -12, gap: 2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.ringTrack },
     pressed: { opacity: 0.7 },
     name: { color: c.onGlass, fontSize: 16, fontWeight: "800" },
     off: { color: c.onGlassMuted },
