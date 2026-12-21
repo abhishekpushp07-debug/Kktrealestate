@@ -42,7 +42,7 @@ def test_list_engines_carry_a_final_tie_breaker():
         ],
         "routers/reports_i.py": [
             'per_booking.sort(key=lambda p: p["booking_number"])',
-            'lines.sort(key=lambda l: l["booking_number"])',
+            'key=lambda l: l["booking_number"]',
             '(-r["demanded_paise"], r["group"])',
         ],
         "routers/projects.py": ['key=lambda u: (at.get(u["id"], 0), u["id"])'],

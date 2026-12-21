@@ -926,9 +926,7 @@ async def receivables_forecast(
                 "forecast_paise": remaining,
             }
         )
-    lines.sort(
-        key=lambda l: l["booking_number"]
-    )  # ORD5: booking order (stable), so a group's first line is not read order
+    lines.sort(key=lambda l: l["booking_number"])  # ORD5: booking order (stable): a group's first line is not read order
     any_dated = any(l["expected_on"] for l in lines if l["basis"] == "scheduled")
     if group_by == "auto":
         group_by = "month" if any_dated else "stage"
