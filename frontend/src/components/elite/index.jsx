@@ -138,11 +138,16 @@ export const initials = (n) =>
     .join("");
 
 /** The owner's KKT logo — night / day variant follows the theme (REQ-185). */
-export function KktLogo({ className, testId, night }) {
+export function KktLogo({ className, testId, night, mark }) {
   const [theme] = useTheme();
+  const src = mark
+    ? "/brand/kkt_mark.webp" // LG2: the "KKT" letters cut from the ruby master, for the collapsed rail
+    : night || theme === "night"
+      ? "/brand/kkt_logo_night.webp"
+      : "/brand/kkt_logo_day.webp";
   return (
     <img
-      src={night || theme === "night" ? "/brand/kkt_logo_night.webp" : "/brand/kkt_logo_day.webp"}
+      src={src}
       alt="KKT Constructions"
       className={cn("w-auto", className)}
       data-testid={testId}
