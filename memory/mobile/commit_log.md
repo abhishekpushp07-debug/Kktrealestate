@@ -206,3 +206,8 @@
 - **Commit**: c14323a29ce231c761ff2d561c708cff94a6f6e5 (tag phase-apui7b)
 - **Changes**: src/ui/liquid/Controls.tsx (DAY_GLASS/DAY_TRACK, GlassSearch+GlassX, GlassCheck, useBand, DoneMark/useDoneFlash); Day glass on Button/Chip/Segmented/LiquidSwitch/ChipX/Stepper/Header back; useNameTip(name, at, above) on every icon-only button (back, settings, theme switch, centre orb, chip ✕, toast ✕, stepper −/+, search ✕); ✓ morph wired (filter Done, Downloads Open/Share, Docs Open/Share/Send, FlatSheet hold/release/undo); toasts stack ≤3; dev-only /lab-ui demo; showcase now committed (.gitignore line removed)
 - **Proof**: mobile/qa/apui7b/ (cut 0/13,902 full-scroll, contrast 0/13,008, calm pass, open +1.5 %, 0 % dropped, bundle +13.2 KB vs AP-UI6, parity 29/0, tips 14/14); final status mobile/qa/apui7/report.md
+
+## AP-Q6 — CASH-DAY range BAD_FILTER wording
+- **Commit**: 6dcc0054566870b4056214ebe85a889e41f8f838 (tag phase-apq6)
+- **Changes**: src/api.ts RANGE_TEXT/RANGE_FILTER (detail mentions range/92 days); report/[id].tsx: cash-day BAD_FILTER → range reaction, button "Reset dates"
+- **Proof**: mobile/qa/apq6 (12/12, mocked + live 120-day 422 + lone To 200)
