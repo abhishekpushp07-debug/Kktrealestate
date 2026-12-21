@@ -540,7 +540,7 @@ def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
         }
         return S + f"/refunds/{rid}/pay", body, None
     if k == "POST /sales/waivers":
-        b = t.booking_due(p, 10000) if fresh else once("bk:waivers", lambda: t.booking_due(p, 10000))
+        b = t.booking_due(p, 10000) if L.__dict__.get("control") else bk()  # a refused probe needs no dues
         return (
             S + "/waivers",
             {"booking_id": b["id"], "target": share_of(L, b["id"], 100), "amount": 100, "reason": "sec2 probe"},
@@ -855,6 +855,7 @@ def main():
         print(R["method"], R["path"], sum(r["ok"] for r in rows if r["route"].endswith(R["path"])), file=sys.stderr)
     rows += lock_all(L, M, sel, owner) + rate_all(L, M, sel, k3)
     L.cache.clear()  # the controls get their own fixtures: a probe's legitimate first call may have used up a cached one
+    L.control = True
     for R in sel:  # the control: a fresh valid request with a fresh stamp, as the website would
         if R["lane"] != "open" and not R["path"].endswith(("/panic", "/unlink")):
             unlock = R["path"].endswith(
