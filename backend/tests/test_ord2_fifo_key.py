@@ -19,7 +19,9 @@ def _src(p):
 
 def test_one_shared_key_not_a_copy():
     al, lg, f3 = _src("services/allocation.py"), _src("services/ledger.py"), _src("reports_powerful/fin3.py")
-    assert "def fifo_key(" in al and "for d in sorted(demands, key=fifo_key):" in al and "items.sort(key=fifo_key)" in al
+    assert (
+        "def fifo_key(" in al and "for d in sorted(demands, key=fifo_key):" in al and "items.sort(key=fifo_key)" in al
+    )
     assert "from services.allocation import explode, fifo_key" in lg and "for d in sorted(demands, key=fifo_key):" in lg
     assert 'sorted(dem.get(r["id"], []), key=AL.fifo_key)' in f3
     for s in (al, lg):  # no second, drifting FIFO order left behind
@@ -28,7 +30,9 @@ def test_one_shared_key_not_a_copy():
 
 def _run(script):
     env = {**os.environ, "DB_NAME": TEST_DB}
-    p = subprocess.run([sys.executable, "-c", script], cwd=HERE, env=env, capture_output=True, text=True, timeout=900)
+    p = subprocess.run(
+        [sys.executable, "-c", script], cwd=HERE, env=env, capture_output=True, text=True, timeout=900, check=False
+    )
     line = next((x for x in p.stdout.splitlines() if x.startswith("ORD2RESULT ")), None)
     assert p.returncode == 0 and line, p.stdout[-2000:] + p.stderr[-4000:]
     return json.loads(line[len("ORD2RESULT ") :])
@@ -122,3 +126,107 @@ def test_fin3_bills_equal_the_ledger():
     print({k: v for k, v in r.items() if k != "breaking"})
     assert r["bookings"] > 10 and r["bills"] > 10, r
     assert r["n_breaking"] == 0, r
+
+
+# BK-2627-0003 of "tscheck QA Builders A" (preview, 2026-12-21): nine ₹1,000 bills due 12-17 were posted AFTER the
+# ₹41,01,000 bill due 12-18. The named fixture of the realignment, rebuilt here from its real figures.
+def _bk0003():
+    def dm(n, due, posted, cash, acct):
+        return {"id": n, "demand_number": n, "due_date": due, "posted_at": posted, "cash_demand_paise": cash,
+                "account_demand_paise": acct, "total_demand_paise": cash + acct}  # fmt: skip
+
+    ds = [dm("DM-2627-0003", "2026-12-18", "2026-12-03T02:06:57", 41010000, 369090000),
+          dm("DM-2627-0006", "2026-12-23", "2026-12-03T02:06:58", 0, 2500100)]  # fmt: skip
+    ds += [dm(f"DM-2627-00{n}", "2026-12-17", f"2026-12-07T18:58:{n}", 0, 100000) for n in range(15, 24)]
+    return {"id": "bk-0003", "booking_number": "BK-2627-0003", "company_id": "qa-a"}, ds, 1010300, 10104000
+
+
+def _agrees_with_allocation(ds, res):
+    """Receipt allocation pays bills in fifo_key order: no bill after an unpaid one may hold money (per bucket)."""
+    from services.allocation import fifo_key
+
+    for part in ("cash", "account"):
+        seen_open = False
+        for d in sorted(ds, key=fifo_key):
+            parts = res[d["id"]][2]
+            if seen_open and parts[f"{part}_paid_paise"] > 0:
+                return False
+            seen_open = seen_open or parts[f"{part}_open_paise"] > 0
+    return True
+
+
+def test_bk_2627_0003_status_fifo_now_follows_the_receipt_allocation():
+    from services import ledger
+    from services.allocation import fifo_key
+
+    _, ds, cp, ap = _bk0003()
+    old = ledger._bill_fifo(ds, cp, ap, False, ledger._OLD_KEY)  # 12.2.8's posted-only order
+    new = ledger._bill_fifo(ds, cp, ap, False, fifo_key)
+    assert not _agrees_with_allocation(ds, old) and _agrees_with_allocation(ds, new)
+    assert [new[f"DM-2627-00{n}"][0] for n in range(15, 24)] == ["Paid"] * 9
+    assert new["DM-2627-0003"][2]["account_paid_paise"] == 9204000 and old["DM-2627-0003"][2]["account_paid_paise"] == 10104000  # fmt: skip
+    assert sum(v[1] for v in new.values()) == sum(v[1] for v in old.values()) == cp + ap  # no money moved
+
+
+def test_fifo_realign_audit_row(monkeypatch):
+    import asyncio
+
+    import utils
+    from services import ledger
+    from services.allocation import fifo_key
+
+    calls = []
+
+    async def fake(*a, **k):
+        calls.append((a, k))
+
+    monkeypatch.setattr(utils, "write_audit", fake)
+    b, ds, cp, ap = _bk0003()
+    old, new = (ledger._bill_fifo(ds, cp, ap, False, k) for k in (ledger._OLD_KEY, fifo_key))
+    stored = [
+        {**d, "status": old[d["id"]][0], "paid_paise": old[d["id"]][1], "paid_parts": old[d["id"]][2]} for d in ds
+    ]
+    asyncio.run(ledger._audit_fifo_realign(b, stored, new, old))
+    assert len(calls) == 1, calls
+    (_, action, etype, eid), kw = calls[0][0], calls[0][1]
+    assert (action, etype, eid) == ("ledger.fifo_realign", "booking", "bk-0003")
+    assert len(kw["before"]["bills"]) == len(kw["after"]["bills"]) == 10 and "No money moved" in kw["after"]["note"]
+    realigned = [
+        {**d, "status": new[d["id"]][0], "paid_paise": new[d["id"]][1], "paid_parts": new[d["id"]][2]} for d in ds
+    ]
+    asyncio.run(ledger._audit_fifo_realign(b, realigned, new, old))  # already realigned: no second row
+    kkt = [
+        {**d, "due_date": f"2027-0{i + 1}-01", "posted_at": f"2026-0{i + 1}-01"} for i, d in enumerate(ds[:3])
+    ]  # due order == posted order
+    o2, n2 = (ledger._bill_fifo(kkt, 0, 5000000, False, k) for k in (ledger._OLD_KEY, fifo_key))
+    st2 = [{**d, "status": o2[d["id"]][0], "paid_paise": o2[d["id"]][1], "paid_parts": o2[d["id"]][2]} for d in kkt]
+    asyncio.run(ledger._audit_fifo_realign(b, st2, n2, o2))
+    assert len(calls) == 1, calls
+
+
+KKT_REBUILD = r"""
+import asyncio, json, sys
+sys.path.insert(0, ".")
+from core import company_scope as cs
+from db import db
+from services import ledger
+
+
+async def main():
+    with cs.platform("test: KKT"):
+        co = await db.companies.find_one({"name": "KKT Constructions"}, {"_id": 0, "id": 1})
+        bks = await db.bookings.find({"company_id": co["id"]}, {"_id": 0, "id": 1}).to_list(None)
+    with cs.use_company(co["id"], "test"):
+        for b in bks:
+            await ledger.rebuild(b["id"])
+        n = await db.audit_logs.count_documents({"company_id": co["id"], "action": "ledger.fifo_realign"})
+    print("ORD2RESULT " + json.dumps({"bookings": len(bks), "realign_rows": n}))
+
+asyncio.run(main())
+"""
+
+
+def test_kkt_rebuild_writes_no_realign_row():
+    r = _run(KKT_REBUILD)
+    print(r)
+    assert r["bookings"] > 10 and r["realign_rows"] == 0, r

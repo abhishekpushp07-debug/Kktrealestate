@@ -143,6 +143,13 @@ EVENTS = {
             f"{a.get('booking_number', '')} · {a.get('reason', '')} · refund ₹{(a.get('refund_paise') or 0) / 100:,.0f}",
         ),
     },
+    "ledger.fifo_realign": {  # ORD2: a rebuild moved stored bill statuses into the one oldest-first order; no money moved
+        "entity": "booking",
+        "surfaces": ["audit"],
+        "roles": [],
+        "parties": [],
+        "title": lambda a: ("Bill status realigned (no money moved)", f"{a.get('booking', '')}"),
+    },
     "booking.complete": {
         "entity": "booking",
         "surfaces": MONEY + ["flats", "inventory", "notifications"],

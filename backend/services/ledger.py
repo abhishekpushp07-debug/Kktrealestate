@@ -253,6 +253,62 @@ async def compute(booking_id: str) -> dict:
     return await _rebuild(booking_id, None, dry=True) or {}
 
 
+def _bill_fifo(demands: list[dict], cash_paid: int, account_paid: int, cancelled: bool, key) -> dict:
+    """{demand id: (status, paid, paid_parts)}: paid money fills the bills oldest-first per bucket, in `key` order."""
+    out, cum_c, cum_a = {}, 0, 0
+    for d in sorted(demands, key=key):
+        prev_c, prev_a = cum_c, cum_a
+        cum_c += d["cash_demand_paise"]
+        cum_a += d["account_demand_paise"]
+        paid_c = min(max(cash_paid - prev_c, 0), d["cash_demand_paise"])
+        paid_a = min(max(account_paid - prev_a, 0), d["account_demand_paise"])
+        total, paid = d["total_demand_paise"], paid_c + paid_a
+        status = "Paid" if total and paid >= total else "Partially Paid" if paid > 0 else "Open"
+        if cancelled and status != "Paid":
+            status = "Cancelled"  # definition: a cancelled booking carries no live demands
+        parts = {
+            "cash_paid_paise": paid_c,
+            "cash_open_paise": d["cash_demand_paise"] - paid_c,
+            "account_paid_paise": paid_a,
+            "account_open_paise": d["account_demand_paise"] - paid_a,
+        }
+        out[d["id"]] = (status, paid, parts)
+    return out
+
+
+def _OLD_KEY(d: dict) -> str:  # the status FIFO up to 12.2.8 (posted only), kept just to name what ORD2 realigned
+    return d["posted_at"]
+
+
+async def _audit_fifo_realign(b: dict, demands: list[dict], new: dict, old: dict) -> None:
+    """ORD2: one audit row per booking when the one shared order changes a bill's stored status / paid_parts that the
+    old posted-only order had produced. No money moves: the same paid amount now fills the bills in the receipt
+    allocation's own order (due date first)."""
+    from utils import write_audit
+
+    moved = [
+        d
+        for d in sorted(demands, key=fifo_key)
+        if old[d["id"]] != new[d["id"]] and (d.get("status"), d.get("paid_paise"), d.get("paid_parts")) == old[d["id"]]
+    ]
+    if not moved:
+        return
+    row = lambda d, v: {"bill": d["demand_number"], "status": v[0], "paid_paise": v[1], "paid_parts": v[2]}
+    await write_audit(
+        None,
+        "ledger.fifo_realign",
+        "booking",
+        b["id"],
+        before={"booking": b.get("booking_number"), "bills": [row(d, old[d["id"]]) for d in moved]},
+        after={
+            "booking": b.get("booking_number"),
+            "bills": [row(d, new[d["id"]]) for d in moved],
+            "note": "One oldest-first order (due date, posted, bill no.): bill status now follows the receipt allocation. No money moved.",
+        },
+        company_id=b.get("company_id"),
+    )
+
+
 async def rebuild(booking_id: str, also_set: dict | None = None) -> list[dict]:
     """Serialised per booking across processes (3G: Mongo lease) and within one (asyncio lock): two overlapping
     rebuilds must not interleave delete + insert (duplicate seqs) or let the older read land last.
@@ -394,25 +450,11 @@ async def _rebuild(booking_id: str, also_set: dict | None = None, dry: bool = Fa
     # demand statuses: FIFO per bucket, in the one shared oldest-first order (ORD2: never the database read order)
     from services import money_snapshot
 
-    cum_c = cum_a = 0
+    canc = b.get("status") == "Cancelled"
+    new = _bill_fifo(demands, cash_paid, account_paid, canc, fifo_key)
     snap, writes = [], []
     for d in sorted(demands, key=fifo_key):
-        prev_c, prev_a = cum_c, cum_a
-        cum_c += d["cash_demand_paise"]
-        cum_a += d["account_demand_paise"]
-        paid_c = min(max(cash_paid - prev_c, 0), d["cash_demand_paise"])
-        paid_a = min(max(account_paid - prev_a, 0), d["account_demand_paise"])
-        total = d["total_demand_paise"]
-        paid = paid_c + paid_a
-        status = "Paid" if total and paid >= total else "Partially Paid" if paid > 0 else "Open"
-        if b.get("status") == "Cancelled" and status != "Paid":
-            status = "Cancelled"  # definition: a cancelled booking carries no live demands
-        parts = {
-            "cash_paid_paise": paid_c,
-            "cash_open_paise": d["cash_demand_paise"] - paid_c,
-            "account_paid_paise": paid_a,
-            "account_open_paise": d["account_demand_paise"] - paid_a,
-        }
+        status, paid, parts = new[d["id"]]
         snap.append(money_snapshot.bill(d, status=status, paid_paise=paid))
         if (d.get("status") != status) or d.get("paid_paise") != paid or d.get("paid_parts") != parts:
             writes.append((d["id"], {"status": status, "paid_paise": paid, "paid_parts": parts}))
@@ -425,6 +467,7 @@ async def _rebuild(booking_id: str, also_set: dict | None = None, dry: bool = Fa
             await asyncio.gather(*(db.demands.update_one({"id": did}, {"$set": upd}) for did, upd in writes))
         finally:
             money_snapshot.SKIP.reset(tok)
+        await _audit_fifo_realign(b, demands, new, _bill_fifo(demands, cash_paid, account_paid, canc, _OLD_KEY))
     from uow import unit_of_work
 
     async with unit_of_work():  # LED1: readers see the old rows or the new ones, never the gap (joins an open txn)
