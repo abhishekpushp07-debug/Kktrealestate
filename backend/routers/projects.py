@@ -326,9 +326,9 @@ async def get_project(project_id: str, user: dict = Depends(require("masters.pro
         {"_id": 0, "id": 1, "name": 1, "effective_from": 1, "applied_at": 1},
     )
     if p.get("team"):
-        p["team_members"] = await db.users.find(
-            {"id": {"$in": p["team"]}}, {"_id": 0, "id": 1, "name": 1, "email": 1}
-        ).to_list(None)
+        tm = await db.users.find({"id": {"$in": p["team"]}}, {"_id": 0, "id": 1, "name": 1, "email": 1}).to_list(None)
+        at = {u: i for i, u in enumerate(p["team"])}
+        p["team_members"] = sorted(tm, key=lambda u: (at.get(u["id"], 0), u["id"]))  # ORD5: the project's team order
     amen = await db.amenities.find({"id": {"$in": p.get("amenity_ids", [])}}, {"_id": 0}).to_list(None)
     pos = {a: i for i, a in enumerate(p.get("amenity_ids", []))}
     p["amenities"] = sorted(amen, key=lambda a: (pos.get(a["id"], 0), a["id"]))  # ORD5: the project's own order
