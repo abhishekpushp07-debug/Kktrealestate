@@ -38,3 +38,5 @@ are green. Results are in /root/c129/suite_e43ed7bc (/root is wiped on a pod res
 
 Open items: PSPL1 (owner, ₹1,11,422 band placement); FIN-5 Billed rows still label same-due bills in read order
 (amounts unaffected).
+
+**RESUMED and SHIPPED (2026-12-21 18:50 UTC):** 12.2.9 merged f959e76c after the full gate re-run (record: memory/qa/release12/release12_2_9.md).
