@@ -8,10 +8,12 @@ from datetime import date, timedelta
 from db import db
 from deps import report_scope_filter
 from reports_powerful import base as B
+from seed import PAYMENT_MODES
 from services import clock
 from services import definitions as D
 
 P5_MODE = "CASH"  # the payment mode the app labels "P5 mode"
+MODE_ORDER = {c: i for i, (_n, c, _r) in enumerate(PAYMENT_MODES)}  # the masters' display order
 BOOKING_KEYS = ("flat_types", "floor_bands", "facing", "customer_type", "sales", "statuses")
 CLEARING = ("Cleared", "In hand", "Bounced")
 PROJ = {
@@ -135,6 +137,12 @@ def _sum(rows: list[dict]) -> int:
     return sum(r["amount"] for r in rows)
 
 
+def _mode_rank(x: dict) -> tuple:
+    """TIE2 (REQ-1856): bigger amount first; on a tie more receipts, then the modes' fixed display order."""
+    code = x["mode_code"] or ""
+    return (-x["amount"], -x["n"], MODE_ORDER.get(code, len(MODE_ORDER)), code)
+
+
 def _group(rows: list[dict], key) -> dict:
     g = defaultdict(lambda: {"n": 0, "amount": 0})
     for r in rows:
@@ -199,9 +207,7 @@ async def build(user: dict, f: dict) -> dict:
         {"bank": b, "mode": m, **banks.get((b, m), zero), "in_hand": hand_bank.get((b, m), zero)["amount"]}
         for (b, m) in sorted(set(banks) | {k for k in hand_bank if k[0] != "P5 mode"})
     ]
-    mode_rows = sorted(
-        ({"mode_code": k, "mode": mode_names.get(k, k), **v} for k, v in modes.items()), key=lambda x: -x["amount"]
-    )
+    mode_rows = sorted(({"mode_code": k, "mode": mode_names.get(k, k), **v} for k, v in modes.items()), key=_mode_rank)
     collected_ids = {r["id"] for r in rows if r["kind"] == "Cleared"}
     ties = [
         {"check": "Σ day-book days = Collected", "a": sum(x["amount"] for x in day_rows), "b": total},
