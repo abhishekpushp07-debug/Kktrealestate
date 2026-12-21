@@ -504,7 +504,7 @@ class ScopedCollection:
         if STABLE.get():
             if k.get("sort"):
                 k = {**k, "sort": _with_id(k["sort"])}
-            return _Stable(self._c.find(*a, **k), bool(k.get("sort")))
+            return _Stable(self._c.find(*a, **k), bool(k.get("sort") or k.get("hint")))
         return self._c.find(*a, **k)
 
     def find_one(self, *a, **k):
@@ -603,8 +603,9 @@ class ScopedCollection:
 
 @contextmanager
 def stable_order():
-    """ORD1 (REQ-1860): inside a report engine every find ends its order with _id, so rows with equal sort keys (or
-    no sort at all) come back the same way on every run, plan and restore; differing keys keep their order."""
+    """ORD1 (REQ-1860): inside a report engine every find reads its rows in a fixed order: an unsorted find in the
+    collection's own (natural) order whatever plan is chosen, and a sorted one with _id after its keys, so rows with
+    equal sort keys come back the same way on every run; differing keys keep their order (REQ-1861)."""
     tok = STABLE.set(True)
     try:
         yield
@@ -621,34 +622,42 @@ def _with_id(key, direction=None) -> list:
 
 
 class _Stable:
-    """A report-engine cursor: `_id` order by default, and `_id` appended after any sort the caller sets."""
+    """A report-engine cursor: natural order unless the caller sorts (then `_id` after its keys) or hints."""
 
-    __slots__ = ("_cur",)
+    __slots__ = ("_cur", "_set")
     _CHAIN = frozenset({"limit", "skip", "batch_size", "hint", "max_time_ms", "allow_disk_use", "collation", "comment"})
 
-    def __init__(self, cur, has_sort: bool):
-        self._cur = cur if has_sort else cur.sort("_id", 1)
+    def __init__(self, cur, has_order: bool):
+        self._cur, self._set = cur, has_order
+
+    def _prime(self):
+        if not self._set:
+            self._cur, self._set = self._cur.hint([("$natural", 1)]), True
+        return self._cur
 
     def sort(self, key, direction=None):
-        self._cur = self._cur.sort(_with_id(key, direction))
+        self._cur, self._set = self._cur.sort(_with_id(key, direction)), True
         return self
 
     def __getattr__(self, item):
+        if item == "to_list":
+            return self._prime().to_list
         v = getattr(self._cur, item)
         if item not in self._CHAIN:
             return v
 
         def chained(*a, **k):
             self._cur = v(*a, **k)
+            self._set = self._set or item == "hint"
             return self
 
         return chained
 
     def __aiter__(self):
-        return self._cur.__aiter__()
+        return self._prime().__aiter__()
 
     def __iter__(self):
-        return iter(self._cur)
+        return iter(self._prime())
 
 
 class ScopedDatabase:
