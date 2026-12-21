@@ -1,8 +1,8 @@
 """ORD2 law (REQ-1864): for every booking, FIN-3 per-bill open (P5 = cash, Account) == the ledger's STORED per-bill open
-(demand.paid_parts), and FIN-3 oldest_bill == the ledger's oldest open demand (late first, by allocation.fifo_key).
+(demand.paid_parts), and FIN-3 oldest_bill == the ledger's oldest open demand (late first, earliest due: allocation.receipt_key).
 Used by tools/tieout_reports.py (fresh copy) and tests/test_ord2_fifo_key.py. Pure: callers pass the rows."""
 
-from services.allocation import fifo_key
+from services.allocation import receipt_key
 
 # The named definition cases (preview, 2026-12-21, ord2b_report.md §2). Each is excused only for its own reason.
 EXCEPTIONS = {
@@ -33,7 +33,7 @@ SHARE = {"P5": "cash_open_paise", "Account": "account_open_paise"}
 def ledger_oldest(demands: list[dict], today: str) -> str | None:
     open_ = [d for d in demands if sum((d.get("paid_parts") or {}).get(k, 0) for k in SHARE.values()) > 0]
     late = [d for d in open_ if (d.get("due_date") or "") and d["due_date"] < today]
-    return min(late or open_, key=fifo_key)["demand_number"] if open_ else None
+    return min(late or open_, key=receipt_key)["demand_number"] if open_ else None
 
 
 def check(bookings: dict, bills: list[dict], debtors: list[dict], demands: list[dict], today: str) -> list[dict]:

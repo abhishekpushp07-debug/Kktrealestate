@@ -1,6 +1,7 @@
-"""ORD2 (REQ-1864 / 1865): one oldest-first key (allocation.fifo_key) for the ledger's status FIFO, receipt allocation
-and FIN-3. The ledger's statuses no longer depend on the database read order, and FIN-3's bills equal the ledger's
-stored per-bill open (tools/fin3_ledger_law). The engines run in a real process on the test DB copy."""
+"""ORD2 (REQ-1864 / 1865): two named total orders in allocation.py: history_key (posted, bill no.) for the ledger's
+status FIFO and FIN-3, receipt_key (due, posted, bill no.) for new receipts. Statuses no longer depend on the
+database read order, and FIN-3's bills equal the ledger's stored per-bill open (tools/fin3_ledger_law).
+Engines run in a real process on the test DB copy."""
 
 import json
 import os
@@ -17,13 +18,12 @@ def _src(p):
     return open(os.path.join(HERE, p)).read()
 
 
-def test_one_shared_key_not_a_copy():
+def test_named_keys_shared_not_copied():
     al, lg, f3 = _src("services/allocation.py"), _src("services/ledger.py"), _src("reports_powerful/fin3.py")
-    assert (
-        "def fifo_key(" in al and "for d in sorted(demands, key=fifo_key):" in al and "items.sort(key=fifo_key)" in al
-    )
-    assert "from services.allocation import explode, fifo_key" in lg and "for d in sorted(demands, key=fifo_key):" in lg
-    assert 'sorted(dem.get(r["id"], []), key=AL.fifo_key)' in f3
+    assert "def history_key(" in al and "def receipt_key(" in al
+    assert "for d in sorted(demands, key=history_key):" in al and "items.sort(key=receipt_key)" in al
+    assert "from services.allocation import explode, history_key" in lg and "key=history_key" in lg
+    assert 'sorted(dem.get(r["id"], []), key=AL.history_key)' in f3
     for s in (al, lg):  # no second, drifting FIFO order left behind
         assert not re.search(r'sorted\(demands, key=lambda x: x\["posted_at"\]\)', s)
 
@@ -129,7 +129,7 @@ def test_fin3_bills_equal_the_ledger():
 
 
 # BK-2627-0003 of "tscheck QA Builders A" (preview, 2026-12-21): nine ₹1,000 bills due 12-17 were posted AFTER the
-# ₹41,01,000 bill due 12-18. The named fixture of the realignment, rebuilt here from its real figures.
+# ₹41,01,000 bill due 12-18. Rebuilt here from its real figures: why statuses keep posted order (history_key).
 def _bk0003():
     def dm(n, due, posted, cash, acct):
         return {"id": n, "demand_number": n, "due_date": due, "posted_at": posted, "cash_demand_paise": cash,
@@ -141,31 +141,26 @@ def _bk0003():
     return {"id": "bk-0003", "booking_number": "BK-2627-0003", "company_id": "qa-a"}, ds, 1010300, 10104000
 
 
-def _agrees_with_allocation(ds, res):
-    """Receipt allocation pays bills in fifo_key order: no bill after an unpaid one may hold money (per bucket)."""
-    from services.allocation import fifo_key
-
-    for part in ("cash", "account"):
-        seen_open = False
-        for d in sorted(ds, key=fifo_key):
-            parts = res[d["id"]][2]
-            if seen_open and parts[f"{part}_paid_paise"] > 0:
-                return False
-            seen_open = seen_open or parts[f"{part}_open_paise"] > 0
-    return True
-
-
-def test_bk_2627_0003_status_fifo_now_follows_the_receipt_allocation():
+def test_bk_2627_0003_later_bills_never_take_money_received_before_them():
     from services import ledger
-    from services.allocation import fifo_key
+    from services.allocation import history_key, receipt_key
 
     _, ds, cp, ap = _bk0003()
     old = ledger._bill_fifo(ds, cp, ap, False, ledger._OLD_KEY)  # 12.2.8's posted-only order
-    new = ledger._bill_fifo(ds, cp, ap, False, fifo_key)
-    assert not _agrees_with_allocation(ds, old) and _agrees_with_allocation(ds, new)
-    assert [new[f"DM-2627-00{n}"][0] for n in range(15, 24)] == ["Paid"] * 9
-    assert new["DM-2627-0003"][2]["account_paid_paise"] == 9204000 and old["DM-2627-0003"][2]["account_paid_paise"] == 10104000  # fmt: skip
-    assert sum(v[1] for v in new.values()) == sum(v[1] for v in old.values()) == cp + ap  # no money moved
+    new = ledger._bill_fifo(ds, cp, ap, False, history_key)
+    assert new == old  # 0 status / paid_parts change: recorded history stays where it was
+    assert [new[f"DM-2627-00{n}"][0] for n in range(15, 24)] == ["Open"] * 9
+    assert new["DM-2627-0003"][2]["account_paid_paise"] == 10104000
+    by_receipt = ledger._bill_fifo(ds, cp, ap, False, receipt_key)  # a NEW receipt would go due-first instead
+    assert by_receipt["DM-2627-0015"][0] == "Paid" and by_receipt != new
+
+
+def _batch():  # three bills posted in one batch, read back in reverse bill-number order
+    def dm(n):
+        return {"id": n, "demand_number": n, "due_date": "2026-12-31", "posted_at": "2026-12-01T05:00:00",
+                "cash_demand_paise": 0, "account_demand_paise": 100000, "total_demand_paise": 100000}  # fmt: skip
+
+    return [dm("DM-3"), dm("DM-2"), dm("DM-1")]
 
 
 def test_fifo_realign_audit_row(monkeypatch):
@@ -173,7 +168,7 @@ def test_fifo_realign_audit_row(monkeypatch):
 
     import utils
     from services import ledger
-    from services.allocation import fifo_key
+    from services.allocation import history_key
 
     calls = []
 
@@ -181,26 +176,25 @@ def test_fifo_realign_audit_row(monkeypatch):
         calls.append((a, k))
 
     monkeypatch.setattr(utils, "write_audit", fake)
-    b, ds, cp, ap = _bk0003()
-    old, new = (ledger._bill_fifo(ds, cp, ap, False, k) for k in (ledger._OLD_KEY, fifo_key))
+    b, ds = {"id": "bk-x", "booking_number": "BK-X", "company_id": "c"}, _batch()
+    old, new = (ledger._bill_fifo(ds, 0, 150000, False, k) for k in (ledger._OLD_KEY, history_key))
+    assert old["DM-3"][0] == "Paid" and new["DM-1"][0] == "Paid" and new["DM-2"][0] == "Partially Paid"
     stored = [
         {**d, "status": old[d["id"]][0], "paid_paise": old[d["id"]][1], "paid_parts": old[d["id"]][2]} for d in ds
     ]
     asyncio.run(ledger._audit_fifo_realign(b, stored, new, old))
     assert len(calls) == 1, calls
     (_, action, etype, eid), kw = calls[0][0], calls[0][1]
-    assert (action, etype, eid) == ("ledger.fifo_realign", "booking", "bk-0003")
-    assert len(kw["before"]["bills"]) == len(kw["after"]["bills"]) == 10 and "No money moved" in kw["after"]["note"]
+    assert (action, etype, eid) == ("ledger.fifo_realign", "booking", "bk-x")
+    assert [x["bill"] for x in kw["after"]["bills"]] == ["DM-1", "DM-3"] and "No money moved" in kw["after"]["note"]
     realigned = [
         {**d, "status": new[d["id"]][0], "paid_paise": new[d["id"]][1], "paid_parts": new[d["id"]][2]} for d in ds
     ]
     asyncio.run(ledger._audit_fifo_realign(b, realigned, new, old))  # already realigned: no second row
-    kkt = [
-        {**d, "due_date": f"2027-0{i + 1}-01", "posted_at": f"2026-0{i + 1}-01"} for i, d in enumerate(ds[:3])
-    ]  # due order == posted order
-    o2, n2 = (ledger._bill_fifo(kkt, 0, 5000000, False, k) for k in (ledger._OLD_KEY, fifo_key))
-    st2 = [{**d, "status": o2[d["id"]][0], "paid_paise": o2[d["id"]][1], "paid_parts": o2[d["id"]][2]} for d in kkt]
-    asyncio.run(ledger._audit_fifo_realign(b, st2, n2, o2))
+    _, ds3, cp, ap = _bk0003()  # read order == bill order (as on every copy measured): never fires
+    o3, n3 = (ledger._bill_fifo(ds3, cp, ap, False, k) for k in (ledger._OLD_KEY, history_key))
+    st3 = [{**d, "status": o3[d["id"]][0], "paid_paise": o3[d["id"]][1], "paid_parts": o3[d["id"]][2]} for d in ds3]
+    asyncio.run(ledger._audit_fifo_realign(b, st3, n3, o3))
     assert len(calls) == 1, calls
 
 

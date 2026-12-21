@@ -6,7 +6,7 @@ from datetime import date, timedelta
 from db import db
 from services import billing_rule as BR
 from services import clock
-from services.allocation import explode, fifo_key
+from services.allocation import explode, history_key
 from services.gapless import DEMAND
 from services.money import pct_of
 from utils import new_id, now_iso
@@ -281,14 +281,14 @@ def _OLD_KEY(d: dict) -> str:  # the status FIFO up to 12.2.8 (posted only), kep
 
 
 async def _audit_fifo_realign(b: dict, demands: list[dict], new: dict, old: dict) -> None:
-    """ORD2: one audit row per booking when the one shared order changes a bill's stored status / paid_parts that the
-    old posted-only order had produced. No money moves: the same paid amount now fills the bills in the receipt
-    allocation's own order (due date first)."""
+    """ORD2: one audit row per booking when history_key changes a bill's stored status / paid_parts that the old
+    posted-only order (ties in database read order) had produced. No money moves: the same paid amount fills the
+    bills in posted, then bill-number order."""
     from utils import write_audit
 
     moved = [
         d
-        for d in sorted(demands, key=fifo_key)
+        for d in sorted(demands, key=history_key)
         if old[d["id"]] != new[d["id"]] and (d.get("status"), d.get("paid_paise"), d.get("paid_parts")) == old[d["id"]]
     ]
     if not moved:
@@ -303,7 +303,7 @@ async def _audit_fifo_realign(b: dict, demands: list[dict], new: dict, old: dict
         after={
             "booking": b.get("booking_number"),
             "bills": [row(d, new[d["id"]]) for d in moved],
-            "note": "One oldest-first order (due date, posted, bill no.): bill status now follows the receipt allocation. No money moved.",
+            "note": "Bills posted together are now filled in bill-number order (not database read order). No money moved.",
         },
         company_id=b.get("company_id"),
     )
@@ -332,7 +332,7 @@ async def _rebuild(booking_id: str, also_set: dict | None = None, dry: bool = Fa
     b.update(also_set)
     demands = sorted(  # ORD2: events on one timestamp (a batch of bills) in the one shared order, never the read order
         await db.demands.find({"booking_id": booking_id, "voided": {"$ne": True}}, {"_id": 0}).to_list(None),
-        key=fifo_key,
+        key=history_key,
     )
     payments = await db.payments.find(
         {"booking_id": booking_id, "status": {"$in": ["Cleared", "Reversed"]}}, {"_id": 0}
@@ -447,13 +447,13 @@ async def _rebuild(booking_id: str, also_set: dict | None = None, dry: bool = Fa
     summary["net_balance_paise"] = (
         summary["outstanding_paise"] - summary["advance_paise"]
     )  # == balance_paise by the two-sided law
-    # demand statuses: FIFO per bucket, in the one shared oldest-first order (ORD2: never the database read order)
+    # demand statuses: FIFO per bucket in recorded-history order (ORD2: history_key, never the database read order)
     from services import money_snapshot
 
     canc = b.get("status") == "Cancelled"
-    new = _bill_fifo(demands, cash_paid, account_paid, canc, fifo_key)
+    new = _bill_fifo(demands, cash_paid, account_paid, canc, history_key)
     snap, writes = [], []
-    for d in sorted(demands, key=fifo_key):
+    for d in sorted(demands, key=history_key):
         status, paid, parts = new[d["id"]]
         snap.append(money_snapshot.bill(d, status=status, paid_paise=paid))
         if (d.get("status") != status) or d.get("paid_paise") != paid or d.get("paid_parts") != parts:
