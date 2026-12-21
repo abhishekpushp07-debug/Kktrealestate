@@ -613,7 +613,7 @@ async def drill_section(section: str, code: str, body: DrillBody, user: dict = D
         for r in out["items"]
         if (hit(r.get(key)) if key else r.get("k_flow") not in ("prev", "refund"))  # "all" = this period's rows
     ]
-    rows.sort(key=lambda r: -r.get("_sort", r.get("due", 0)))
+    rows.sort(key=lambda r: (-r.get("_sort", r.get("due", 0)), B.uid(r)))  # ORD1: equal keys in one fixed order
     return _strip_p5({"rows": rows, "count": len(rows)}, out["account_only"])
 
 
