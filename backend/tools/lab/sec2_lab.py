@@ -294,7 +294,8 @@ class T:
         return b
 
     def waiver(self, p, who="accounts"):
-        b = self.L.cache.setdefault(p, {}).get("wbk") or self.booking(p)
+        mk = self.booking_due if self.L.__dict__.get("control") else (lambda p, _: self.booking(p))  # controls need dues
+        b = self.L.cache.setdefault(p, {}).get("wbk") or mk(p, 30001)
         self.L.cache[p]["wbk"] = b
         for _ in range(40):
             if (self.L.db.bookings.find_one({"id": b["id"]}, {"summary": 1}).get("summary") or {}).get(
