@@ -215,6 +215,11 @@ async def _reconcile():
 
 async def _integrity_one():
     ir = await integrity_report()
+    if ir.get("findings"):  # name the bookings, not just the counts (diagnosable from the boot log)
+        logging.getLogger("kkt.integrity").info(
+            "[phase7] integrity findings: %s",
+            [(f["kind"], f.get("booking_number"), f.get("booking_id")) for f in ir["findings"][:10]],
+        )
     await db.settings.update_one({"key": "integrity_last_report"}, {"$set": {"value": ir}}, upsert=True)  # per company
     return ir
 
