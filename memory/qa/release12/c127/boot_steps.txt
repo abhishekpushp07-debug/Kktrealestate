@@ -1,0 +1,10 @@
+STEP snap DONE 08:43:59 
+STEP rest DONE 08:44:17 
+STEP b26 DONE 08:44:53 b26 12.2.6 6dcc0054 ok done multi-document-transaction ran=9 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/c127/boot/b26_fin.json.gz
+STEP b27 DONE 08:46:02 b27 12.2.7 112a5513 ok done multi-document-transaction ran=21 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/c127/boot/b27_fin.json.gz
+STEP b27b DONE 08:46:41 b27b 12.2.7 112a5513 ok follower multi-document-transaction ran=0 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/c127/boot/b27b_fin.json.gz
+STEP b26r DONE 08:47:19 b26r 12.2.6 6dcc0054 ok done multi-document-transaction ran=21 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/c127/boot/b26r_fin.json.gz
+b26 vs b27 FIN: 396 responses compared: 0 differences, 0 added fields, 196 order-only lists
+b26 vs b27b FIN: 396 responses compared: 0 differences, 0 added fields, 196 order-only lists
+b26 vs b26r FIN: 396 responses compared: 0 differences, 0 added fields, 35 order-only lists
+BOOT DONE 08:47:55

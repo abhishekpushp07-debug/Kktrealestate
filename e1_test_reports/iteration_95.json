@@ -1,0 +1,15 @@
+{
+ "phase": "DEP+LOGO1 (release 12.2.5)",
+ "passed": 4, "failed": 0, "retest_needed": false,
+ "bugs": [],
+ "action_items": [
+  {"type": "improvement", "severity": "low", "detail": "Collapsed sidebar (72px) renders the KKT wordmark at only 28x11 px - not cut/overlapping but barely legible; consider a larger collapsed mark."},
+  {"type": "note", "severity": "low", "detail": "On the signed-out /login page, switching Day/Night shows a 'Theme not saved - will retry' toast (no session to save to); theme still applies. Cosmetic."}
+ ],
+ "checks": [
+  {"criterion": "JRN-1206 website works after library updates", "name": "dep-website-smoke-downloads", "lane": "browser", "status": "passed", "evidence": "Ingress preview URL: admin login -> home-page, /bookings grid shows BK-numbers, booking detail BK-2627-3249, Universal report; PDF download 184084 B '%PDF', Excel 17188 B 'PK'; 0 API 5xx, 0 pageerrors. Also e1_tests/test_tscheck_r12a_exports.py 2 passed (FIN-1 pdf/xlsx + universal book)."},
+  {"criterion": "JRN-1209 sign-in, B3 body cap, B3b Range guard, health/version, JRN-1213 PDF master logo, brand files, public website off", "name": "test_tscheck_dep_release_1225.py", "lane": "backend", "status": "passed", "evidence": "19 passed: /api/health version 12.2.5 status ok, openapi 200; POST /owner-app/v1/link email+wrong PIN -> 401 INVALID_CREDENTIALS, phone+wrong PIN -> 401 (1 wrong try each on zz.app.sales.nop5), both/neither -> 422; POST /customers 2MB+ with Content-Length -> 413 PAYLOAD_TOO_LARGE (JSON error shape), chunked 3MB no Content-Length -> 413 PAYLOAD_TOO_LARGE; small PDF upload to tscheck-dep customer in TS7101 -> 2xx; technical.pdf Range bytes=0-99 -> 206 100 bytes; multi-range, >100 chars, 'bytes=abc', 'items=0-5' -> 416 RANGE_NOT_SATISFIABLE <1s; /brand/kkt_logo_day.webp & night.webp 200 WEBP; kkt_logo_ruby_master.png 200 PNG with alpha ~1320x519; /api/public/site, /public/projects, /portal/me, POST /portal/auth/login -> 404."},
+  {"criterion": "JRN-1210/1211 ruby KKT logo on website", "name": "logo-ruby-kkt-themes-widths", "lane": "browser", "status": "passed", "evidence": "Ingress URL. /login 1440 & 390 Day (kkt_logo_day.webp) and Night (kkt_logo_night.webp): 214x84, inside viewport, transparent bg; signed-in sidebar Day/Night 117x46; collapsed 28x11 inside 72px rail; 390 mobile menu sidebar 117x46. Screenshots show ruby wordmark + gold swoosh, no orange box."},
+  {"criterion": "JRN-1206 API exports regression", "name": "test_tscheck_r12a_exports.py", "lane": "backend", "status": "passed", "evidence": "2 passed: POST /powerful/fin/FIN-1/export/pdf|xlsx 200/202 >1000 B; universal book file 200 %PDF."}
+ ]
+}

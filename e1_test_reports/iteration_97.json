@@ -1,0 +1,26 @@
+{
+  "iteration": 97,
+  "phase": "AP-Q6 (Hindu app 1.0.3) + BADF1 server fix (12.2.6)",
+  "preview_url": "https://kkt-erp-fork--2bt8g00f.expo.preview.emergentagent.com",
+  "passed": 7,
+  "failed": 0,
+  "retest_needed": false,
+  "bugs": [],
+  "action_items": [],
+  "notes": [
+    "Lab link: one owner-app link was made with the ap1_helpers link_and_approve helper for the browser checks. It was revoked at the end: revoke returned 200, and /me with that key then returned 401. Each backend test also made its own link and revoked it (200).",
+    "The browser checks load the device key from /tmp/le1_key, which must be JSON-encoded (\"...\"). The app's web storage JSON-parses values. A raw key made the first two re-runs fall back to the link form. That was a problem in the test setup, not an app bug. Both checks passed once the key was written correctly.",
+    "In the browser, the 422 BAD_FILTER on FIN-1 was a mocked response (page.route), as the criterion allows. No real data was changed. There were no write calls, and filters were applied only in the app.",
+    "apq6-cashday-no-cut-text-390 failed its first run because of a bug in my script (the or() locator matched two elements). I fixed the selector and it passed. No app fault.",
+    "Haptics are not testable on web, and the App version shows 1.0.0 on the web preview. Both are listed in spec_deviations."
+  ],
+  "checks": [
+    {"criterion": "Cash day book lone To date (BADF1)", "name": "test_tscheck_badf1_cash_day_dates.py", "lane": "backend", "status": "passed", "evidence": "GET /owner-app/v1/reports/cash-day?level=company&date_to=yesterday 200; with only date_from=today-120: 200; date_from=today-120 & date_to=yesterday: 422 {code:BAD_FILTER, detail:'Range must be ascending and at most 92 days'}"},
+    {"criterion": "No regression of AP-UI7 basics (FIN-1 = API)", "name": "test_tscheck_apui7_figures_parity.py", "lane": "backend", "status": "passed", "evidence": "GET /owner-app/v1/reports/fin-1?level=company 200; totals equal website POST /powerful/fin/FIN-1; no key gives 401; own link revoked 200"},
+    {"criterion": "Cash day book date-range message + lone To date in app", "name": "apq6-cashday-range-reset-dates", "lane": "browser", "status": "passed", "evidence": "From set to 2026-08-23 (only From: 200, loads), then To set to 2026-12-20, giving 422. Card report-problem-bad-filter: 'Choose dates up to 92 days apart, From before To.' with a 'Reset dates' button. Pressing it hid the card and the next call was 200 level=company (no dates). Then only To=2026-12-20 gave 200, no error, and the stepper shows '20 Dec 2026'."},
+    {"criterion": "Other BAD_FILTER text unchanged", "name": "apq6-fin1-other-badfilter-text", "lane": "browser", "status": "passed", "evidence": "FIN-1 report call mocked to 422 BAD_FILTER 'Unknown project id'. The card shows 'Some filters no longer exist — reset?' with the button text 'Reset' (no 92-days wording)."},
+    {"criterion": "No regression: cover hold -> hidden PIN -> Home", "name": "apui7-cover-hold-hidden-pin", "lane": "browser", "status": "passed", "evidence": "Re-run by name. Early release: no field. A hold of 4796 ms filled the water (translateY 250 -> -6). The 1x1 field has opacity 0 and no digits or dots show; the PIN opened Home."},
+    {"criterion": "No regression: FIN-1 headline card value equals API", "name": "apui7-headline-card-themes", "lane": "browser", "status": "passed", "evidence": "Re-run by name. Hero 'Balance due ₹15,71,90,699' in Night and Day = API totals.due 15719069900 paise; 34 tiles in each theme."},
+    {"criterion": "No regression: no cut text on the Cash day book at 390px Day and Night", "name": "apq6-cashday-no-cut-text-390", "lane": "browser", "status": "passed", "evidence": "/report/cash-day at 390x844, Night and Day, scrolled 6 times each: 0 texts ending in '…', 0 CSS-ellipsis overflows, 0 elements past the right edge."}
+  ]
+}

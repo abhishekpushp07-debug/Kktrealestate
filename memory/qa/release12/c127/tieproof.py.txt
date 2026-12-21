@@ -1,0 +1,74 @@
+"""ORD1 proof, 12.2.6 vs 12.2.7 FIN golden: every differing value sits in a list whose rows differ only among rows with
+EQUAL sort keys. Per differing list: same length; a key field (numeric, the list is ordered by it in BOTH runs) has the
+identical value sequence; rows differ only inside equal-key groups (a top-N cut on a tie shows the boundary key).
+Anything outside lists, or a list that fails this, is printed as NOT-TIE. usage: A.json.gz B.json.gz"""
+
+import gzip
+import json
+import sys
+from collections import Counter
+
+A, B = (json.load(gzip.open(f, "rt")) for f in sys.argv[1:3])
+KEYS = ("_sort", "due", "amount", "billed", "received", "account", "value", "count", "n", "deal")
+stats, bad = Counter(), []
+
+
+def canon(x):
+    return json.dumps(x, sort_keys=True, default=str)
+
+
+def keyseq(lst, k):
+    return [r.get(k) for r in lst] if all(isinstance(r, dict) and isinstance(r.get(k), (int, float)) for r in lst) else None
+
+
+def ordered_by(seq):
+    return seq == sorted(seq, reverse=True) or seq == sorted(seq)
+
+
+def tie_list(a, b, path):
+    if len(a) != len(b):
+        return False
+    if Counter(map(canon, a)) == Counter(map(canon, b)):
+        stats["order-only lists"] += 1
+        return True
+    for k in KEYS + tuple(sorted({k for r in a if isinstance(r, dict) for k in r} - set(KEYS))):
+        sa, sb = keyseq(a, k), keyseq(b, k)
+        if sa is None or sa != sb or not ordered_by(sa) or len(set(sa)) == len(sa):
+            continue
+        groups_a, groups_b = {}, {}
+        for r, v in zip(a, sa, strict=True):
+            groups_a.setdefault(v, []).append(canon(r))
+        for r, v in zip(b, sb, strict=True):
+            groups_b.setdefault(v, []).append(canon(r))
+        last = sa[-1]
+        if all(Counter(groups_a[v]) == Counter(groups_b[v]) for v in groups_a if v != last):
+            stats[f"tie lists (key {k})"] += 1
+            stats["  of which top-N cut on a tie" if Counter(groups_a[last]) != Counter(groups_b[last]) else "  of which order-only within ties"] += 1  # fmt: skip
+            return True
+    return False
+
+
+def walk(a, b, path):
+    if a == b:
+        return
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in set(a) | set(b):
+            walk(a.get(k), b.get(k), f"{path}.{k}")
+    elif isinstance(a, list) and isinstance(b, list):
+        if not tie_list(a, b, path):
+            if len(a) == len(b) and all(isinstance(x, (dict, list)) for x in a):
+                for i, (x, y) in enumerate(zip(a, b, strict=True)):
+                    walk(x, y, f"{path}[{i}]")
+            else:
+                bad.append(path)
+    else:
+        bad.append(f"{path}: {str(a)[:40]} -> {str(b)[:40]}")
+
+
+for k in sorted(set(A) | set(B)):
+    walk(A.get(k), B.get(k), k)
+for k, v in sorted(stats.items()):
+    print(f"{k}: {v}")
+print("NOT-TIE differences:", len(bad))
+for p in bad[:40]:
+    print("  ", p)

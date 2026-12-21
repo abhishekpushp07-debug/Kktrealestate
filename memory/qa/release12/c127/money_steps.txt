@@ -1,0 +1,8 @@
+STEP snap DONE 08:37:23 
+STEP m26 DONE 08:38:17 dumped 396 FIN entries -> /root/c127/money/m26_fin.json.gz
+STEP c127 DONE 08:39:17 dumped 396 FIN entries -> /root/c127/money/c127_fin.json.gz
+STEP c127b DONE 08:40:19 dumped 396 FIN entries -> /root/c127/money/c127b_fin.json.gz
+m26 vs c127 FIN: 396 responses compared: 0 differences, 0 added fields, 174 order-only lists
+m26 vs c127 Universal presets 23 (+ as-of) differences 0
+c127 vs c127b FIN: 396 responses compared: 0 differences, 0 added fields, 0 order-only lists
+c127 vs c127b Universal presets 23 (+ as-of) differences 0
