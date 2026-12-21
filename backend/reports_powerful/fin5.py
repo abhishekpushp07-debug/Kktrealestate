@@ -12,6 +12,7 @@ from db import db
 from reports_powerful import base as B
 from reports_powerful.fin3 import _age, _inputs
 from routers.reports_i import _expected_date
+from services import allocation as AL
 from services import clock
 
 NOW, LATER, NOSCHED = "Past due", "Later", "Not yet scheduled — no planned date"
@@ -132,7 +133,7 @@ async def _compute(miss: list[dict], blocks: dict, today, months: list[str], p5:
     for r in miss:
         m = B.money_of(r, p5)
         oc = (ex.get(r["id"]) or {}).get("other_charges") or []
-        ds = dem.get(r["id"], [])
+        ds = sorted(dem.get(r["id"], []), key=AL.history_key)  # ORD4: the ledger's own order, as FIN-3
         _, bills, _ = _age(r, r.get("summary") or {}, ds, oc, today, None, p5)
         gross = sum(x["open"] for x in bills)
         its = []

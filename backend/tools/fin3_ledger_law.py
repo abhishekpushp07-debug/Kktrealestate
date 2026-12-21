@@ -77,3 +77,23 @@ def verdict(rows: list[dict], named: bool = True) -> tuple[list[dict], list[dict
     named=False: any PSPL1 / GST definition case is excused (other data sets, e.g. the test DB); FIFO never is."""
     ok = lambda r: r["kind"] != "FIFO" and (not named or EXCEPTIONS.get(r["booking"], ("",))[0] == r["kind"])
     return [r for r in rows if ok(r)], [r for r in rows if not ok(r)]
+
+
+def check_fin5(bookings: dict, items: list[dict], demands: list[dict]) -> list[dict]:
+    """ORD4: FIN-5's Billed rows carry the same per-bill open as the ledger (label = bill number). The PSPL1 cases are
+    excused for their own reason (bucket due with no unpaid bill); every other mismatch is a break."""
+    got: dict = {}
+    for it in items:
+        if it.get("k_kind") == "Billed":
+            key = (it["booking_id"], it["_d"]["sub"].split(" · ")[1])
+            got[key] = got.get(key, 0) + it["amount"]
+    out: dict = {}
+    for d in demands:
+        bid = d["booking_id"]
+        if bid not in bookings or d.get("voided") or d.get("status") == "Cancelled":
+            continue
+        want = sum((d.get("paid_parts") or {}).get(k, 0) for k in SHARE.values())
+        have = got.get((bid, d["demand_number"]), 0)
+        if want != have and EXCEPTIONS.get(bookings[bid], ("",))[0] != "PSPL1":
+            out.setdefault(bookings[bid], {})[d["demand_number"]] = [have, want]
+    return [{"booking": k, "bills": v} for k, v in out.items()]

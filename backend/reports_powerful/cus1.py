@@ -61,7 +61,7 @@ async def build(user: dict, f: dict) -> dict:
     ex = await _extra([r["id"] for r in rows])
     cs = await _customers(cid, list({r.get("customer_id") for r in rows}))
     per, items = {}, []
-    for r in rows:
+    for r in sorted(rows, key=lambda r: (r["booking_number"] or "", B.uid(r))):  # ORD4: first booking = lowest number
         m, s, e = B.money_of(r, p5), r.get("summary") or {}, ex.get(r["id"], {})
         t3 = three_totals({**e, **{k: r.get(k) for k in ("agreement_value_paise",)}})
         blk, prj = lk["blocks"].get(r["block_id"], {}), lk["projects"].get(r["project_id"], {})
