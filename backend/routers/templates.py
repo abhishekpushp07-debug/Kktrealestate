@@ -153,6 +153,8 @@ async def _tower_preview(t: dict, company_id: str) -> str:
         pp = await db.payment_plan_templates.find(
             {"id": {"$in": t["default_payment_plan_template_ids"]}}, {"_id": 0, "id": 1, "name": 1}
         ).to_list(None)
+        pos = {x: i for i, x in enumerate(t["default_payment_plan_template_ids"])}
+        pp.sort(key=lambda p: (pos.get(p["id"], 0), p["id"]))  # ORD5: the template's own plan order, not read order
         parts.append(
             ", ".join(
                 p["name"] + (" (default)" if p["id"] == t.get("default_payment_plan_template_id") else "") for p in pp
@@ -1011,7 +1013,7 @@ async def project_plans(project_id: str, user: dict = Depends(require("masters.p
     await get_or_404(db.projects, project_id, "Project", {"company_id": user["company_id"]})
     blocks = (
         await db.blocks.find({"project_id": project_id, "is_active": True}, {"_id": 0, "id": 1, "name": 1, "code": 1})
-        .sort("name", 1)
+        .sort([("name", 1), ("id", 1)])
         .to_list(200)
     )
     sps = {
@@ -1020,10 +1022,14 @@ async def project_plans(project_id: str, user: dict = Depends(require("masters.p
             {"project_id": project_id, "is_active": True}, {"_id": 0}
         ).to_list(None)
     }
-    pps = await db.payment_plans.find(
-        {"project_id": project_id, "is_active": True},
-        {"_id": 0, "id": 1, "name": 1, "block_id": 1, "template_id": 1, "installments": 1, "one_tower": 1},
-    ).to_list(None)
+    pps = (
+        await db.payment_plans.find(
+            {"project_id": project_id, "is_active": True},
+            {"_id": 0, "id": 1, "name": 1, "block_id": 1, "template_id": 1, "installments": 1, "one_tower": 1},
+        )
+        .sort([("name", 1), ("id", 1)])
+        .to_list(None)
+    )  # ORD5: plans by name
     asg = await db.payment_plan_assignments.find(
         {"project_id": project_id, "is_active": True}, {"_id": 0, "payment_plan_id": 1, "block_id": 1, "is_default": 1}
     ).to_list(None)

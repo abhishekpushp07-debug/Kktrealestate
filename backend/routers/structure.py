@@ -122,7 +122,9 @@ async def project_structure(project_id: str, user: dict = Depends(require("maste
     ensure_project_access(user, project_id)
     p = await get_or_404(db.projects, project_id, "Project", {"company_id": user["company_id"]})
     blocks, flats, assignments = await asyncio.gather(
-        db.blocks.find({"project_id": project_id, "is_active": True}, {"_id": 0}).sort("name", 1).to_list(200),
+        db.blocks.find({"project_id": project_id, "is_active": True}, {"_id": 0})
+        .sort([("name", 1), ("id", 1)])
+        .to_list(200),
         db.flats.find({"project_id": project_id, "is_active": True}, FLAT_FIELDS)
         .sort([("floor", 1), ("position", 1)])
         .to_list(20000),

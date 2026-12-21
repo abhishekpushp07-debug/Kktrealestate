@@ -321,7 +321,10 @@ async def _collections_v2(request, from_date, to_date, project_id, block_id, gro
                     "_link": f"/payments?q={r['receipt_number']}",
                 }
             )
-    out = sorted(g.values(), key=lambda e: e["group"] if group_by in ("day", "week", "month") else -e["total_paise"])
+    out = sorted(
+        g.values(),
+        key=lambda e: e["group"] if group_by in ("day", "week", "month") else (-e["total_paise"], e["group"]),
+    )
 
     async def live_side():
         ids = [b["id"] async for b in db.bookings.find({**bq, "status": {"$in": LIVE}}, {"_id": 0, "id": 1})]
@@ -557,7 +560,7 @@ async def _outstanding_v2(request, project_id, block_id, group_by, format, user)
                 if seen[e["group"]] > 1 and e["customer_code"]:
                     e["group"] = f"{e['group']} · {e['customer_code']}"
         rows = list(g.values())
-    rows.sort(key=lambda r: -r["outstanding_paise"])
+    rows.sort(key=lambda r: (-r["outstanding_paise"], r["group"]))
     keys = [
         "udhar_paise",
         "jama_paise",
@@ -728,7 +731,9 @@ async def cash_vs_account(
             if raised == 0 or abs(r["cash_share_raised_pct"] - r["cash_share_agreed_pct"]) < 0.5
             else ("P5 over" if r["cash_share_raised_pct"] > r["cash_share_agreed_pct"] else "P5 under")
         )
-    rows.sort(key=lambda r: -(r["cash_balance_paise"] + r["account_balance_paise"]))
+    rows.sort(
+        key=lambda r: (-(r["cash_balance_paise"] + r["account_balance_paise"]), r["group"])
+    )  # ORD5: group breaks a tie
     keys = [k for k in rows[0] if k.endswith("_paise")] if rows else []
     totals = {k: sum(r[k] for r in rows) for k in keys}
     totals["bookings"] = sum(r["bookings"] for r in rows)
@@ -921,12 +926,14 @@ async def receivables_forecast(
                 "forecast_paise": remaining,
             }
         )
+    # ORD5: booking order (stable), so a stage group's first line (its month) is not the read order
+    lines.sort(key=lambda l: l["booking_number"])
     any_dated = any(l["expected_on"] for l in lines if l["basis"] == "scheduled")
     if group_by == "auto":
         group_by = "month" if any_dated else "stage"
     if group_by == "booking":
         rows = [{"group": l["installment"], **l, "_link": f"/bookings/{l['booking_id']}"} for l in lines]
-        rows.sort(key=lambda r: (r["booking_number"], r["expected_on"] or "9999"))
+        rows.sort(key=lambda r: (r["booking_number"], r["expected_on"] or "9999", r["stage_seq"], r["installment"]))
     elif group_by == "stage":  # tower → stage (plan order), one "On completion" (or planned month) row per stage
         g = {}
         for l in lines:
@@ -983,6 +990,7 @@ async def receivables_forecast(
             ({**e, "bookings": len(e["bookings"])} for e in g.values()),
             key=lambda r: (r["group"] == "On completion", r["group"]),
         )
+    per_booking.sort(key=lambda p: p["booking_number"])  # ORD5: booking order, not read order
     totals = {k: sum(r[k] for r in rows) for k in ("cash_paise", "account_paise", "expected_paise")}
     totals["agreement_paise"] = sum(p["agreement_paise"] for p in per_booking)
     totals["raised_paise"] = sum(p["raised_paise"] for p in per_booking)
@@ -1103,7 +1111,7 @@ async def other_charges(
             e["demanded_paise"] += c.get("demanded_paise", 0)
             e["collected_paise"] += c.get("paid_paise", 0) - c.get("waived_paise", 0)  # waivers are not collections
             e["balance_paise"] += max(c.get("demanded_paise", 0) - c.get("paid_paise", 0), 0)
-    rows = sorted(g.values(), key=lambda r: -r["demanded_paise"])
+    rows = sorted(g.values(), key=lambda r: (-r["demanded_paise"], r["group"]))
     for r in rows:
         r["pct_collected"] = round(100 * r["collected_paise"] / r["demanded_paise"], 1) if r["demanded_paise"] else 0
     totals = {
@@ -1368,7 +1376,7 @@ async def site_visits(
         ] += 0 if v.get("status") not in ("Completed", "No-show", "Cancelled") else 1
         if v.get("status") == "Completed" and v.get("lead_id") in converted:
             e["converted"] += 1
-    rows = sorted(g.values(), key=lambda r: -r["scheduled"])
+    rows = sorted(g.values(), key=lambda r: (-r["scheduled"], r["group"]))
     for r in rows:
         r["conversion_pct"] = round(100 * r["converted"] / r["completed"], 1) if r["completed"] else 0
         r["show_pct"] = round(100 * r["completed"] / r["scheduled"], 1) if r["scheduled"] else 0
@@ -1469,7 +1477,7 @@ async def sales_team(
     for bid, bands in per_bk.items():
         if bid in ids:
             row(ids[bid])["overdue_paise"] += definitions.overdue_of(bands)
-    rows = sorted(g.values(), key=lambda r: -r["sold_paise"])
+    rows = sorted(g.values(), key=lambda r: (-r["sold_paise"], r["group"], r["user_id"] or ""))
     totals = {
         k: sum(r[k] for r in rows)
         for k in ("leads", "visits", "bookings", "sold_paise", "collected_paise", "overdue_paise")
@@ -1918,7 +1926,7 @@ async def discount_register(
         for x in ("list_paise", "agreed_paise", "discount_paise"):
             e[x] += r[x]
     if group_by != "booking":
-        rows = sorted(g.values(), key=lambda r: -r["discount_paise"])
+        rows = sorted(g.values(), key=lambda r: (-r["discount_paise"], r["group"]))
         for r in rows:
             r["pct"] = round(100 * r["discount_paise"] / r["list_paise"], 2) if r["list_paise"] else 0
     totals = {x: sum(r[x] for r in rows) for x in ("list_paise", "agreed_paise", "discount_paise")}

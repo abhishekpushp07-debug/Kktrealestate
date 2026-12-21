@@ -607,7 +607,11 @@ async def list_assignments(
         q["project_id"] = project_id
     if payment_plan_id:
         q["payment_plan_id"] = payment_plan_id
-    return {"items": await db.payment_plan_assignments.find(q, {"_id": 0}).to_list(500)}
+    items = await db.payment_plan_assignments.find(q, {"_id": 0}).to_list(500)
+    items.sort(
+        key=lambda a: (a.get("project_name") or "", a.get("block_name") or "", a.get("plan_name") or "", a["id"])
+    )
+    return {"items": items}  # ORD5: project, tower, plan, id — not read order
 
 
 @router.post("/payment-plan-assignments", status_code=201)
@@ -888,7 +892,9 @@ async def upcoming_dues(
                         "remark": r.get("remark"),  # 3O REQ-652: the planned overflow stage shows the remark
                     }
                 )
-    rows.sort(key=lambda x: (x["expected_date"] is None, x["expected_date"] or ""))
+    rows.sort(
+        key=lambda x: (x["expected_date"] is None, x["expected_date"] or "", x["booking_number"])
+    )  # ORD5: then booking (stable: plan order)
     out = present_money(
         {
             "items": rows,

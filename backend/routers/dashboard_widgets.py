@@ -170,10 +170,14 @@ async def widgets(user: dict = Depends(require("masters.project.view"))):
             [{"$match": mine}, {"$group": {"_id": None, "n": {"$sum": 1}, "v": {"$sum": "$agreement_value_paise"}}}]
         ).to_list(1)
         out["my_bookings_month"] = {"count": mb[0]["n"] if mb else 0, "value_paise": mb[0]["v"] if mb else 0}
-    projects = await db.projects.find(
-        {"company_id": cid, "is_active": True, **report_scope_filter(user, "id")},
-        {"_id": 0, "id": 1, "name": 1, "code": 1, "unit_counts": 1},
-    ).to_list(None)
+    projects = (
+        await db.projects.find(
+            {"company_id": cid, "is_active": True, **report_scope_filter(user, "id")},
+            {"_id": 0, "id": 1, "name": 1, "code": 1, "unit_counts": 1},
+        )
+        .sort([("code", 1), ("id", 1)])
+        .to_list(None)
+    )  # ORD5: by project code
     from services import inventory as _inv
 
     await _inv.display_unit_counts(projects, "project_id", user)
@@ -194,7 +198,7 @@ async def widgets(user: dict = Depends(require("masters.project.view"))):
                 "unit_counts": 1,
             },
         )
-        .sort("code", 1)
+        .sort([("code", 1), ("id", 1)])
         .to_list(None)
     )
     await _inv.display_unit_counts(blocks, "block_id", user)

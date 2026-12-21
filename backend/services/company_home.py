@@ -265,6 +265,6 @@ async def summary() -> dict:
                 {"collection": r["_id"]["c"], "kind": r["_id"]["k"], "sites": r["sites"], "count": r["count"]}
                 for r in rows
             ),
-            key=lambda r: -r["count"],
+            key=lambda r: (-r["count"], r["collection"] or "", r["kind"] or ""),  # ORD5: then collection, kind
         ),
     }

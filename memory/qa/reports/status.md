@@ -1,4 +1,4 @@
-# Phase I reports — tie-out status · DB `kkt_fingold_spd1_m22c` · 2026-12-19T19:29:09+05:30
+# Phase I reports — tie-out status · DB `kkt_c1211_tieout` · 2026-12-22T02:53:05+05:30
 
 ## collections-v2 — DONE
 - **PASS** net Jama (receipt basis, all time) == Σ cleared receipts · report=`38391842200` raw=`38391842200`
@@ -97,7 +97,7 @@
 - **PASS** monthly closing == daily closing · report=`1029178100` raw=`1029178100`
 
 ## inventory — DONE
-- **PASS** units by status == flats · report=`{'Available': 147, 'Booked': 87, 'Blocked': 2, 'Not for sale` raw=`{'Available': 147, 'Booked': 87, 'Blocked': 2, 'Not for sale`
+- **PASS** units by status == flats · report=`{'Available': 147, 'Booked': 87, 'Blocked': 2, 'Sold': 1, 'N` raw=`{'Available': 147, 'Booked': 87, 'Blocked': 2, 'Sold': 1, 'N`
 - **PASS** sold value == Σ price of booked/sold flats · report=`56863380000` raw=`56863380000`
 
 ## sales-leads — DONE
@@ -131,8 +131,9 @@
 - **PASS** tickets == service_requests · report=`14` raw=`14`
 - **PASS** requests / open / resolved == existing Service requests & SLA · report=`(14, 8, 6)` raw=`(14, 8, 6)`
 
-## activity — FAIL
-- **FAIL** audit actions == audit_logs (live log) · report=`28612∉[28724,28724]` raw=`28612`
+## activity — DONE
+- **PASS** audit actions == audit_logs the viewer may read (live log) · report=`29489` raw=`29489`
+- **PASS** report + EL2-hidden rows == every audit row (live log) · report=`29601` raw=`29601`
 
 ## data-quality — DONE
 - **PASS** open demands on cancelled bookings == 0 (integrity) · report=`0` raw=`0`
@@ -301,12 +302,12 @@
 - **PASS** Σ leads (this FY) == existing Sales & leads · report=`84` raw=`84`
 
 ## source-performance — DONE
-- **PASS** Website leads / converted == existing Sales & leads · report=`(31, 4)` raw=`(31, 4)`
 - **PASS** Brochure leads / converted == existing Sales & leads · report=`(10, 6)` raw=`(10, 6)`
-- **PASS** Referral leads / converted == existing Sales & leads · report=`(8, 3)` raw=`(8, 3)`
-- **PASS** Walk-in leads / converted == existing Sales & leads · report=`(22, 14)` raw=`(22, 14)`
 - **PASS** Broker leads / converted == existing Sales & leads · report=`(9, 5)` raw=`(9, 5)`
 - **PASS** Campaign leads / converted == existing Sales & leads · report=`(4, 0)` raw=`(4, 0)`
+- **PASS** Referral leads / converted == existing Sales & leads · report=`(8, 3)` raw=`(8, 3)`
+- **PASS** Walk-in leads / converted == existing Sales & leads · report=`(22, 14)` raw=`(22, 14)`
+- **PASS** Website leads / converted == existing Sales & leads · report=`(31, 4)` raw=`(31, 4)`
 
 ## lead-register — DONE
 - **PASS** leads == leads master (live) · report=`156` raw=`156`
@@ -338,4 +339,10 @@
 - **PASS** Σ open == Lead ageing open leads · report=`52` raw=`52`
 - **PASS** Σ follow-ups overdue == Follow-ups overdue · report=`15` raw=`15`
 
-**219/220 PASS**
+## fin3-ledger — DONE
+- **PASS** FIN-3 per-bill open + oldest_bill == ledger, 88 bookings: breaking = none · report=`0` raw=`0`
+- **PASS** excused definition cases == the 16 named (off-list: none) · report=`16` raw=`16`
+- **PASS** named cases off the named list · report=`0` raw=`0`
+- **PASS** FIN-5 Billed rows per bill == ledger per-bill open (PSPL1 excused): breaking = none · report=`0` raw=`0`
+
+**225/225 PASS**

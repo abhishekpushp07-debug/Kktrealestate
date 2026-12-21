@@ -128,12 +128,18 @@ async def meta(user: dict = Depends(UNI)):
         "reports": [{"key": k, "title": f.__name__.replace("_", " ").capitalize()} for k, f in V.REPORTS.items()],
         "not_offered": E.NOT_OFFERED,
         "options": {
-            "projects": await db.projects.find({"company_id": cid}, pick).to_list(None),
-            "towers": await db.blocks.find({"company_id": cid}, pick | {"project_id": 1}).to_list(None),
-            "sales": await db.users.find(
-                {"company_id": cid, "is_active": True}, {"_id": 0, "id": 1, "name": 1}
-            ).to_list(None),
-            "plans": await db.payment_plans.find({"company_id": cid}, pick).to_list(None),
+            "projects": await db.projects.find({"company_id": cid}, pick)
+            .sort([("name", 1), ("id", 1)])
+            .to_list(None),  # ORD5: by name, id
+            "towers": await db.blocks.find({"company_id": cid}, pick | {"project_id": 1})
+            .sort([("name", 1), ("id", 1)])
+            .to_list(None),
+            "sales": await db.users.find({"company_id": cid, "is_active": True}, {"_id": 0, "id": 1, "name": 1})
+            .sort([("name", 1), ("id", 1)])
+            .to_list(None),
+            "plans": await db.payment_plans.find({"company_id": cid}, pick)
+            .sort([("name", 1), ("id", 1)])
+            .to_list(None),
             "methods": sorted(set(E.METHOD.values())),
             "customer_type": ["Regular", "Family"],
             "flat_types": sorted(

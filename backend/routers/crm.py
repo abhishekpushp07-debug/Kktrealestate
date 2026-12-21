@@ -521,7 +521,16 @@ async def build_timeline(customer_id: str, company_id: str) -> list[dict]:
         .to_list(10)
     ):
         ev.append(_ev(n["publish_at"], "notice.published", "Notice", n["title"], notice_id=n["id"]))
-    ev.sort(key=lambda e: e["at"] or "", reverse=True)
+    ev.sort(  # ORD5: newest first; same instant → type, subtitle, refs (a total order, not read order)
+        key=lambda e: (
+            e["at"] or "",
+            e["type"],
+            e["subtitle"] or "",
+            str(sorted(e["refs"].items())),
+            e["amount_paise"] or 0,
+        ),
+        reverse=True,
+    )
     return ev
 
 

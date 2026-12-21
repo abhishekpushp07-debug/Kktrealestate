@@ -26,7 +26,8 @@ async def _active_assignments(project_id: str) -> list[dict]:
             {"id": {"$in": [a["payment_plan_id"] for a in asg]}, "is_active": True}, {"_id": 0, "id": 1}
         ).to_list(None)
     }
-    return [a for a in asg if a["payment_plan_id"] in live]
+    out = [a for a in asg if a["payment_plan_id"] in live]
+    return sorted(out, key=lambda a: (a.get("block_name") or "", a.get("plan_name") or "", a["id"]))  # ORD5
 
 
 async def _tower_view(b: dict, assignments: list[dict], flats_by_block: dict) -> dict:
@@ -107,7 +108,9 @@ async def get_setup(project_id: str, user: dict = Depends(require("masters.proje
     ensure_project_access(user, project_id)
     p = await get_or_404(db.projects, project_id, "Project", {"company_id": user["company_id"]})
     blocks, assignments, rate_card, parking, counts = await asyncio.gather(
-        db.blocks.find({"project_id": project_id, "is_active": True}, {"_id": 0}).sort("name", 1).to_list(200),
+        db.blocks.find({"project_id": project_id, "is_active": True}, {"_id": 0})
+        .sort([("name", 1), ("id", 1)])
+        .to_list(200),
         _active_assignments(project_id),
         db.rate_cards.find_one(
             {"project_id": project_id, "status": "Active"},
@@ -152,14 +155,16 @@ async def get_setup(project_id: str, user: dict = Depends(require("masters.proje
             "catalogue": await db.construction_stages.find(
                 {"is_active": True}, {"_id": 0, "id": 1, "name": 1, "code": 1, "seq_hint": 1, "is_possession": 1}
             )
-            .sort("seq_hint", 1)
+            .sort([("seq_hint", 1), ("id", 1)])
             .to_list(None),
         },
         "plans": {
             "assignments": assignments,
             "catalogue": await db.payment_plans.find(
                 {"is_active": True}, {"_id": 0, "id": 1, "name": 1, "code": 1, "plan_type": 1, "installments": 1}
-            ).to_list(None),
+            )
+            .sort([("name", 1), ("id", 1)])
+            .to_list(None),  # ORD5: by name
         },
         "pricing": {
             "rate_card": rate_card,
