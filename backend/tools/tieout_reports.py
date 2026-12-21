@@ -703,9 +703,12 @@ def _fin3_ledger_law(A, H, tie, db, cid):
         {"company_id": cid, "status": {"$in": definitions.LIVE_BOOKING_STATUSES}}, {"id": 1, "booking_number": 1})}  # fmt: skip
     dem = list(db.demands.find({"booking_id": {"$in": list(bks)}, "voided": {"$ne": True}}, {"_id": 0}))
     excused, breaking = LAW.verdict(LAW.check(bks, rows, run["debtors"], dem, clock.today().isoformat()))
-    tie("fin3-ledger", f"FIN-3 per-bill open + oldest_bill == ledger, {len(bks)} bookings: breaking", [r["booking"] for r in breaking], [])  # fmt: skip
-    tie("fin3-ledger", "excused definition cases are exactly the named list (each for its own reason)",
-        sorted(r["booking"] for r in excused), sorted(LAW.EXCEPTIONS))  # fmt: skip
+    names = ", ".join(f"{r['booking']} ({r['kind']})" for r in breaking[:12]) or "none"
+    tie("fin3-ledger", f"FIN-3 per-bill open + oldest_bill == ledger, {len(bks)} bookings: breaking = {names}", len(breaking), 0)  # fmt: skip
+    extra = sorted({r["booking"] for r in excused} ^ set(LAW.EXCEPTIONS))
+    tie("fin3-ledger", f"excused definition cases == the {len(LAW.EXCEPTIONS)} named (off-list: {', '.join(extra) or 'none'})",
+        len({r["booking"] for r in excused}), len(LAW.EXCEPTIONS))  # fmt: skip
+    tie("fin3-ledger", "named cases off the named list", len(extra), 0)
 
 
 def _v3_rows(g, key, **params):
