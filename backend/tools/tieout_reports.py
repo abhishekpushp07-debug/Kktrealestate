@@ -1,5 +1,5 @@
 """Phase I report tie-outs: every report's totals vs an independent computation from raw collections (to the paisa) + filter invariants.
-Usage: python tools/tieout_reports.py [--base URL]  → prints PASS/FAIL lines and writes /app/memory/qa/reports/status.md. Read-only."""
+Usage: python tools/tieout_reports.py [--base URL]  → prints PASS/FAIL lines and writes <repo>/memory/qa/reports/status.md. Read-only."""
 
 import argparse
 import os
@@ -13,8 +13,9 @@ from _env import DEMO_PASSWORD
 from dotenv import load_dotenv
 from pymongo import MongoClient
 
-load_dotenv("/app/backend/.env")
-sys.path.insert(0, "/app/backend")
+BACKEND = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # this tree, not always /app (TIE1)
+load_dotenv(os.path.join(BACKEND, ".env"))
+sys.path.insert(0, BACKEND)
 from services import clock, definitions
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -604,16 +605,30 @@ def main(base):
     # 17 Audit trail
     # audit_logs is append-only and written live (logins, after-commit work): the report must fall between a raw count
     # taken just before and just after it — exact when nothing was written in between
+    # TIE1: EL2 (REQ-1373 family) — a signed-in non-Owner never reads el.* / ownerapp.panic history; this tie-out signs
+    # in as admin@kkt.in (not the Owner), so the raw side applies the same visibility, and the hidden rows tie on their own
+    from core.company_scope import EL_ACTIONS
+    from services.staff_auth import is_owner
+
     aq = {"company_id": cid, "created_at": clock.day_range(F0, F1)}
-    lo = db.audit_logs.count_documents(aq)
+    hide = not is_owner(db.users.find_one({"email": "admin@kkt.in"}))
+    seen = {**aq, "action": {"$not": EL_ACTIONS}} if hide else aq
+    lo, lo_all = db.audit_logs.count_documents(seen), db.audit_logs.count_documents(aq)
     act = g("/reports/activity", from_date=F0, to_date=F1)
-    hi = db.audit_logs.count_documents(aq)
+    hi, hi_all = db.audit_logs.count_documents(seen), db.audit_logs.count_documents(aq)
     rep_n = sum(a["count"] for a in act["actions"])
     tie(
         "activity",
-        "audit actions == audit_logs (live log)",
+        "audit actions == audit_logs the viewer may read (live log)",
         rep_n if lo <= rep_n <= hi else f"{rep_n}∉[{lo},{hi}]",
         rep_n,
+    )
+    el_n = db.audit_logs.count_documents({**aq, "action": EL_ACTIONS}) if hide else 0
+    tie(
+        "activity",
+        "report + EL2-hidden rows == every audit row (live log)",
+        rep_n + el_n if lo_all <= rep_n + el_n <= hi_all else f"{rep_n}+{el_n}∉[{lo_all},{hi_all}]",
+        rep_n + el_n,
     )
 
     # 18 Data quality
@@ -653,8 +668,9 @@ def main(base):
     _leads_f6(g, tie, db, cid)
     _bridges_f7(g, tie)
 
-    os.makedirs("/app/memory/qa/reports", exist_ok=True)
-    with open("/app/memory/qa/reports/status.md", "w") as f:
+    REP = os.path.join(os.path.dirname(BACKEND), "memory/qa/reports")
+    os.makedirs(REP, exist_ok=True)
+    with open(os.path.join(REP, "status.md"), "w") as f:
         f.write(
             f"# Phase I reports — tie-out status · DB `{os.environ['DB_NAME']}` · {datetime.now(IST).isoformat(timespec='seconds')}\n\n"
         )

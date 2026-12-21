@@ -1,5 +1,5 @@
 """Phase F report tie-outs: every report/tile vs. raw collections on the current DB. Read-only.
-Usage: python tools/tieout.py [--base URL]  → prints PASS/FAIL table and writes /app/memory/qa/journey/tieout_raw.md"""
+Usage: python tools/tieout.py [--base URL]  → prints PASS/FAIL table and writes <repo>/memory/qa/journey/tieout_raw.md"""
 
 import argparse
 import os
@@ -16,11 +16,12 @@ HTTP = requests.Session()  # keep-alive: thousands of reads would otherwise exha
 from dotenv import load_dotenv
 from pymongo import MongoClient
 
-load_dotenv("/app/backend/.env")
+BACKEND = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # this tree, not always /app (TIE1)
+load_dotenv(os.path.join(BACKEND, ".env"))
 BYPASS = {"X-Rate-Limit-Bypass": os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", "kkt-test-bypass-local")}
 
 
-OUT = "/app/memory/qa/journey/tieout_raw.md"
+OUT = os.path.join(os.path.dirname(BACKEND), "memory/qa/journey/tieout_raw.md")
 
 
 GST_WHOLE_FROM = "2026-11-20T00:00:00"  # 3I close-out: waiver GST credit rounded to whole rupees from here
@@ -51,7 +52,7 @@ def main(base):
         rows.append((name, report_val, raw_val, "PASS" if ok else "FAIL", note))
 
     FY0, FY1 = "2025-04-01", "2026-12-31"
-    sys.path.insert(0, "/app/backend")
+    sys.path.insert(0, BACKEND)
     from services.definitions import received_on as _ron  # 3H REQ-319: received = cleared, read independently
 
     raw_cleared = sum(
@@ -114,7 +115,7 @@ def main(base):
             + max(s.get("other_charges_due_paise", 0), 0)
         )  # definitions.outstanding
     tie("outstanding total == Σ booking summary dues", out["totals"]["due_paise"], raw_due)
-    sys.path.insert(0, "/app/backend")
+    sys.path.insert(0, BACKEND)
     from services.definitions import ageing_bands, overdue_of
 
     overdue_raw, bands_raw = 0, {}
@@ -837,7 +838,7 @@ def main(base):
     tie("3A law: both shares reach 100 % at the last stage", 0, not_full, "agreed bookings at 100 %")
     tie("3A law: no agreement Signed with P5 left unless override", 0, signed_left, "")
 
-    os.makedirs("/app/memory/qa/journey", exist_ok=True)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         f.write(
             (
