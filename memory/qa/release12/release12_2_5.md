@@ -53,3 +53,15 @@ Mobile (`mobile/`) untouched (out of DEP scope; Hindu app: 0 logo references).
   ledger-rebuild gap (37 reconcile passes polled, 0 empty), sort order (first option always the same customer). No test
   change without a proven cause. A lab-only diagnostic plugin (`/root/dep/diag/flake_diag.py`, never in app code) records
   what the test saw in every sa + rs suite from 12.2.5 on. In the 12.2.5 gate it passed both times (sa + rs), first option the same customer, 38 lines.
+
+## Merge (MERGE GO pre-approved if the gate was all green: it was)
+- main fast-forwarded to `c7c96111` (2026-12-21 ~04:05 UTC); tags `phase-dep`, `phase-logo1`, `phase-release-12.2.5` on it.
+- Preview serves 12.2.5: live venv got the changed pins (FastAPI 0.116.2, Starlette 0.48.0, pymongo 4.18.3, dnspython 2.9.2,
+  pypdf 6.21.4, pyasn1 0.6.5, oauthlib 4.0.1, filelock 4.3.0; python-jose + ecdsa removed; pip check clean; every requirements
+  pin present), `yarn install --frozen-lockfile` (react-router 7.18.8, no zod), backend + frontend restarted:
+  `/api/health` 12.2.5 build c7c96111, startup done; `/api/openapi.json` 200; `/brand/kkt_logo_*` 200; login shows the ruby logo;
+  a 2-range header on `/api/health` → 416.
+- `merge_check`: SERVED == FRESH, FRONTEND == HEAD, Expo preview 200, 428 GET routes 100 % covered, leaks 0, 5xx 0.
+- OB2 off-box: upload stamp `20261221T041125Z` (282 MB, bundle rebuilt); restore-check: 70 files, sha_bad 0, 232 refs, missing 0,
+  local refs changed since upload 0.
+- test_credentials.md unchanged and current (admin@kkt.in sign-in 200 on preview).
