@@ -53,4 +53,11 @@ requirement doc text is left as is).
 - FIN-2 drill rows / xlsx Data: rows with tied sort keys come in plan order (order-only, not figures).
 
 ## Merge
-MERGE_SECTION
+- main fast-forwarded to cand1226 (6127f216); release docs + orchestrator docs commit **c06b7611** (pathspec, memory only);
+  tags `phase-tie`, `phase-badf1`, `phase-release-12.2.6` → c06b7611.
+- Preview (backend + frontend restarted): /api/health 12.2.6, build c06b7611, startup done; /login 200; brand/kkt_mark.webp
+  200; Range guard: /api multi-range 416. TT1 on preview /login: switch → 0 toasts, reload keeps the theme.
+- `merge_check.sh` exit 0 (FRONTEND == HEAD, 428 GET routes 100 % covered, 0 leaks, 0 5xx, Expo 200).
+- OB2 off-box: upload stamp 20261221T080112Z (305,378,416 bytes) exit 0; restore-check exit 0, 0 refs changed since upload.
+- test_credentials.md unchanged and current (no account change in 12.2.6).
+- Live: unchanged until the owner Publishes (owner_deploy_12_2_6.md).
