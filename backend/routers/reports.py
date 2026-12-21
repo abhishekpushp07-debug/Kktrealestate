@@ -738,7 +738,7 @@ async def outstanding(
             rows = list(groups.values())
         else:
             rows = all_rows if keep_all else [h[2] for h in heap]
-        rows.sort(key=lambda r: -r["due_paise"])
+        rows.sort(key=lambda r: (-r["due_paise"], r["booking_number"]))  # ORD5: booking / group name breaks a tie
         return {"rows": rows, "totals": totals, "ageing": ageing, "n": n}
 
     if format == "csv":
@@ -762,7 +762,9 @@ async def outstanding(
         ("due_paise", "Total due", "money"),
         ("overdue_paise", "Overdue", "money"),
     ]
-    ranked = sorted([r for r in rows if r["overdue_paise"] > 0], key=lambda r: -r["overdue_paise"])
+    ranked = sorted(
+        [r for r in rows if r["overdue_paise"] > 0], key=lambda r: (-r["overdue_paise"], r["booking_number"])
+    )
     top = ranked[:10] if group_by == "customer" else []
     out = await respond(
         request,
@@ -804,17 +806,21 @@ async def advances(
         ],
     }
     rows = []
-    for b in await db.bookings.find(
-        q,
-        {
-            "_id": 0,
-            "booking_number": 1,
-            "customer_name": 1,
-            "project_code": 1,
-            "flat_snapshot.flat_number": 1,
-            "summary": 1,
-        },
-    ).to_list(None):
+    for b in (
+        await db.bookings.find(
+            q,
+            {
+                "_id": 0,
+                "booking_number": 1,
+                "customer_name": 1,
+                "project_code": 1,
+                "flat_snapshot.flat_number": 1,
+                "summary": 1,
+            },
+        )
+        .sort("booking_number", 1)
+        .to_list(None)
+    ):
         s = b["summary"]
         rows.append(
             {
@@ -902,7 +908,9 @@ async def demand_vs_collection(
                     "count": {"$sum": 1},
                 }
             },
-            {"$sort": {"_id.block_id": 1, "_id.seq": 1}},
+            {
+                "$sort": {"_id.block_id": 1, "_id.seq": 1, "_id.name": 1, "_id.pct": 1, "_id.live": -1}
+            },  # ORD5: whole group key
         ],
     ).to_list(None)
     blocks = {
@@ -937,7 +945,7 @@ async def demand_vs_collection(
             "collected_paise": 0,
             "count": a["n"],
         }
-        for bid, a in adj.items()
+        for bid, a in sorted(adj.items())
     ]
     out = [
         {
@@ -1286,6 +1294,7 @@ async def cancellations(
                 "refund_status": rf.get("status") or ("None" if not c.get("refund_paise") else "Pending"),
             }
         )
+    rows.sort(key=lambda r: (r["cancelled_at"] or "", r["booking_number"]))  # ORD5: cancelled day, then booking
     cols = [
         ("booking_number", "Booking", "str"),
         ("customer_name", "Customer", "str", 1.4),
@@ -1392,7 +1401,7 @@ async def sales_leads(
     for l in leads:
         if l.get("source") == "Website":
             enq[l.get("project_name") or "General"] = enq.get(l.get("project_name") or "General", 0) + 1
-    rows = list(src.values())
+    rows = sorted(src.values(), key=lambda e: e["source"])
     cols = [
         ("source", "Source", "str", 1.5),
         ("leads", "Leads", "num"),
@@ -1410,9 +1419,11 @@ async def sales_leads(
             "follow_ups_overdue": overdue,
             "bookings_per_user": [
                 {"user": unames.get(r["_id"], "Unassigned"), "bookings": r["bookings"], "value_paise": r["value_paise"]}
-                for r in per_user
-            ],
-            "enquiries_per_project": [{"project": k, "count": v} for k, v in enq.items()],
+                for r in sorted(
+                    per_user, key=lambda r: (-r["bookings"], unames.get(r["_id"], "Unassigned"), r["_id"] or "")
+                )
+            ],  # ORD5: most bookings first, then name / id
+            "enquiries_per_project": [{"project": k, "count": v} for k, v in sorted(enq.items())],
         },
         "Sales & Leads",
         await _company(user),
@@ -1600,7 +1611,7 @@ async def activity(
         pipeline=[
             {"$match": {"company_id": user["company_id"], "created_at": rng}},
             {"$group": {"_id": "$action", "count": {"$sum": 1}}},
-            {"$sort": {"count": -1}},
+            {"$sort": {"count": -1, "_id": 1}},  # ORD5: action name breaks a tie
         ],
     ).to_list(None)
     logins = await db.login_events.aggregate(
@@ -1626,7 +1637,7 @@ async def activity(
             e["last_login"] = l["last"]
         else:
             e["failed"] += l["count"]
-    rows = sorted(per.values(), key=lambda r: -r["failed"])
+    rows = sorted(per.values(), key=lambda r: (-r["failed"], r["email"] or ""))
     failed_recent = (
         await db.login_events.find(
             {"success": False, "created_at": rng, **__import__("services.platform", fromlist=["x"]).login_scope(user)},
@@ -1854,7 +1865,7 @@ async def service_sla(
         if s.get("rating"):
             r["_ratings"].append(s["rating"])
     rows = []
-    for r in sorted(by.values(), key=lambda x: -x["total"]):
+    for r in sorted(by.values(), key=lambda x: (-x["total"], x["category"])):
         judged = r["sla_met"] + r["sla_breached"]
         rows.append(
             {
@@ -1949,6 +1960,7 @@ async def construction_progress(
         ).to_list(None)
     }
     rows, towers = [], []
+    blocks.sort(key=lambda b: (projects.get(b["project_id"], ""), b["name"], b["id"]))  # ORD5: project, tower, id
     for b in blocks:
         stages = b.get("construction_stages") or []
         done = sum(1 for s in stages if s.get("status") == "Completed")

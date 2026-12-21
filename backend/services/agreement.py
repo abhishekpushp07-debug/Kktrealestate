@@ -479,7 +479,7 @@ async def desk(user: dict, project_id=None, block_id=None, status=None, family=N
                 "alerts": alerts(b, f, days, b["id"] in overdue) if f["rule"] == BR.P5_FIRST else [],
             }
         )
-    rows.sort(key=lambda r: (STATUSES.index(r["status"]), -(r["days_in_status"] or 0)))
+    rows.sort(key=lambda r: (STATUSES.index(r["status"]), -(r["days_in_status"] or 0), r["booking_number"]))  # ORD5
     beyond = sum(1 for r in rows if r["account_billed_above_cap"])  # 3O REQ-653: the desk / Home count
     return {"items": rows, "counts": counts, "total": len(rows), "account_beyond_cap_count": beyond}
 

@@ -330,7 +330,8 @@ async def get_project(project_id: str, user: dict = Depends(require("masters.pro
             {"id": {"$in": p["team"]}}, {"_id": 0, "id": 1, "name": 1, "email": 1}
         ).to_list(None)
     amen = await db.amenities.find({"id": {"$in": p.get("amenity_ids", [])}}, {"_id": 0}).to_list(None)
-    p["amenities"] = amen
+    pos = {a: i for i, a in enumerate(p.get("amenity_ids", []))}
+    p["amenities"] = sorted(amen, key=lambda a: (pos.get(a["id"], 0), a["id"]))  # ORD5: the project's own order
     if p.get("milestone_template_id"):
         p["milestone_template"] = await db.milestone_templates.find_one({"id": p["milestone_template_id"]}, {"_id": 0})
     p["photos"] = [_photo_out(x) for x in _seed_photos(p)]

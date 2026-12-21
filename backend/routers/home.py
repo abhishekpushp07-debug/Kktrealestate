@@ -13,6 +13,8 @@ from services.money import present_money
 from services.read_models import get_dashboard
 
 router = APIRouter(tags=["home"])
+OVERDUE_FIELDS = ("id", "booking_id", "customer_name", "due_date", "total_demand_paise", "paid_paise", "installment_name",
+                  "milestone_name", "demand_number", "project_name", "balance_paise")  # fmt: skip
 
 
 def _months(n=12):
@@ -49,35 +51,32 @@ async def _home(user: dict):
     for r in rows:
         if r["_id"] in by:
             by[r["_id"]].update({c: r[f"{c}_paise"] / 100 for c in SPLIT_KEYS})
-    open_dem = await db.demands.find(
-        {"company_id": cid, **pf, "voided": {"$ne": True}, "status": {"$in": ["Open", "Partially Paid"]}},
-        {
-            "_id": 0,
-            "id": 1,
-            "booking_id": 1,
-            "customer_name": 1,
-            "due_date": 1,
-            "total_demand_paise": 1,
-            "paid_paise": 1,
-            "installment_name": 1,
-            "milestone_name": 1,
-            "demand_number": 1,
-            "project_name": 1,
-        },
-    ).to_list(2000)
+    # ORD5: the 8 largest overdue balances, chosen in the read itself: balance ↓, then due date ↑ (older = more
+    # urgent), then bill number — a total order, so an exact balance tie no longer depends on the read order
+    top = await db.demands.aggregate(
+        [
+            {
+                "$match": {
+                    "company_id": cid,
+                    **pf,
+                    "voided": {"$ne": True},
+                    "status": {"$in": ["Open", "Partially Paid"]},
+                    "due_date": {"$lt": today},
+                }
+            },
+            {"$addFields": {"balance_paise": {"$subtract": ["$total_demand_paise", {"$ifNull": ["$paid_paise", 0]}]}}},
+            {"$sort": {"balance_paise": -1, "due_date": 1, "demand_number": 1}},
+            {"$limit": 8},
+            {"$project": {"_id": 0, **{k: 1 for k in OVERDUE_FIELDS}}},
+        ]
+    ).to_list(8)
     # E1: ONE outstanding number — the same function (bills + demanded other charges) the Outstanding report uses
     keys = dict(zip(BANDS, ("not_due", "d0_30", "d31_60", "d61_90", "d90")))
     bands, per_bk = await t_age
     ageing = {keys[b]: v for b, v in bands.items()}
     ageing_counts = {keys[b]: sum(1 for p in per_bk.values() if p[b] > 0) for b in BANDS}  # bookings per band
-    overdue = []
-    for d in open_dem:
-        bal = d["total_demand_paise"] - (d.get("paid_paise") or 0)
-        days = (clock.today() - date.fromisoformat(d["due_date"])).days
-        if days > 0:
-            overdue.append({**d, "balance_paise": bal, "days": days})
-    overdue.sort(key=lambda x: -x["balance_paise"])
-    missing = {d["booking_id"] for d in overdue[:8] if not d.get("customer_name")}
+    overdue = [{**d, "days": (clock.today() - date.fromisoformat(d["due_date"])).days} for d in top]
+    missing = {d["booking_id"] for d in overdue if not d.get("customer_name")}
     if missing:
         names = {
             b["id"]: b
@@ -85,7 +84,7 @@ async def _home(user: dict):
                 {"id": {"$in": list(missing)}}, {"_id": 0, "id": 1, "customer_name": 1, "booking_number": 1}
             ).to_list(None)
         }
-        for d in overdue[:8]:
+        for d in overdue:
             b = names.get(d["booking_id"], {})
             d["customer_name"] = (
                 d.get("customer_name") or b.get("customer_name") or b.get("booking_number") or "Customer"
@@ -178,7 +177,7 @@ async def _home(user: dict):
         "collections_12m": [by[m] for m in months],
         "ageing_paise": ageing,
         "ageing_counts": ageing_counts,
-        "attention": {"overdue": overdue[:8], "bounced": bounced, "unassigned": unassigned},
+        "attention": {"overdue": overdue, "bounced": bounced, "unassigned": unassigned},
         "visits_today_list": visits,
         "recent": recent,
         "today": {"demands_raised": demands_today},
