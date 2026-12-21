@@ -1,4 +1,4 @@
-"""ORD3 (REQ-1863): FIN-1 / FIN-5 / CUS-1 / CUS-2 / CUS-5 detail rows (the xlsx Data sheet) come out in one fixed order,
+"""ORD3 (REQ-1863): FIN-1 / FIN-3 / FIN-5 / CUS-1 / CUS-2 / CUS-5 detail rows (the xlsx Data sheet) come out in one fixed order,
 whatever order the database hands the bookings back in. Runs the engines in a real process on the test DB copy."""
 
 import json
@@ -18,7 +18,7 @@ from db import db
 from deps import _current_roles_version
 from services import rbac
 from core.types import now_iso
-from reports_powerful import base as B, cus1, cus2, cus5, fin1, fin5
+from reports_powerful import base as B, cus1, cus2, cus5, fin1, fin3, fin5
 
 
 async def main():
@@ -29,7 +29,7 @@ async def main():
     async def flipped(user, f):
         return list(reversed(await real(user, f)))
     with cs.use_company(u["company_id"], "test"):
-        for name, m in (("FIN-1", fin1), ("FIN-5", fin5), ("CUS-1", cus1), ("CUS-2", cus2), ("CUS-5", cus5)):
+        for name, m in (("FIN-1", fin1), ("FIN-5", fin5), ("CUS-1", cus1), ("CUS-2", cus2), ("CUS-5", cus5), ("FIN-3", fin3)):
             orders = []
             for fn in (real, flipped, real):
                 B.bookings = fn
