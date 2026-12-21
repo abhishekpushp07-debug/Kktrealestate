@@ -113,3 +113,18 @@ FIN-3 ages. Not recommended.
    - correct the two bills' cash / account split (ledger data); or
    - net across buckets (changes the documented outstanding rule).
 3. GST in oldest_bill: demand-only (the ledger's view) or including GST (today's FIN-3).
+
+## Addendum (ORD2 / 12.2.9 gate, 2026-12-21): two corrections to the counts above
+- §1 and §3 counted **KKT Constructions only**: 95 bookings, because the read ran without a platform scope. Across ALL
+  companies (162 bookings, 857 demands):
+  - key (posted_at, bill no.) still changes 0 statuses;
+  - key K = (due, posted_at, bill no.) changes **10 demands, all in BK-2627-0003** of **tscheck QA Builders A** (test
+    lineage, 13 bookings, not removed by CLN1). There, nine ₹1,000 bills (DM-2627-0015…0023, due 2026-12-17, posted
+    2026-12-07) were posted after DM-2627-0003 (₹41,01,000, due 2026-12-18, posted 2026-12-03). Under K they are paid
+    first and become Paid, and DM-2627-0003's paid amount drops from ₹1,11,143 to ₹1,02,143.
+  - Today's receipt allocation (open_items, due first) already pays those small bills first, so in that booking the
+    status FIFO and the allocation disagree today; K makes them agree.
+  - 3 receipt plans of that booking change. The money_snapshot bill order changes (same bills, same statuses) in
+    BK-2627-3284 / 3285 / 3286, the 3 bookings where due order ≠ posted order.
+- §2 GST family: 14 bookings, not 5. Nine more have every bill Paid and only GST open, so FIN-3's oldest_bill is
+  "Other charge" while the ledger has no open demand. §2 counted only bookings that had a late open demand.
