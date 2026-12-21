@@ -133,6 +133,11 @@ async def collected(q: dict, fr: str, t: str, p5: bool) -> list[dict]:
     return [r for r in rows if r["amount"]]
 
 
+def _fixed(rows: list[dict]) -> list[dict]:
+    """ORD1: the detail rows (drills, the xlsx Data sheet) in one fixed order, not the order Mongo returned them."""
+    return sorted(rows, key=lambda r: (r["day"], B.uid(r)))
+
+
 def _sum(rows: list[dict]) -> int:
     return sum(r["amount"] for r in rows)
 
@@ -239,14 +244,14 @@ async def build(user: dict, f: dict) -> dict:
         "series": [{"day": d, **dict(v)} for d, v in sorted(series.items())],
         "modes": mode_rows,
         "banks": bank_rows,
-        "receipts": sorted(rows, key=lambda r: (r["day"], r["receipt"] or "")),
-        "in_hand": sorted(hand, key=lambda r: r["day"]),
-        "bounced": sorted(bounced, key=lambda r: r["day"]),
+        "receipts": sorted(rows, key=lambda r: (r["day"], r["receipt"] or "", B.uid(r))),
+        "in_hand": sorted(hand, key=lambda r: (r["day"], B.uid(r))),
+        "bounced": sorted(bounced, key=lambda r: (r["day"], B.uid(r))),
         "ties": ties,
         "ties_ok": all(x["ok"] for x in ties),
         "insights": insights(totals, mode_rows, bank_rows, p5),
         "definitions": [{"term": a, "text": b} for a, b in DEFS],
-        "items": rows + hand + bounced + prev_rows,
+        "items": [*_fixed(rows), *_fixed(hand), *_fixed(bounced), *_fixed(prev_rows)],
     }
 
 

@@ -20,7 +20,6 @@ WHERE = contextvars.ContextVar("scope_where", default=None)  # route path or job
 PLATFORM = contextvars.ContextVar("platform_reason", default=None)
 HIDE_EL = contextvars.ContextVar("hide_el", default=False)  # EL2: a signed-in non-Owner never reads EL history
 EL_ACTIONS = re.compile(r"^(el\.|ownerapp\.panic$)")
-STABLE = contextvars.ContextVar("stable_order", default=False)  # ORD1: a report engine reads rows in a fixed order
 _READS = frozenset({"find", "find_one", "count_documents", "count", "distinct", "aggregate"})
 HOME = {"id": None}  # platform.home_company_id, loaded at startup (services.company_home)
 
@@ -501,10 +500,6 @@ class ScopedCollection:
 
     def find(self, *a, **k):
         a, k = self._f("find", a, k)
-        if STABLE.get():
-            if k.get("sort"):
-                k = {**k, "sort": _with_id(k["sort"])}
-            return _Stable(self._c.find(*a, **k), bool(k.get("sort") or k.get("hint")))
         return self._c.find(*a, **k)
 
     def find_one(self, *a, **k):
@@ -599,65 +594,6 @@ class ScopedCollection:
 
     def raw(self, reason: str):
         return ScopedCollection(self._c.raw(reason), self._n)
-
-
-@contextmanager
-def stable_order():
-    """ORD1 (REQ-1860): inside a report engine every find reads its rows in a fixed order: an unsorted find in the
-    collection's own (natural) order whatever plan is chosen, and a sorted one with _id after its keys, so rows with
-    equal sort keys come back the same way on every run; differing keys keep their order (REQ-1861)."""
-    tok = STABLE.set(True)
-    try:
-        yield
-    finally:
-        STABLE.reset(tok)
-
-
-def _with_id(key, direction=None) -> list:
-    if isinstance(key, str):
-        spec = [(key, 1 if direction is None else direction)]
-    else:
-        spec = list(key.items()) if isinstance(key, dict) else list(key)
-    return spec if any(f == "_id" for f, _ in spec) else [*spec, ("_id", 1)]
-
-
-class _Stable:
-    """A report-engine cursor: natural order unless the caller sorts (then `_id` after its keys) or hints."""
-
-    __slots__ = ("_cur", "_set")
-    _CHAIN = frozenset({"limit", "skip", "batch_size", "hint", "max_time_ms", "allow_disk_use", "collation", "comment"})
-
-    def __init__(self, cur, has_order: bool):
-        self._cur, self._set = cur, has_order
-
-    def _prime(self):
-        if not self._set:
-            self._cur, self._set = self._cur.hint([("$natural", 1)]), True
-        return self._cur
-
-    def sort(self, key, direction=None):
-        self._cur, self._set = self._cur.sort(_with_id(key, direction)), True
-        return self
-
-    def __getattr__(self, item):
-        if item == "to_list":
-            return self._prime().to_list
-        v = getattr(self._cur, item)
-        if item not in self._CHAIN:
-            return v
-
-        def chained(*a, **k):
-            self._cur = v(*a, **k)
-            self._set = self._set or item == "hint"
-            return self
-
-        return chained
-
-    def __aiter__(self):
-        return self._prime().__aiter__()
-
-    def __iter__(self):
-        return iter(self._prime())
 
 
 class ScopedDatabase:

@@ -1,60 +1,38 @@
-"""ORD1 (REQ-1860 / 1861): inside a report engine an unsorted find reads in natural order (whatever the plan) and a
-sorted one gets _id after its keys; outside, finds are untouched."""
+"""ORD1 (REQ-1860 / 1861): lists with equal sort keys come out in one fixed order (the row's own id last); rows whose
+keys differ keep their order."""
 
-import asyncio
+import random
 
-from core import company_scope as cs
-
-
-class Cur:
-    def __init__(self, k):
-        self.sorts, self.k, self.hints = [], k, []
-
-    def hint(self, h):
-        self.hints.append(h)
-        return self
-
-    def sort(self, key, direction=None):
-        self.sorts.append(key if direction is None else [(key, direction)])
-        return self
-
-    def limit(self, n):
-        self.n = n
-        return self
-
-    async def to_list(self, n=None):
-        return []
+from reports_powerful import base as B
+from reports_powerful import fin2
 
 
-class Coll:
-    def find(self, *a, **k):
-        return Cur(k)
+def _rows():
+    return [
+        {"id": f"p{i}", "day": "2026-12-0" + str(1 + i % 3), "kind": k, "receipt": f"R{i % 4}", "_sort": a, "amount": a}
+        for i, (k, a) in enumerate([("Cleared", 500), ("Cleared", 500), ("Reversed", 500), ("Cleared", 900)] * 3)
+    ]
 
 
-def _find(**k):
-    return cs.ScopedCollection(Coll(), "zz_ord1_unscoped").find({}, **k)
+def test_drill_and_detail_rows_have_one_order_whatever_the_arrival_order():
+    rng = random.Random(1860)
+    drills, details = set(), set()
+    for _ in range(20):
+        rows = _rows()
+        rng.shuffle(rows)
+        drills.add(tuple(B.uid(r) for r in sorted(rows, key=lambda r: (-r["_sort"], B.uid(r)))))
+        details.add(tuple(B.uid(r) for r in fin2._fixed(rows)))
+    assert len(drills) == 1 and len(details) == 1
 
 
-def test_outside_a_report_engine_finds_are_untouched():
-    c = _find()
-    assert isinstance(c, Cur) and c.sorts == []
+def test_differing_keys_keep_their_order():
+    rows = _rows()
+    out = sorted(rows, key=lambda r: (-r["_sort"], B.uid(r)))
+    assert [r["_sort"] for r in out] == sorted((r["_sort"] for r in rows), reverse=True)
+    days = [r["day"] for r in fin2._fixed(rows)]
+    assert days == sorted(days)
 
 
-def test_report_engine_find_defaults_to_natural_order_and_appends_id_after_any_sort():
-    with cs.stable_order():
-        c = _find()
-        asyncio.run(c.to_list(None))
-        assert c._cur.hints == [[("$natural", 1)]] and c._cur.sorts == []
-        h = _find().hint("by_day")
-        asyncio.run(h.to_list(None))
-        assert h._cur.hints == ["by_day"]
-        c = _find().sort("day", -1).limit(5)
-        asyncio.run(c.to_list(None))
-        assert c._cur.sorts[-1] == [("day", -1), ("_id", 1)] and c._cur.n == 5 and c._cur.hints == []
-        assert _find().sort([("a", 1), ("b", -1)])._cur.sorts[-1] == [("a", 1), ("b", -1), ("_id", 1)]
-        assert _find().sort({"a": -1})._cur.sorts[-1] == [("a", -1), ("_id", 1)]
-        assert _find().sort([("_id", -1)])._cur.sorts[-1] == [("_id", -1)]
-        kw = _find(sort=[("amount", -1)])
-        asyncio.run(kw.to_list(None))
-        assert kw._cur.k["sort"] == [("amount", -1), ("_id", 1)] and kw._cur.sorts == [] and kw._cur.hints == []
-    assert _find().sorts == []
+def test_a_cleared_and_a_reversed_row_of_one_payment_are_told_apart():
+    a, b = {"id": "p1", "kind": "Cleared", "day": "d"}, {"id": "p1", "kind": "Reversed", "day": "d"}
+    assert B.uid(a) != B.uid(b)

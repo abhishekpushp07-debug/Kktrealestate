@@ -16,6 +16,12 @@ FLOOR_BANDS = [("Ground–4", 0, 4), ("5–9", 5, 9), ("10–14", 10, 14), ("15+
 FILTER_KEYS = ["projects", "towers", "flat_types", "floor_bands", "facing", "customer_type", "sales", "statuses"]
 
 
+def uid(r: dict) -> tuple:
+    """ORD1 (REQ-1860): the row's own identity, the final tie-breaker after a list's sort keys (a payment can be a
+    Cleared and a Reversed row, so kind / day come along)."""
+    return tuple(str(r.get(k) or "") for k in ("id", "booking_id", "receipt", "bill", "kind", "day", "date"))
+
+
 def sees_p5(user: dict) -> bool:
     return P5_PERM in (user.get("permissions") or [])
 

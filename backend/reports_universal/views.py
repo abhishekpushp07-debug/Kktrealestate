@@ -287,7 +287,7 @@ def drill(kpi: str, f: dict, ds: dict) -> dict | None:
     rows = [{"booking_id": r["booking_id"], "booking_number": r["booking_number"], "customer_name": r.get("customer_name"),
              "tower": r.get("tower"), "flat": r.get("flat"), "customer_type": r["customer_type"], "value": val(r)}
             for r in ds["rows"] if val(r)]  # fmt: skip
-    rows.sort(key=lambda r: -r["value"])
+    rows.sort(key=lambda r: (-r["value"], r["booking_id"]))  # ORD1: equal values in one fixed order
     return {"kpi": kpi, "label": card["label"], "value": card["value"], "kind": "bookings", "rows": rows,
             "sum": sum(r["value"] for r in rows), "scope": scope_sentence(f, ds)}  # fmt: skip
 
