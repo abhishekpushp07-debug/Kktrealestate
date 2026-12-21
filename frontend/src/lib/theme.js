@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import api from "@/lib/api";
+import api, { tokens } from "./api";
 
 // localStorage: theme — non-sensitive UI preference (CR-7); the server profile is the source of truth
 const KEY = "kkt:theme";
@@ -30,10 +30,12 @@ function apply(t) {
 }
 
 async function save(t) {
+  if (!tokens.access && !tokens.csrf) return; // TT1: signed out — no profile to save to; the device keeps the theme
   try {
     await api.patch("/auth/me/preferences", { theme: t }, { unversioned: true });
     pending = null;
-  } catch {
+  } catch (e) {
+    if (e?.response?.status === 401) return; // the session ended meanwhile: device-only, nothing to retry
     pending = t; // kept for this session; retried until the profile accepts it
     toast.warning("Theme not saved — will retry", { id: "theme-save" });
     clearTimeout(timer);
