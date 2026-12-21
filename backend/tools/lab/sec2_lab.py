@@ -176,6 +176,7 @@ class T:
                         if L.db.parking_slots.count_documents({"project_id": p["id"], "status": "Available", "flat_id": None}))  # fmt: skip
         self.flats = {p: [f for f in pool if f["project_id"] == p] for p in (self.P1, self.P2)}
         self.done_towers = set()  # towers whose last stage is already done: a booking on lab_plan demands GST at once
+        self.nodue_towers = set()  # towers whose plan bills nothing at booking (yet): no open share to waive
         del act
         self.hr = L.db.hold_reasons.find_one({"company_id": L.home, "is_active": {"$ne": False}})["id"]
         self.other_co = L.db.companies.find_one({"id": {"$ne": L.home}, "company_code": "TS7101"})["id"]
@@ -190,7 +191,7 @@ class T:
         def ok(f, seen):
             if f["id"] in seen or L.db.flats.find_one({"id": f["id"]})["status"] != "Available":
                 return False
-            if staged and f["block_id"] in self.done_towers:
+            if staged and f["block_id"] in self.done_towers or f["block_id"] in self.nodue_towers:
                 return False
             return not staged or bool(
                 (L.db.construction_stage_plans.find_one({"block_id": f["block_id"], "is_active": True}) or {}).get(
@@ -278,15 +279,21 @@ class T:
                 return
         raise RuntimeError(f"still due after settling: {s.get('due_paise')} {s.get('other_charges_due_paise')}")
 
+    def booking_due(self, p, paise):
+        """A booking with at least that much open on its Account share (its summary lands after the booking); a tower
+        whose plan bills nothing at booking yet (live data) is skipped for the next try."""
+        for _ in range(3):
+            b = self.booking(p)
+            for _ in range(40):
+                if ((self.L.db.bookings.find_one({"id": b["id"]}, {"summary": 1}) or {}).get("summary") or {}).get("account_due_paise", 0) >= paise:  # fmt: skip
+                    return b
+                time.sleep(0.5)
+            self.nodue_towers.add(b.get("block_id") or self.L.db.bookings.find_one({"id": b["id"]})["block_id"])
+        return b
+
     def waiver(self, p, who="accounts"):
-        b = self.L.cache.setdefault(p, {}).get("wbk") or self.booking(p)
+        b = self.L.cache.setdefault(p, {}).get("wbk") or self.booking_due(p, 30001)
         self.L.cache[p]["wbk"] = b
-        for _ in range(40):
-            if (self.L.db.bookings.find_one({"id": b["id"]}, {"summary": 1}).get("summary") or {}).get(
-                "account_due_paise", 0
-            ) > 30000:
-                break
-            time.sleep(0.5)
         st, js, _ = self.L.web("/waivers", who, {"booking_id": b["id"], "target": share_of(self.L, b["id"], 300),
                                                          "amount": 300, "reason": "sec2 probe"})  # fmt: skip
         return js.get("id") if st == 201 else None
@@ -531,7 +538,7 @@ def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
         }
         return S + f"/refunds/{rid}/pay", body, None
     if k == "POST /sales/waivers":
-        b = bk()
+        b = t.booking_due(p, 10000) if fresh else once("bk:waivers", lambda: t.booking_due(p, 10000))
         return (
             S + "/waivers",
             {"booking_id": b["id"], "target": share_of(L, b["id"], 100), "amount": 100, "reason": "sec2 probe"},
