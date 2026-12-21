@@ -130,7 +130,9 @@ async def build(user: dict, f: dict) -> dict:
                      "b": totals["refund_payable"]})  # fmt: skip
     for t in ties:
         t["ok"] = t["a"] == t["b"]
-    key = lambda x: (x.get("customer_type") != "Regular", x.get("date") or "")
+    key = lambda x: (x.get("customer_type") != "Regular", x.get("date") or "", B.uid(x))  # ORD3: final tie-breaker
+    cancels.sort(key=key)  # ORD3: the detail rows / xlsx Data follow the same order as the lists
+    transfers.sort(key=key)
     return {
         "code": "CUS-5",
         "name": "Cancellations, Transfers, Refunds & Waivers",
@@ -139,9 +141,9 @@ async def build(user: dict, f: dict) -> dict:
         "as_of": day.isoformat(),
         "waivers_visible": see_w,
         "totals": totals,
-        "cancellations": sorted(cancels, key=key),
+        "cancellations": cancels,
         "refunds": refunds,
-        "transfers": sorted(transfers, key=key),
+        "transfers": transfers,
         "waivers": waivers,
         "ties": ties,
         "ties_ok": all(t["ok"] for t in ties),

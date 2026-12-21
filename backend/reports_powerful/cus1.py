@@ -103,6 +103,7 @@ async def build(user: dict, f: dict) -> dict:
             x[k] += m[k]
         items.append({**bk, "customer_id": x["customer_id"], "customer": x["customer"],
                       "k_type": r["customer_type"], "_sort": m["due"]})  # fmt: skip
+    items.sort(key=lambda r: (r["customer"] or "", B.uid(r)))  # ORD3: detail rows / xlsx Data in one fixed order
     custs = sorted(per.values(), key=lambda c: (c["customer_type"] != "Regular", -c["due"], c["customer"] or ""))
     blocks = {}
     for c in custs:

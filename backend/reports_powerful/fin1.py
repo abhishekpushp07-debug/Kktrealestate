@@ -121,6 +121,7 @@ async def build(user: dict, f: dict) -> dict:
         for r in rows:
             B.add(full, B.money_of(r, True))
         months = None
+    items.sort(key=lambda r: (r["booking"] or "", B.uid(r)))  # ORD3: detail rows / xlsx Data in one fixed order
     tw = sorted(
         towers.values(), key=lambda t: (t["code"], lk["blocks"].get(t["tower_id"], {}).get("position") or 0, t["tower"])
     )
