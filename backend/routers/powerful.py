@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from core.company_scope import stable_order
 from db import db
 from deps import report_scope_filter, require_any
 from reports_powerful import base as B
@@ -327,7 +328,8 @@ async def _run(code: str, user: dict, f: Filters, section: str | None = None) ->
     # A5: follow-up state moves with the clock, so ENQ-3/ENQ-5 builds are keyed to the minute as well
     tail = f":{int(time.time() // 60)}" if code in enq.LIVE else ""  # a minute bucket, not a date
     async with opened_as(user, code) as u:  # B1b: own-code opens build as today's shared-code holder
-        return await ttlcache.cached(_key(code, user, fd, today, tail), CACHE_S, lambda: BUILDERS[code](u, fd))
+        with stable_order():  # ORD1: rows with equal sort keys come back the same way on every run
+            return await ttlcache.cached(_key(code, user, fd, today, tail), CACHE_S, lambda: BUILDERS[code](u, fd))
 
 
 CACHE_S = 600  # A1-d: keyed on the shared data stamp, so any write gives a fresh build; repeats are instant
@@ -437,6 +439,11 @@ async def export_input(
 async def export_bytes(code: str, fmt: str, user: dict, fd: dict, today: str, out: dict, line: str, res=None) -> bytes:
     """The file of one export (CUS-1's PDF = the statement book; a big one builds through _book_job's same builder);
     `res` = the worker the website's quick export reserved (BW1-r1)."""
+    with stable_order():  # ORD1: the statement book reads its rows in a fixed order too
+        return await _export_bytes(code, fmt, user, fd, today, out, line, res)
+
+
+async def _export_bytes(code, fmt, user, fd, today, out, line, res):
     if code == "CUS-1" and fmt == "pdf":
         return await ttlcache.cached(
             _key(code, user, fd, today, ":book"), CACHE_S, _async_book(user, fd, out, line, res), local=True
@@ -598,7 +605,8 @@ async def drill_section(section: str, code: str, body: DrillBody, user: dict = D
     if code == "CUS-1" and body.by == "customer":  # the card's bills-and-receipts timeline
         own = {r["booking_id"]: body.id for r in out["items"] if r["customer_id"] == body.id}
         async with opened_as(user, code) as u:
-            rows = await cus1.timeline(u, body.filters.model_dump(), own)
+            with stable_order():
+                rows = await cus1.timeline(u, body.filters.model_dump(), own)
         return _strip_p5({"rows": rows, "count": len(rows)}, out["account_only"])
     hidden = (body.id == "waivers" and not out.get("waivers_visible")) or (body.id == "forfeit" and out["account_only"])
     if code == "CUS-5" and body.by == "cube" and hidden:  # REQ-811 / waiver_register.view: a hidden cube has no rows

@@ -629,7 +629,8 @@ async def build(code: str, wu: dict, fd: dict) -> dict:
     B.RECOMPUTED.set([0, 0])
     try:
         own = code in ENGINES
-        out = await (ENGINES[code](wu, fd) if own else PW._run(code, wu, PW.Filters(**fd), OR.LIVE[code]))
+        with cs.stable_order():  # ORD1 (CASH-DAY / HISTORY read through their website handlers)
+            out = await (ENGINES[code](wu, fd) if own else PW._run(code, wu, PW.Filters(**fd), OR.LIVE[code]))
     except ApiError as e:
         if e.status_code == 422:
             raise OR.bad(str(e.detail)) from None

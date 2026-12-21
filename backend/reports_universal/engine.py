@@ -122,6 +122,13 @@ FAST = os.environ.get("KKT_FAST_REPORTS", "on") != "off"  # 5S S2-R switch: off 
 async def dataset(user: dict, f: dict) -> dict:
     """5S S2-R: one dataset per viewer + filters + as-of + data stamps, shared by hub figures, Universal run, the
     everyday reports and books (single-flight). Each caller gets its own copy, so no caller can change another's."""
+    from core.company_scope import stable_order
+
+    with stable_order():  # ORD1: rows with equal sort keys come back the same way on every run
+        return await _shared_dataset(user, f)
+
+
+async def _shared_dataset(user: dict, f: dict) -> dict:
     if not FAST:
         return await _dataset(user, f)
     import json
