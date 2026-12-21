@@ -133,7 +133,7 @@ async def build(user: dict, f: dict) -> dict:
     per = await B.per_booking("fin3", rows, key, lambda miss: _compute(miss, day, past, p5))
     bands, bills, debtors = dict.fromkeys(BANDS, 0), [], []
     gross_all = adv_all = 0
-    for r in rows:
+    for r in sorted(rows, key=lambda r: (r["booking_number"] or "", B.uid(r))):  # ORD3: output order only
         x = per[r["id"]]
         b, bl = x["b"], x["bl"]
         m = B.money_of(r, p5)
