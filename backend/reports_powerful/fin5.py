@@ -58,7 +58,7 @@ async def build(user: dict, f: dict) -> dict:
     by_project = defaultdict(lambda: {"billed": 0, "expected": 0, "unscheduled": 0})
     stages = defaultdict(lambda: {"expected": 0, "n": 0, "basis": None})  # (stage, planned day) — one date per row
     items, billed_all, exp_all = [], 0, 0
-    for r in rows:
+    for r in sorted(rows, key=lambda r: (r["booking_number"] or "", B.uid(r))):  # ORD3: detail rows in one fixed order
         x = per[r["id"]]
         pname = lk["projects"].get(r["project_id"], {}).get("name", "—")
         for it in x["items"]:

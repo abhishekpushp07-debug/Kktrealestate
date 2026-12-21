@@ -109,7 +109,7 @@ async def build(user: dict, f: dict) -> dict:
         *[settle_days(ids, e, p5) for e in ends],
     )
     per: dict = {}
-    for r in rows:
+    for r in sorted(rows, key=lambda r: (r["booking_number"] or "", B.uid(r))):  # ORD3: one order whatever the read
         c = per.setdefault(r.get("customer_id"), {
             "customer_id": r.get("customer_id"), "customer": r.get("customer_name"), "customer_type": r["customer_type"],
             "sales": lk["users"].get(r.get("sales_user_id"), "—"), "flats": [], "booking_ids": [],
@@ -138,7 +138,7 @@ async def build(user: dict, f: dict) -> dict:
                           "classic": CLASSIC.get(s, "Nothing due yet"), "k_score": s,
                           "avg_days_late": round(c["late_days"] / c["late"]) if c["late"] else 0})  # fmt: skip
     custs.sort(key=lambda c: (c["customer_type"] != "Regular", SCORES.index(c["score"]), -(c["on_time_pct"] or 0),
-                              c["customer"] or ""))  # fmt: skip
+                              c["customer"] or "", c["customer_id"] or ""))  # fmt: skip
     n = sum(c["bills_due"] for c in custs)
     on = sum(c["on_time"] for c in custs)
     late_n, late_d = sum(c["late"] for c in custs), sum(c["late_days"] for c in custs)
