@@ -17,15 +17,15 @@ EXCEPTIONS = {
     "BK-2627-3243": ("GST", "unpaid GST part ₹1,455 due 2026-08-28 (90+) is older than the oldest open demand (2026-10-18)"),
     "BK-2627-3246": ("GST", "unpaid GST part ₹2,848 due 2026-12-01 is older than the oldest open demand"),
     # ORD2 gate (2026-12-21): 9 more of the same GST family, missed by ord2b §2, which only counted bookings with a late open demand
-    "BK-2526-3856": ("GST", "every bill Paid, only GST is open (oldest part ₹60,750 due 2025-06-28): FIN-3 oldest_bill = Other charge, ledger has no open demand"),
-    "BK-2526-3862": ("GST", "every bill Paid, only GST is open (oldest part ₹500 due 2026-08-31): FIN-3 oldest_bill = Other charge, ledger has no open demand"),
-    "BK-2526-3863": ("GST", "every bill Paid, only GST is open (oldest part ₹1,071 due 2025-08-04): FIN-3 oldest_bill = Other charge, ledger has no open demand"),
-    "BK-2526-3873": ("GST", "every bill Paid, only GST is open (oldest part ₹500 due 2026-09-02): FIN-3 oldest_bill = Other charge, ledger has no open demand"),
-    "BK-2526-3877": ("GST", "every bill Paid, only GST is open (oldest part ₹2,232 due 2026-08-31): FIN-3 oldest_bill = Other charge, ledger has no open demand"),
-    "BK-2526-3881": ("GST", "every bill Paid, only GST is open (oldest part ₹2,110 due 2026-09-02): FIN-3 oldest_bill = Other charge, ledger has no open demand"),
-    "BK-2526-3900": ("GST", "every bill Paid, only GST is open (oldest part ₹57,566 due 2026-03-06): FIN-3 oldest_bill = Other charge, ledger has no open demand"),
-    "BK-2526-3902": ("GST", "every bill Paid, only GST is open (oldest part ₹51,575 due 2026-05-31): FIN-3 oldest_bill = Other charge, ledger has no open demand"),
-    "BK-2526-3901": ("GST", "every bill Paid, only GST is open (oldest part ₹2,254 due 2026-08-31): FIN-3 oldest_bill = Other charge, ledger has no open demand"),
+    "BK-2526-3856": ("GST", "every bill Paid, only GST is open (oldest part ₹60,750 due 2025-06-28): FIN-3 oldest = Other charge; ledger: none open"),
+    "BK-2526-3862": ("GST", "every bill Paid, only GST is open (oldest part ₹500 due 2026-08-31): FIN-3 oldest = Other charge; ledger: none open"),
+    "BK-2526-3863": ("GST", "every bill Paid, only GST is open (oldest part ₹1,071 due 2025-08-04): FIN-3 oldest = Other charge; ledger: none open"),
+    "BK-2526-3873": ("GST", "every bill Paid, only GST is open (oldest part ₹500 due 2026-09-02): FIN-3 oldest = Other charge; ledger: none open"),
+    "BK-2526-3877": ("GST", "every bill Paid, only GST is open (oldest part ₹2,232 due 2026-08-31): FIN-3 oldest = Other charge; ledger: none open"),
+    "BK-2526-3881": ("GST", "every bill Paid, only GST is open (oldest part ₹2,110 due 2026-09-02): FIN-3 oldest = Other charge; ledger: none open"),
+    "BK-2526-3900": ("GST", "every bill Paid, only GST is open (oldest part ₹57,566 due 2026-03-06): FIN-3 oldest = Other charge; ledger: none open"),
+    "BK-2526-3902": ("GST", "every bill Paid, only GST is open (oldest part ₹51,575 due 2026-05-31): FIN-3 oldest = Other charge; ledger: none open"),
+    "BK-2526-3901": ("GST", "every bill Paid, only GST is open (oldest part ₹2,254 due 2026-08-31): FIN-3 oldest = Other charge; ledger: none open"),
 }  # fmt: skip
 SHARE = {"P5": "cash_open_paise", "Account": "account_open_paise"}
 
