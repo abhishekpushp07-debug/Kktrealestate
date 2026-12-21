@@ -97,7 +97,7 @@ from core import company_scope as cs
 from core.types import now_iso
 from db import db
 from deps import _current_roles_version
-from reports_powerful import fin3
+from reports_powerful import fin3, fin5
 from services import clock, rbac
 from services import definitions as D
 from tools import fin3_ledger_law as LAW
@@ -112,10 +112,12 @@ async def main():
         bks = {b["id"]: b["booking_number"] for b in await db.bookings.find(
             {"company_id": u["company_id"], "status": {"$in": D.LIVE_BOOKING_STATUSES}}, {"_id": 0, "id": 1, "booking_number": 1}).to_list(None)}
         dem = await db.demands.find({"booking_id": {"$in": list(bks)}, "voided": {"$ne": True}}, {"_id": 0}).to_list(None)
+        f5 = await fin5.build(u, {})
     rows = LAW.check(bks, out["items"], out["debtors"], dem, clock.today().isoformat())
+    b5 = LAW.check_fin5(bks, f5["items"], dem)
     excused, breaking = LAW.verdict(rows, named=False)
     print("ORD2RESULT " + json.dumps({"bookings": len(bks), "bills": len(out["items"]), "excused": [[r["booking"], r["kind"]] for r in excused],
-                                      "breaking": breaking[:5], "n_breaking": len(breaking)}, default=str))
+                                      "breaking": breaking[:5], "n_breaking": len(breaking), "fin5_breaking": b5[:5]}, default=str))
 
 asyncio.run(main())
 """
@@ -125,7 +127,7 @@ def test_fin3_bills_equal_the_ledger():
     r = _run(LAW)
     print({k: v for k, v in r.items() if k != "breaking"})
     assert r["bookings"] > 10 and r["bills"] > 10, r
-    assert r["n_breaking"] == 0, r
+    assert r["n_breaking"] == 0 and r["fin5_breaking"] == [], r
 
 
 # BK-2627-0003 of "tscheck QA Builders A" (preview, 2026-12-21): nine ₹1,000 bills due 12-17 were posted AFTER the

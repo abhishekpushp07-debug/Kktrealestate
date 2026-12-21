@@ -709,6 +709,10 @@ def _fin3_ledger_law(A, H, tie, db, cid):
     tie("fin3-ledger", f"excused definition cases == the {len(LAW.EXCEPTIONS)} named (off-list: {', '.join(extra) or 'none'})",
         len({r["booking"] for r in excused}), len(LAW.EXCEPTIONS))  # fmt: skip
     tie("fin3-ledger", "named cases off the named list", len(extra), 0)
+    f5 = post("/powerful/fin/FIN-5/drill", by="all")["rows"]
+    b5 = LAW.check_fin5(bks, f5, dem)
+    names5 = ", ".join(r["booking"] for r in b5[:12]) or "none"
+    tie("fin3-ledger", f"FIN-5 Billed rows per bill == ledger per-bill open (PSPL1 excused): breaking = {names5}", len(b5), 0)  # fmt: skip
 
 
 def _v3_rows(g, key, **params):
