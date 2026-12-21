@@ -600,8 +600,10 @@ async def _universal(wu: dict, fd: dict) -> dict:
 
 
 async def _day_book(wu: dict, fd: dict) -> dict:
-    today = clock.today()  # GET /api/roznamcha/range needs both dates; the Roznamcha screen opens on today
-    d1, d2 = (date.fromisoformat(fd[k]) if k in fd else today for k in ("date_from", "date_to"))
+    # GET /api/roznamcha/range needs both dates; the Roznamcha screen opens on today. BADF1: one date alone is that
+    # one day (a lone "To" before today was today→To, a descending range → 422 BAD_FILTER)
+    one = fd.get("date_from") or fd.get("date_to")
+    d1, d2 = (date.fromisoformat(fd.get(k) or one) if one else clock.today() for k in ("date_from", "date_to"))
     return await RZ.day_book_range(d1, d2, wu)
 
 
