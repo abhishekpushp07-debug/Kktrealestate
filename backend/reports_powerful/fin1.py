@@ -121,6 +121,7 @@ async def build(user: dict, f: dict) -> dict:
         for r in rows:
             B.add(full, B.money_of(r, True))
         months = None
+    top_due = heapq.nlargest(10, items, key=lambda r: r["due"])  # before ORD3's sort: the top-10 cut stays as 12.2.7
     items.sort(key=lambda r: (r["booking"] or "", B.uid(r)))  # ORD3: detail rows / xlsx Data in one fixed order
     tw = sorted(
         towers.values(), key=lambda t: (t["code"], lk["blocks"].get(t["tower_id"], {}).get("position") or 0, t["tower"])
@@ -166,7 +167,7 @@ async def build(user: dict, f: dict) -> dict:
         "totals": tot,
         "towers": tw,
         "projects": sorted(projects.values(), key=lambda p: p["code"]),
-        "top_due": heapq.nlargest(10, items, key=lambda r: r["due"]),
+        "top_due": top_due,
         "months": [{"m": k, **v} for k, v in months.items()] if months else None,
         "ties": ties,
         "ties_ok": all(x["ok"] for x in ties),
