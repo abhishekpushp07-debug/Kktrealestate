@@ -154,7 +154,7 @@ const dark: ThemeColors = {
   surfaceInverse: "#12163A",
   onSurfaceInverse: "#FFFFFF",
   onSurfaceInverseMuted: "#B3B8DF",
-  muted: "#D3D8F2",
+  muted: "#F1F3FD",
   brand: "#E2B94F",
   onBrand: "#0A0E22",
   brandPrimary: "#E2B94F",

@@ -1,3 +1,4 @@
+import { useNameTip } from "./ui/liquid/Orb";
 import type { ReactNode } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -24,6 +25,7 @@ export function Header(p: {
   testID: string;
 }) {
   const pressedLook = usePressed();
+  const backTip = useNameTip("Back");
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors, variant } = useTheme();
@@ -38,6 +40,8 @@ export function Header(p: {
         {p.onBack && (
           <Pressable
             onPress={p.onBack}
+            onLongPress={backTip.onLongPress}
+            delayLongPress={backTip.delayLongPress}
             hitSlop={6}
             accessibilityRole="button"
             accessibilityLabel="Back"
@@ -47,6 +51,7 @@ export function Header(p: {
             <View style={styles.flip}>
               <Icon name="chevron" size={20} color={colors.heading} />
             </View>
+            {backTip.tip}
           </Pressable>
         )}
         <View style={styles.flex} />
@@ -77,9 +82,11 @@ export function Button(p: {
 }) {
   const pressedLook = usePressed();
   const styles = useStyles();
-  const { colors, scheme } = useTheme();
+  const { colors, scheme, variant } = useTheme();
   const kind = p.kind ?? "primary";
   const tinted = kind === "primary" && !!p.tint;
+  // AP-UI7 (REQ-1846): in Day the primary is a glowing blue-violet pill that tilts a little when pressed
+  const dayPill = kind === "primary" && !tinted && variant === "glass";
   return (
     <Pressable
       testID={p.testID}
@@ -89,12 +96,15 @@ export function Button(p: {
         styles.button,
         styles[kind],
         tinted && { overflow: "hidden", shadowColor: p.tint![0] },
+        dayPill && styles.dayPill,
         pressed && pressedLook,
+        // AP-UI7 (REQ-1844): a soft jelly squish on press (the Day primary also tilts)
+        pressed && { transform: dayPill ? [{ perspective: 600 }, { rotateX: "12deg" }, { scale: 0.97 }] : [{ scale: 0.97 }] },
       ]}
     >
       {kind === "primary" && (
         <LinearGradient
-          colors={p.tint ?? [colors.pillA, colors.pillB]}
+          colors={p.tint ?? (dayPill ? ["#3D5BF5", "#6A3FE6"] : [colors.pillA, colors.pillB])}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -173,6 +183,7 @@ export function Chip(p: {
 }
 
 const useStyles = makeStyles((c) => ({
+  dayPill: { shadowColor: "#6D5CFF", shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.7)" },
   chip: {
     minHeight: 44, // AP-Q3: tap targets ≥ 44
     paddingHorizontal: 14,

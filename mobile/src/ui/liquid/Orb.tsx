@@ -2,13 +2,16 @@
 // SVG art (no image asset): a clear sphere with a thick refracting rim, a crescent specular, glowing liquid with
 // two phase-shifted waves, rising bubbles and a soft colour glow under it. Moving parts are transforms/opacity on
 // the UI thread driven by ONE shared clock that runs only while a live orb is mounted on a focused screen.
+import * as Haptics from "expo-haptics";
 import { useIsFocused } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, type ReactNode, useEffect, useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
+  FadeIn,
+  FadeOut,
   makeMutable,
   ReduceMotion,
   useAnimatedStyle,
@@ -19,6 +22,28 @@ import Svg, { Circle, Defs, Ellipse, LinearGradient as Grad, Path, RadialGradien
 
 import { useCalm } from "../../motion";
 import { nextId } from "./tokens";
+
+// AP-UI7 (REQ-1845): one light haptic tick (lens drop change, Home folder open). No-op on the web.
+export const tick = () => {
+  if (Platform.OS !== "web") void Haptics.selectionAsync().catch(() => undefined);
+};
+
+// AP-UI7 (REQ-1847/1848): an icon-only button says its name in a small glass pill on a long press (≈ 1.5 s, then
+// it fades). A tap is untouched (onPress stays as it was).
+export function useNameTip(name: string) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    const t = setTimeout(() => setOn(false), 1500);
+    return () => clearTimeout(t);
+  }, [on]);
+  const tip = on ? (
+    <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(250)} style={st.tip} pointerEvents="none" testID="name-tip">
+      <Text style={st.tipText}>{name}</Text>
+    </Animated.View>
+  ) : null;
+  return { onLongPress: () => setOn(true), delayLongPress: 450, tip };
+}
 
 // [deep, bright, glow] per Home folder and per report segment (REQ-1825/1826)
 export const ORB: Record<string, [string, string, string]> = {
@@ -191,7 +216,7 @@ const JELLY: Record<string, [string, string]> = {
   red: ["#E11D48", "#9F1239"],
   amber: ["#D97706", "#92400E"],
   green: ["#16A34A", "#166534"],
-  blue: ["#2563EB", "#1E3A8A"],
+  blue: ["#1D4ED8", "#1E3A8A"],
   slate: ["#64748B", "#334155"],
 };
 export function JellyPill({ text, tone, testID }: { text: string; tone: keyof typeof JELLY; testID?: string }) {
@@ -199,7 +224,7 @@ export function JellyPill({ text, tone, testID }: { text: string; tone: keyof ty
   return (
     <View style={st.jelly} testID={testID}>
       <LinearGradient colors={[a, b]} style={StyleSheet.absoluteFill} />
-      <LinearGradient colors={["rgba(255,255,255,0.55)", "rgba(255,255,255,0)"]} style={st.jellyHi} />
+      <LinearGradient colors={["rgba(255,255,255,0.32)", "rgba(255,255,255,0)"]} style={st.jellyHi} />
       <View style={st.jellyRim} />
       <Text style={st.jellyText}>{text}</Text>
     </View>
@@ -244,6 +269,8 @@ const st = StyleSheet.create({
   ball: { overflow: "hidden", backgroundColor: "rgba(255,255,255,0.07)" },
   dot: { position: "absolute", borderRadius: 99, backgroundColor: "rgba(255,255,255,0.35)", borderWidth: 0.8, borderColor: "rgba(255,255,255,0.9)" },
   icon: { position: "absolute", left: 0, right: 0, alignItems: "center", justifyContent: "center" },
+  tip: { position: "absolute", top: "100%", left: 0, marginTop: 6, zIndex: 50, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: "rgba(18,20,40,0.92)", borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" },
+  tipText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   jelly: { borderRadius: 999, overflow: "hidden", paddingHorizontal: 12, paddingVertical: 4, minHeight: 26, justifyContent: "center", alignSelf: "flex-start" },
   jellyHi: { position: "absolute", left: 4, right: 4, top: 1, height: "52%", borderRadius: 999 },
   jellyRim: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" },

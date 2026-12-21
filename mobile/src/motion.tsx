@@ -202,7 +202,7 @@ export function LiquidBackground({ still = false }: { still?: boolean }) {
       <Animated.Image
         source={SILK[variant]}
         resizeMode="cover"
-        style={[{ position: "absolute", left: 0, top: 0, width: W, height: H, opacity: variant === "night" ? 0.62 : 1 }, drift]} // AP-UI6: the night aurora dimmed so light text keeps ≥ 4.5:1
+        style={[{ position: "absolute", left: 0, top: 0, width: W, height: H, opacity: variant === "night" ? 0.5 : 1 }, drift]} // AP-UI6: the night aurora dimmed so light text keeps ≥ 4.5:1
       />
       {variant === "pearl" && (
         <Image source={BRUSHED} resizeMode="repeat" style={[StyleSheet.absoluteFill, { opacity: 0.55 }]} />

@@ -12,6 +12,7 @@ import { BulgeDrop, useBulge } from "@/src/bulge";
 import { ActiveChips, FilterBar } from "@/src/filters";
 import {
   Segmented,
+  PulseDots,
   Skeleton,
   StepTrack,
   Stepper,
@@ -290,6 +291,10 @@ export default function ReportScreen() {
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} style={styles.skel} />
           ))}
+          {/* AP-UI7 (REQ-1840): three breathing dots under the glass skeleton */}
+          <View style={styles.skelDots} testID="report-loading-dots">
+            <PulseDots color={colors.onBgMuted} testID="report-loading-pulse" />
+          </View>
         </View>
       )}
       {!problem && first && (
@@ -561,6 +566,7 @@ const useStyles = makeStyles((c) => ({
     paddingHorizontal: 16,
   },
   skel: { flexBasis: "45%", flexGrow: 1, height: 84 },
+  skelDots: { flexBasis: "100%", alignItems: "center", paddingTop: 6 },
   problem: {
     margin: 16,
     marginRight: 48,

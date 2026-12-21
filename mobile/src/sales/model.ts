@@ -6,9 +6,9 @@ import { textFor } from "../write/client";
 
 // `ink`: the cell's text colour, chosen for ≥ 4.5:1 on its fill.
 export const STATUS: Record<string, { color: string; mark: string; ink: string }> = {
-  Available: { color: "#1f9d6b", mark: "●", ink: "#06131F" },
+  Available: { color: "#2bb57c", mark: "●", ink: "#06131F" }, // AP-UI7: ≥ 4.5:1 under the cell gloss
   Hold: { color: "#d99a1e", mark: "◐", ink: "#06131F" },
-  Booked: { color: "#2f6fd6", mark: "■", ink: "#FFFFFF" },
+  Booked: { color: "#2457b8", mark: "■", ink: "#FFFFFF" },
   Sold: { color: "#7a4cc2", mark: "★", ink: "#FFFFFF" },
   Blocked: { color: "#7b8794", mark: "✕", ink: "#06131F" },
   "Not for sale": { color: "#475467", mark: "⊘", ink: "#FFFFFF" },

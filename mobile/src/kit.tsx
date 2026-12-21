@@ -54,7 +54,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCalm } from "./motion";
 import { LiquidSwitch } from "./ui/liquid/LiquidSwitch";
 import { LiquidSkin } from "./ui/liquid/Skin";
-import { LensDrop } from "./ui/liquid/Orb";
+import { LensDrop, tick } from "./ui/liquid/Orb";
 import { makeStyles, useTheme } from "./theme";
 
 const SPRING = { damping: 16, stiffness: 220 };
@@ -357,8 +357,19 @@ export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
       : withRepeat(withTiming(1, { duration: 700 }), -1, true);
   }, [calm, o]);
   const a = useAnimatedStyle(() => ({ opacity: o.value }));
+  // AP-UI7 (REQ-1840): a glass skeleton row (rim + top light) with a soft shimmer band; still under reduce motion
+  const sweep = useAnimatedStyle(() => ({ transform: [{ translateX: calm ? -400 : -200 + 600 * (o.value - 0.45) / 0.55 }] }));
   return (
-    <Animated.View style={[styles.skeleton, style, a]} testID="skeleton" />
+    <Animated.View style={[styles.skeleton, styles.skelGlass, style, a]} testID="skeleton">
+      <Animated.View style={[styles.skelSweep, sweep]}>
+        <LinearGradient
+          colors={["rgba(255,255,255,0)", "rgba(255,255,255,0.28)", "rgba(255,255,255,0)"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -423,7 +434,10 @@ export function Segmented({
       {items.map((t) => (
         <Pressable
           key={t.id}
-          onPress={() => onChange(t.id)}
+          onPress={() => {
+            if (t.id !== value) tick(); // AP-UI7 (REQ-1845): the lens drop moved → one light tick
+            onChange(t.id);
+          }}
           style={styles.segItem}
           testID={`${testID}-${t.id}`}
         >
@@ -574,7 +588,7 @@ export function ToastHost() {
       style={[styles.toastHost, { bottom: insets.bottom + 124 }]}
       pointerEvents="box-none"
     >
-      {list.slice(-1).map((t) => (
+      {list.slice(-3).map((t) => ( // AP-UI7 (REQ-1842): glass toasts stack, each keeps its own timing
         <Animated.View
           key={t.id}
           entering={FadeInDown.duration(220)}
@@ -1161,6 +1175,8 @@ const useStyles = makeStyles((c) => ({
     gap: 8,
     alignItems: "center",
   },
+  skelGlass: { overflow: "hidden", borderWidth: StyleSheet.hairlineWidth * 2, borderColor: "rgba(255,255,255,0.45)", borderTopColor: "rgba(255,255,255,0.8)" },
+  skelSweep: { position: "absolute", top: 0, bottom: 0, width: 160 },
   toast: {
     flexDirection: "row",
     alignItems: "center",

@@ -1,0 +1,55 @@
+{
+ "open_ms": [
+  335,
+  200,
+  197,
+  191,
+  191,
+  189,
+  198,
+  187,
+  186,
+  189
+ ],
+ "home": [
+  {
+   "frames": 336,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "dropped_pct": 0.0
+  },
+  {
+   "frames": 336,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "dropped_pct": 0.0
+  },
+  {
+   "frames": 336,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "dropped_pct": 0.0
+  }
+ ],
+ "report": [
+  {
+   "frames": 448,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "dropped_pct": 0.0
+  },
+  {
+   "frames": 448,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "dropped_pct": 0.0
+  },
+  {
+   "frames": 448,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "dropped_pct": 0.0
+  }
+ ],
+ "open_median_ms": 191
+}

@@ -44,6 +44,7 @@ import {
   Spring,
 } from "@/src/kit";
 import { LiquidOrb, orbOf } from "@/src/ui/liquid/Orb";
+import { tick } from "@/src/ui/liquid/Orb";
 import { LinearGradient } from "expo-linear-gradient";
 import { GlassSheen, LiquidBackground, useCalm } from "@/src/motion";
 import { modeWord } from "@/src/reports";
@@ -389,7 +390,7 @@ const HomeBody = memo(function HomeBody({
                       onPress={(o) =>
                         f.id === "universal"
                           ? router.push("/downloads")
-                          : openFolder(f.id, o)
+                          : (tick(), openFolder(f.id, o)) // AP-UI7 (REQ-1845): one light haptic tick
                       }
                     />
                   ))}
@@ -461,8 +462,8 @@ function FolderCard({
             testID={`home-folder-${folder.id}-orb`}
           />
           {!sales && (
-            <View style={[styles.badge, { backgroundColor: acc.a }]}>
-              <Text style={[styles.badgeText, { color: acc.on }]}>
+            <View style={[styles.badge, { backgroundColor: "#FFFFFF" }]}>
+              <Text style={[styles.badgeText, { color: "#1E1B4B" }]}>
                 {folder.cards.length}
               </Text>
             </View>
@@ -481,8 +482,7 @@ function FolderCard({
           {hub ? (
             <Text
               style={[styles.figureText, { fontSize: 17 }]}
-              numberOfLines={1}
-              testID={sales ? "home-sales-open" : "home-downloads-open"}
+              testID={sales ? "home-sales-open" : "home-downloads-open"} // AP-UI7 (REQ-1850): the whole line, may wrap
             >
               {sales ? "Open Sales" : "Prepare a book"}
             </Text>

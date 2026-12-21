@@ -8,6 +8,8 @@ import {
   View,
 } from "react-native";
 
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Svg, { Defs, LinearGradient as SvgGrad, Path, Stop } from "react-native-svg";
 import { Fit } from "./fit";
 import { LiquidOrb, orbOf } from "./ui/liquid/Orb";
 import { Glass, useCalm } from "./motion";
@@ -15,53 +17,49 @@ import { type Figure, type Json, listTitle, rowParts } from "./reports";
 import { makeStyles } from "./theme";
 import { LiquidSkin } from "./ui/liquid/Skin";
 
-// Count-up on first show (v2 Like counter): plain ₹ / number / % figures run up to the exact server text in
-// 400 ms (JS frames, text only). The accessible label is always the final figure; reduced motion skips it.
-const PLAIN = /^(-?)(₹?)([\d,]+)(\.\d+)?(%?)$/;
-function useCountUp(text: string) {
-  const calm = useCalm();
-  const [shown, setShown] = useState(() => {
-    const m = text.match(PLAIN);
-    return m && !calm ? `${m[1]}${m[2]}0${m[5]}` : text;
-  });
-  useEffect(() => {
-    const m = text.match(PLAIN);
-    if (calm || !m) return setShown(text);
-    const dec = m[4] ? m[4].length - 1 : 0;
-    const n = Number(m[3].replace(/,/g, "") + (m[4] ?? ""));
-    const t0 = Date.now();
-    let raf = 0;
-    const tick = () => {
-      const p = Math.min(1, (Date.now() - t0) / 400);
-      if (p >= 1) return setShown(text); // ends on the exact server text
-      const v = n * (1 - Math.pow(1 - p, 3));
-      setShown(
-        m[1] +
-          m[2] +
-          v.toLocaleString("en-IN", {
-            minimumFractionDigits: dec,
-            maximumFractionDigits: dec,
-          }) +
-          m[5],
-      );
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [text, calm]);
-  return shown;
-}
+// AP-UI7 (REQ-1841): figures never count through other numbers; the totals block fades and rises in once
+// (280 ms, one animated view for all of them, so a report opens as fast as before).
 function CountUpFit(p: ComponentProps<typeof Fit>) {
-  const shown = useCountUp(p.text);
+  return <Fit {...p} />;
+}
+
+// AP-UI7 (REQ-1839): the Quiet Luxury headline card's silk: three slow light ribbons in the report's section
+// colour over the right third, and ONE slow light sweep when the card appears (none under reduce motion).
+function Silk({ tint }: { tint: [string, string] }) {
+  const calm = useCalm();
+  const [w, setW] = useState(0);
+  const x = useSharedValue(0);
+  useEffect(() => {
+    if (!calm && w) x.value = withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.quad) });
+  }, [calm, w, x]);
+  const sweep = useAnimatedStyle(() => ({ opacity: calm ? 0 : Math.sin(Math.PI * x.value) * 0.9, transform: [{ translateX: -120 + (w + 120) * x.value }, { rotate: "18deg" }] }));
+  const r = (k: number) => `M${w * 0.6} ${150 - k * 22} C${w * 0.72} ${80 - k * 30}, ${w * 0.82} ${130 - k * 18}, ${w + 10} ${30 - k * 14}`;
   return (
-    <Fit
-      {...p}
-      text={shown}
-      full={p.text}
-      short={shown === p.text ? p.short : null}
-    />
+    <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      {w > 0 && (
+        <Svg width={w} height={160} style={StyleSheet.absoluteFill}>
+          <Defs>
+            <SvgGrad id="silk" x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0" stopColor={tint[0]} stopOpacity={0} />
+              <Stop offset="0.5" stopColor={tint[0]} stopOpacity={0.55} />
+              <Stop offset="1" stopColor={tint[1]} stopOpacity={0.9} />
+            </SvgGrad>
+          </Defs>
+          {[0, 1, 2].map((k) => (
+            <Path key={k} d={r(k)} stroke="url(#silk)" strokeWidth={10 - k * 3} strokeOpacity={0.5 - k * 0.12} strokeLinecap="round" fill="none" />
+          ))}
+          {[0, 1, 2].map((k) => (
+            <Path key={`h${k}`} d={r(k)} stroke="#FFFFFF" strokeWidth={1} strokeOpacity={0.45} fill="none" />
+          ))}
+        </Svg>
+      )}
+      <Animated.View style={[styles_.sweep, sweep]}>
+        <LinearGradient colors={["rgba(255,255,255,0)", "rgba(255,255,255,0.35)", "rgba(255,255,255,0)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+      </Animated.View>
+    </View>
   );
 }
+const styles_ = StyleSheet.create({ sweep: { position: "absolute", top: -40, bottom: -40, width: 70 } });
 
 // AP-UI3: which head figure is the report's headline (the same one its Home card shows, cards.ts HEADLINES).
 export const HERO: Record<string, string> = {
@@ -93,7 +91,14 @@ export function Tiles({
   blend?: readonly string[]; // AP-UI4 Glass: the section's pastel blend, no solid accent bars
 }) {
   const styles = useStyles();
+  const calm = useCalm();
   const { width } = useWindowDimensions();
+  // AP-UI7 (REQ-1841): one shared value fades + rises the whole totals block once (no layout-animation machinery)
+  const up = useSharedValue(calm ? 1 : 0);
+  useEffect(() => {
+    if (!calm) up.value = withTiming(1, { duration: 280, easing: Easing.out(Easing.cubic) });
+  }, [calm, up]);
+  const rise = useAnimatedStyle(() => ({ opacity: 0.35 + 0.65 * up.value, transform: [{ translateY: 8 * (1 - up.value) }] }));
   if (!figures.length) return null; // HISTORY has no head totals
   const hi = Math.max(
     0,
@@ -108,7 +113,7 @@ export function Tiles({
   const em = (t: string) => [...t].reduce((n, ch) => n + (/[,.\s]/.test(ch) ? 0.3 : CHAR_EM), 0);
   const fits = (f: Figure) => em(f.text) * TILE <= room;
   return (
-    <View style={styles.tiles} testID="report-totals">
+    <Animated.View style={[styles.tiles, rise]} testID="report-totals">
       <Glass
         style={styles.hero}
         blend={blend}
@@ -130,6 +135,7 @@ export function Tiles({
             style={styles.glow}
           />
         )}
+        <Silk tint={tint} />
         <Text style={styles.heroLabel}>
           {head.label}
         </Text>
@@ -137,7 +143,7 @@ export function Tiles({
           text={head.text}
           short={null}
           size={34}
-          style={styles.tileValue}
+          style={{ ...styles.tileValue, ...styles.heroValue }}
           testID={`report-total-${head.key}-value`}
         />
         {!!head.sub && <Text style={styles.tileSub}>{head.sub}</Text>}
@@ -174,7 +180,7 @@ export function Tiles({
           {!!f.sub && <Text style={styles.tileSub}>{f.sub}</Text>}
         </Glass>
       ))}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -345,6 +351,7 @@ const useStyles = makeStyles((c) => ({
     opacity: 0.85,
   },
   tileValue: { color: c.onGlass },
+  heroValue: { fontWeight: "300", letterSpacing: 0.4, textAlign: "right" }, // AP-UI7: thin, elegant, on the right
   tileLabel: { color: c.onGlassMuted, fontSize: 14, lineHeight: 19, fontWeight: "600", flexShrink: 1 }, // AP-RC: wraps, never cut
   tileSub: { color: c.onGlassMuted, fontSize: 14, lineHeight: 19 },
   insights: {
