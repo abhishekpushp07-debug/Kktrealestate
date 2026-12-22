@@ -32,7 +32,7 @@ Evidence: /root/c1211 (gate), /root/ord2/ord5*_probe.py (probes). Requirements: 
   - source / user: sales-leads.
 - **Label (1).** The tower-template preview lists its payment plans in the template's own order
   (`default_payment_plan_template_ids`), not read order.
-- **Home "Overdue" attention list (GO, REQ-1867).** The top 8 is chosen in the database read itself:
+- **Home "Overdue" attention list (GO, REQ-1871).** The top 8 is chosen in the database read itself:
   - `$match` open + due before today, `$addFields` balance, `$sort` balance desc, due date asc (older = more urgent),
     bill number, then `$limit 8`.
   - The unsorted `.to_list(2000)` read and the Python sort by balance only are gone.
