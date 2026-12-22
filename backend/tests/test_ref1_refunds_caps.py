@@ -26,8 +26,8 @@ def _call(h, m, path, **kw):
 def _bk(cid, pid, bid, n, status, **kw):
     return {"id": _id(), "company_id": cid, "booking_number": n, "customer_id": _id(), "customer_name": f"REF1 {n}",
             "project_id": pid, "project_code": "RF1", "block_id": bid, "block_code": "T1", "flat_id": _id(),
-            "flat_snapshot": {"flat_number": n[-4:]}, "status": status, "booking_date": "2026-04-01", "summary": {}, "agreement_value_paise": 0, "cash_agreed_paise": 0,
-            "account_agreed_paise": 0, "version": 1, **kw}  # fmt: skip
+            "flat_snapshot": {"flat_number": n[-4:]}, "status": status, "booking_date": "2026-04-01", "summary": {},
+            "agreement_value_paise": 0, "cash_agreed_paise": 0, "account_agreed_paise": 0, "version": 1, **kw}  # fmt: skip
 
 
 def _company():
