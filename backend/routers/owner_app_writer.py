@@ -98,6 +98,8 @@ async def run(request: Request, d: tuple, call, status: int = 200) -> Response:
     except DuplicateKeyError:
         return await _replay(q, sha)
     try:
+        if link["company_id"] in cs.RESETTING:
+            raise ApiError(409, "Launch reset in progress — back in a few minutes", "LAUNCH_RESET")  # LR1
         if link["company_id"] in cs.LOCKED:
             raise ApiError(*EL.LOCKED)  # REQ-1497: checked again right before the write
         async with OA._gate(GATE, GATES):

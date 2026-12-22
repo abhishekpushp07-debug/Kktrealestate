@@ -143,6 +143,16 @@ EVENTS = {
             f"{a.get('booking_number', '')} · {a.get('reason', '')} · refund ₹{(a.get('refund_paise') or 0) / 100:,.0f}",
         ),
     },
+    "admin.launch_reset": {  # LR1: the Owner cleared the company's test data before launch (one row per run)
+        "entity": "company",
+        "surfaces": ["audit"],
+        "roles": [],
+        "parties": [],
+        "title": lambda a: (
+            "Launch reset",
+            f"{'keep setup' if a.get('keep_setup') else 'fresh start'} · backup {a.get('backup_id', '')}",
+        ),
+    },
     "ledger.fifo_realign": {  # ORD2: a rebuild moved stored bill statuses into the one oldest-first order; no money moved
         "entity": "booking",
         "surfaces": ["audit"],

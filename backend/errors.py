@@ -189,6 +189,9 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "FILE_FORBIDDEN": (403,),
     "FILE_RETAINED": (409,),
     "ALREADY_RUNNING": (409,),
+    "LAUNCH_RESET": (409,),  # LR1: sign-in / owner app / any call while the company is being reset
+    "TOO_SOON": (409,),  # LR1: a second reset within 10 minutes
+    "WRONG_PIN": (403,),  # LR1: the Owner's PIN, Launch reset
     "DISK_LOW": (507,),
     "PHOTO_SOURCE_MISSING": (404,),
     "FILE_SOURCE_MISSING": (404,),

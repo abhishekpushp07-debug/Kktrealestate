@@ -298,6 +298,7 @@ def platform_setting(x) -> bool:
 
 
 LOCKED: set = set()  # EL1: locked company ids (company_home.lock_loop every 2 s; the locking worker at once)
+RESETTING: set = set()  # LR1: companies in a Launch reset (lock_loop every 2 s; the running worker at once)
 SUSPENDED: set = set()  # MC2: suspended company ids (company_home refreshes every 5 s; the console sets it at once)
 LOCK_GEN = [0]  # EL1-r2: +1 on every lock/unlock in this worker; a LOCKED read begun before it is dropped
 

@@ -705,9 +705,14 @@ def _fin3_ledger_law(A, H, tie, db, cid):
     excused, breaking = LAW.verdict(LAW.check(bks, rows, run["debtors"], dem, clock.today().isoformat()))
     names = ", ".join(f"{r['booking']} ({r['kind']})" for r in breaking[:12]) or "none"
     tie("fin3-ledger", f"FIN-3 per-bill open + oldest_bill == ledger, {len(bks)} bookings: breaking = {names}", len(breaking), 0)  # fmt: skip
-    extra = sorted({r["booking"] for r in excused} ^ set(LAW.EXCEPTIONS))
-    tie("fin3-ledger", f"excused definition cases == the {len(LAW.EXCEPTIONS)} named (off-list: {', '.join(extra) or 'none'})",
-        len({r["booking"] for r in excused}), len(LAW.EXCEPTIONS))  # fmt: skip
+    # LR1: the named list is a ceiling: an excused case must be named; a named booking that no longer exists
+    # (e.g. after a Launch reset) is no failure
+    live = {r["booking"] for r in excused} | (set(LAW.EXCEPTIONS) & set(bks.values()))
+    extra = sorted({r["booking"] for r in excused} - set(LAW.EXCEPTIONS)) + sorted(
+        (set(LAW.EXCEPTIONS) & set(bks.values())) - {r["booking"] for r in excused}
+    )
+    tie("fin3-ledger", f"excused definition cases == the named still present ({len(live)} of {len(LAW.EXCEPTIONS)}; off-list: {', '.join(extra) or 'none'})",
+        len({r["booking"] for r in excused}), len(live))  # fmt: skip
     tie("fin3-ledger", "named cases off the named list", len(extra), 0)
     f5 = post("/powerful/fin/FIN-5/drill", by="all")["rows"]
     b5 = LAW.check_fin5(bks, f5, dem)
@@ -1088,7 +1093,12 @@ def _inventory_f5(g, g_acc, tie, db, cid, g_sales=None):
     status — and a viewer without real-status sees exactly the display layer the existing report gives a privileged viewer."""
     from datetime import date, timedelta
 
-    pid = db.projects.find_one({"company_id": cid, "code": "SGH"})["id"]
+    p = db.projects.find_one({"company_id": cid, "code": "SGH"}) or db.projects.find_one(
+        {"company_id": cid}, sort=[("code", 1)]
+    )
+    if not p:  # LR1: a fresh company (after a Launch reset) has no project yet
+        return
+    pid = p["id"]
     new = g("/reports/v3/project-statement", project=pid)["totals"]
     old = g("/reports/project-statement", project_id=pid)["totals"]
     for k in ("bill_raised_paise", "received_paise", "balance_signed_paise"):

@@ -168,10 +168,13 @@ def _route_perms():
                 "require_super_admin",
                 "owner_or_super_admin",
                 "access_claims",
+                "launch_reset_owner",
             ):  # EL2: token
                 authed = True
                 if name == "owner_or_super_admin":  # B3 special power, checked in code, never a grantable code
                     perms.add("<owner-or-super-admin>")
+                if name == "launch_reset_owner":  # LR1: the company Owner only, checked in code; everyone else 403
+                    perms.add("<owner-only>")
             for sub in dep.dependencies:
                 if getattr(sub.call, "__name__", "") in ("portal_user", "portal_account"):
                     portal = True

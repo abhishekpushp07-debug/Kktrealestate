@@ -157,7 +157,12 @@ async def refresh_locked() -> None:
     gen = cs.LOCK_GEN[0]
     with cs.platform("EL: locked set"):
         ids = await db.companies.distinct("id", {"status": "Locked"})
-    cs.apply_locked(ids, gen)  # EL1-r2: a read begun before a lock/unlock here never writes the old state back
+        resetting = await db.companies.distinct("id", {"launch_reset.state": "running"})
+    cs.apply_locked(ids, gen)
+    cs.RESETTING.clear()
+    cs.RESETTING.update(
+        resetting
+    )  # LR1: an interrupted reset stays locked across restarts  # EL1-r2: a read begun before a lock/unlock here never writes the old state back
 
 
 async def lock_loop() -> None:
