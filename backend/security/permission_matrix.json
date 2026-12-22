@@ -155,6 +155,12 @@
  "GET /api/admin/integrity-report": [
   "admin.system_health.view"
  ],
+ "GET /api/admin/launch-reset": [
+  "<owner-only>"
+ ],
+ "GET /api/admin/launch-reset/status": [
+  "<owner-only>"
+ ],
  "GET /api/admin/load-test/lineage": [
   "admin.data.reseed"
  ],
@@ -1933,6 +1939,9 @@
  ],
  "POST /api/admin/integrity-repair": [
   "admin.data.recompute"
+ ],
+ "POST /api/admin/launch-reset/run": [
+  "<owner-only>"
  ],
  "POST /api/admin/load-test/purge": [
   "admin.data.reseed"

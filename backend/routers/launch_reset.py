@@ -11,7 +11,7 @@ from utils import ApiError, StrictModel
 router = APIRouter(prefix="/admin/launch-reset", tags=["settings"], include_in_schema=False)
 
 
-async def owner(request: Request) -> dict:
+async def launch_reset_owner(request: Request) -> dict:
     try:  # JRN-1255: no token, an owner-app key or any non-Owner: one answer, 403
         user = await get_current_user(request, await bearer(request))
     except ApiError as e:
@@ -24,7 +24,7 @@ async def owner(request: Request) -> dict:
 
 
 @router.get("")
-async def preview(keep_setup: bool = True, user: dict = Depends(owner)):
+async def preview(keep_setup: bool = True, user: dict = Depends(launch_reset_owner)):
     st = await LR.state(user["company_id"])
     return {"phrase": LR.phrase(st["code"]), "keep_setup": keep_setup, "state": st,
             **await LR.counts(user["company_id"], keep_setup)}  # fmt: skip
@@ -37,10 +37,10 @@ class RunIn(StrictModel):
 
 
 @router.post("/run")
-async def run(body: RunIn, user: dict = Depends(owner)):
+async def run(body: RunIn, user: dict = Depends(launch_reset_owner)):
     return await LR.start(user, body.keep_setup, body.phrase, body.pin)
 
 
 @router.get("/status")
-async def status(user: dict = Depends(owner)):
+async def status(user: dict = Depends(launch_reset_owner)):
     return await LR.state(user["company_id"])

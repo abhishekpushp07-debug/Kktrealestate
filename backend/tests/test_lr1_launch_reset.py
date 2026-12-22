@@ -38,6 +38,8 @@ def _hash(cid):
         for d in DB[c].find({"company_id": cid}, {"_id": 0}).sort("id", 1):
             for k in ("overdue_notified", "nudged_on"):  # the test server's own reminder jobs mark these
                 d.pop(k, None)
+            if c == "settings" and d.get("key") in ("integrity_last_heal", "integrity_last_report"):
+                continue  # the test server's own integrity heal job writes these per company
             k = f"{c}:{d.get('key') or d.get('id')}"
             out[k] = json.dumps(d, sort_keys=True, default=str)
     return out
