@@ -851,6 +851,16 @@ function ReportView() {
                         .filter(Boolean)
                         .join(" · ")}
                     </p>
+                    {data?.truncated && (
+                      <p
+                        className="mt-1 text-xs font-medium text-amber-700"
+                        data-testid="report-truncated"
+                      >
+                        Showing {(data.rows?.length || 0).toLocaleString("en-IN")} of{" "}
+                        {(data.total_rows || 0).toLocaleString("en-IN")} rows · the CSV has every
+                        row
+                      </p>
+                    )}
                     <p className="mt-1 text-xs text-txt-muted" data-testid="report-purpose">
                       {meta?.purpose || DESC[key]}
                       {data?.basis_text ? ` · ${data.basis_text}` : ""}

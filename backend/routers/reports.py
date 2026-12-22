@@ -721,9 +721,10 @@ async def outstanding(
                 elif keep_all:
                     all_rows.append(r)
                 else:
-                    item = (r["due_paise"], r["booking_number"], r)
+                    # CAP1: keep the top N by (due desc, booking asc); the heap root is the worst kept row
+                    item = (r["due_paise"], tuple(-ord(ch) for ch in r["booking_number"]) + (1,), id(r), r)
                     heapq.heappush(heap, item) if len(heap) < REPORT_VIEW_MAX else (
-                        heapq.heappushpop(heap, item) if item[0] > heap[0][0] else None
+                        heapq.heappushpop(heap, item) if item[:2] > heap[0][:2] else None
                     )
             batch.clear()
 
@@ -737,7 +738,7 @@ async def outstanding(
         if group_by in ("project", "block"):
             rows = list(groups.values())
         else:
-            rows = all_rows if keep_all else [h[2] for h in heap]
+            rows = all_rows if keep_all else [h[3] for h in heap]
         rows.sort(key=lambda r: (-r["due_paise"], r["booking_number"]))  # ORD5: booking / group name breaks a tie
         return {"rows": rows, "totals": totals, "ageing": ageing, "n": n}
 
@@ -1268,7 +1269,11 @@ async def cancellations(
     f, t = _dates(from_date, to_date)
     q = {**_scope(user, project_id), "status": "Cancelled", "cancellation.at": clock.day_range(f, t)}
     rows = []
-    bks = await db.bookings.find(q, {"_id": 0, "money_snapshot": 0}).to_list(500)
+    bks = (
+        await db.bookings.find(q, {"_id": 0, "money_snapshot": 0})
+        .sort([("cancellation.at", 1), ("booking_number", 1)])
+        .to_list(None)
+    )  # CAP1: all
     recs = await refund_rule.by_booking([b["id"] for b in bks])
     for b in bks:
         c = b.get("cancellation") or {}
@@ -1346,7 +1351,7 @@ async def sales_leads(
             "next_follow_up_at": 1,
             "project_name": 1,
         },
-    ).to_list(5000)
+    ).to_list(None)  # CAP1: every lead counts
     stages = ["New", "Contacted", "Site Visit Scheduled", "Site Visit Done", "Negotiation", "Converted", "Lost"]
     funnel = [{"stage": s, "count": sum(1 for l in leads if l.get("status") == s)} for s in stages]
     src = {}

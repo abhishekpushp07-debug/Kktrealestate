@@ -99,3 +99,47 @@ def test_classic_cancellations_follow_the_rule(ref):
 def test_cus2_cancelled_follows_the_rule(ref):
     t = _call(ref["h"], "GET", "/reports/v3/cancelled-customers", params={"page_size": 2000})["totals"]
     assert t["refund_pending"] in (900_000, 9000.0) and t["refund_paid"] in (3_000_000, 30000.0), t
+
+
+@pytest.fixture(scope="module")
+def caps(ref):
+    cid, pid, bid, at = ref["cid"], ref["pid"], ref["bid"], datetime.now(UTC).isoformat()
+    canc = {"at": at, "reason": "CAP1", "received_paise": 0, "refund_paise": 0}
+    DB.bookings.insert_many(
+        [_bk(cid, pid, bid, f"BK-CAP1-{i:04d}", "Cancelled", cancellation=canc) for i in range(501)]
+    )
+    DB.leads.insert_many([{"id": _id(), "company_id": cid, "name": f"L{i}", "source": "Walk-in", "stage": "New",
+                           "created_at": at, "project_id": pid} for i in range(5001)])  # fmt: skip
+    DB.payment_plan_assignments.insert_many([{"id": _id(), "company_id": cid, "project_id": pid, "block_id": bid,
+                                              "payment_plan_id": _id(), "is_active": True} for _ in range(501)])  # fmt: skip
+    DB.flats.insert_many([{"id": _id(), "company_id": cid, "project_id": pid, "block_id": bid, "floor": i // 100,
+                           "position": i % 100, "flat_number": f"{i:05d}", "status": "Available", "is_active": True}
+                          for i in range(20001)])  # fmt: skip
+    c2, p2, b2, h2 = _company()
+    DB.bookings.insert_many([_bk(c2, p2, b2, f"BK-TOP-{i:04d}", "Active") for i in range(2000, -1, -1)])  # stored desc
+    return {"h2": h2}
+
+
+def test_no_silent_caps(ref, caps):
+    h = ref["h"]
+    assert (
+        sum(r["booking_number"].startswith("BK-CAP1-") for r in _call(h, "GET", "/reports/cancellations")["rows"])
+        == 501
+    )
+    src = {r["source"]: r for r in _call(h, "GET", "/reports/sales-leads", params={"from_date": "2020-01-01"})["rows"]}
+    assert src["Walk-in"]["leads"] == 5001, src
+    assert len(_call(h, "GET", "/payment-plan-assignments")["items"]) == 501
+    st = _call(h, "GET", f"/projects/{ref['pid']}/structure")
+    assert sum(len(fl["flats"]) for t in st["towers"] for fl in t["floors_list"]) == 20001
+
+
+def test_outstanding_page_sorts_first_and_says_n_of_m(caps):
+    out = _call(caps["h2"], "GET", "/reports/outstanding")
+    assert out["total_rows"] == 2001 and len(out["rows"]) == 2000 and out["truncated"], (
+        out["total_rows"],
+        len(out["rows"]),
+    )
+    names = [r["booking_number"] for r in out["rows"]]
+    assert names == [f"BK-TOP-{i:04d}" for i in range(2000)], names[
+        -3:
+    ]  # equal dues: booking order; the last one is cut
