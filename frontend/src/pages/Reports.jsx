@@ -59,7 +59,7 @@ import {
 } from "@/lib/reportsMeta";
 import { BalanceCell } from "@/components/common/BalanceCell";
 import { Button } from "@/components/ui/button";
-import { businessToday, fyStart, monthStart } from "@/lib/businessDay";
+import { businessDayOf, businessToday, fyStart, monthStart } from "@/lib/businessDay";
 import { useResetFloor } from "@/components/common/ResetFloor";
 const GROUP_ICON = {
   Money: Receipt,
@@ -607,7 +607,7 @@ function ReportView() {
   ]);
   // LR2a: the activity report opens on "since the launch reset" (display only; "Show older" lifts it)
   const lr = useResetFloor(sp, setSp, key === "activity" ? sp.get("from_date") : "-");
-  const lrDay = lr.floor ? istDay(lr.floor) : null;
+  const lrDay = lr.floor ? businessDayOf(new Date(lr.floor)) : null;
   const params = useMemo(
     () =>
       Object.fromEntries(
@@ -1733,5 +1733,3 @@ export default function Reports() {
   const to = legacyTarget(key, search);
   return to ? <Navigate to={to} replace /> : <ReportView />;
 }
-
-const istDay = (iso) => new Date(new Date(iso).getTime() + 19800000).toISOString().slice(0, 10);

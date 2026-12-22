@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 
 from core import company_scope as cs
 from db import db
+from services import clock
 from utils import ApiError, write_audit
 
 log = logging.getLogger("kkt.launch_reset")
@@ -286,7 +287,7 @@ async def summary_pdf(user: dict, audit_id: str | None) -> tuple[bytes, str]:
     st = await state(cid)  # the audit copy masks token-named keys; the company keeps the latest run's plain counts
     if st.get("state") == "done" and st.get("started_at") and row["created_at"] >= st["started_at"]:
         a = {**a, "counts": st.get("counts") or a.get("counts"), "kept": st.get("kept") or a.get("kept")}
-    when = P.fmt_date(row["created_at"][:10])
+    when = P.fmt_date(clock.day_of(row["created_at"]))
     d = P.BrandedDoc("Launch reset summary", co, number=row["id"][:8].upper(), date=when,
                      verify=P.verify_code("launch_reset", row["id"]))  # fmt: skip
     d.kv([
@@ -307,7 +308,7 @@ async def summary_pdf(user: dict, audit_id: str | None) -> tuple[bytes, str]:
         d.table(["Kept", "Rows"], [[LABELS.get(c, c), _n(n)] for c, n in kept.items()], widths=[3, 1],
                 align_right=[1])  # fmt: skip
     d.small("Activity history (audit logs) is kept: it is append-only. The backup holds everything as it was.")
-    return d.build(), f"launch-reset-{row['created_at'][:10]}.pdf"
+    return d.build(), f"launch-reset-{clock.day_of(row['created_at'])}.pdf"
 
 
 def _n(v) -> str:
