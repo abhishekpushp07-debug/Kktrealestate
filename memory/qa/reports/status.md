@@ -1,4 +1,4 @@
-# Phase I reports — tie-out status · DB `kkt_c1212_tieout` · 2026-12-22T06:03:44+05:30
+# Phase I reports — tie-out status · DB `kkt_c1300_tieout` · 2026-12-22T10:53:39+05:30
 
 ## collections-v2 — DONE
 - **PASS** net Jama (receipt basis, all time) == Σ cleared receipts · report=`38391842200` raw=`38391842200`
@@ -97,7 +97,7 @@
 - **PASS** monthly closing == daily closing · report=`1029178100` raw=`1029178100`
 
 ## inventory — DONE
-- **PASS** units by status == flats · report=`{'Available': 147, 'Blocked': 2, 'Booked': 87, 'Not for sale` raw=`{'Available': 147, 'Blocked': 2, 'Booked': 87, 'Not for sale`
+- **PASS** units by status == flats · report=`{'Available': 147, 'Booked': 87, 'Blocked': 2, 'Not for sale` raw=`{'Available': 147, 'Booked': 87, 'Blocked': 2, 'Not for sale`
 - **PASS** sold value == Σ price of booked/sold flats · report=`56863380000` raw=`56863380000`
 
 ## sales-leads — DONE
@@ -132,8 +132,8 @@
 - **PASS** requests / open / resolved == existing Service requests & SLA · report=`(14, 8, 6)` raw=`(14, 8, 6)`
 
 ## activity — DONE
-- **PASS** audit actions == audit_logs the viewer may read (live log) · report=`29493` raw=`29493`
-- **PASS** report + EL2-hidden rows == every audit row (live log) · report=`29605` raw=`29605`
+- **PASS** audit actions == audit_logs the viewer may read (live log) · report=`29499` raw=`29499`
+- **PASS** report + EL2-hidden rows == every audit row (live log) · report=`29611` raw=`29611`
 
 ## data-quality — DONE
 - **PASS** open demands on cancelled bookings == 0 (integrity) · report=`0` raw=`0`
@@ -341,7 +341,7 @@
 
 ## fin3-ledger — DONE
 - **PASS** FIN-3 per-bill open + oldest_bill == ledger, 88 bookings: breaking = none · report=`0` raw=`0`
-- **PASS** excused definition cases == the 16 named (off-list: none) · report=`16` raw=`16`
+- **PASS** excused definition cases == the named still present (16 of 16; off-list: none) · report=`16` raw=`16`
 - **PASS** named cases off the named list · report=`0` raw=`0`
 - **PASS** FIN-5 Billed rows per bill == ledger per-bill open (PSPL1 excused): breaking = none · report=`0` raw=`0`
 
