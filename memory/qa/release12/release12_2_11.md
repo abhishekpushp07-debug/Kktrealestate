@@ -9,7 +9,7 @@ Candidate `ord5` (worktree /var/lib/kkt_lab/ord5wt) on top of main 7a789566 (12.
     the read order.
 
 Evidence: /root/c1211 (gate), /root/ord2/ord5*_probe.py (probes). Requirements: memory/product/phaseORD5/requirement.md
-(REQ-1866, REQ-1867, Q-1736).
+(REQ-1870, REQ-1871, Q-1738; renumbered 2026-12-22, REF1 took 1866..1869).
 
 ## What changed
 - **Order-only (24 routes).** Each list ends in its sort keys plus a final unique tie-breaker, or the read itself is
