@@ -27,29 +27,29 @@
 - Gate as for a minor release (12.3.0): sa + rs, FIN/Universal (0 diffs when the feature is not used), boot both ways, merge_check, tags phase-lr1 + phase-release-12.3.0, OB2. Security: only the Owner of that company can call it (403 for everyone else incl. Super Admin, Platform Owner, owner-app tokens); probes for cross-company ids.
 
 ## Functional requirements
-- REQ-1870 [always] Only the company's Owner shall see and run Launch reset.
-- REQ-1871 [event] When the Owner opens Launch reset, the system shall show a dry-run list of what will be deleted and kept, changing nothing.
-- REQ-1872 [event] When the Owner confirms, the system shall first complete and verify a full backup and refuse to delete if it fails.
-- REQ-1873 [event] When the reset runs with "Keep my setup" on, the system shall delete all business records and keep the listed setup, staff and links.
-- REQ-1874 [event] When the reset runs with "Keep my setup" off, the system shall also delete projects and setup, keeping company profile, roles and staff.
-- REQ-1875 [state] While the reset runs, the company shall refuse staff and owner-app sign-ins with "Launch reset in progress".
-- REQ-1876 [unwanted] If the reset is interrupted, then the company shall stay locked until a re-run finishes it.
-- REQ-1877 [always] The reset shall leave every other company byte-identical.
-- REQ-1878 [event] When the reset finishes, the system shall restart numbering, rebuild read models, run the integrity check and write one "Launch reset" history row.
+- REQ-1880 [always] Only the company's Owner shall see and run Launch reset.
+- REQ-1881 [event] When the Owner opens Launch reset, the system shall show a dry-run list of what will be deleted and kept, changing nothing.
+- REQ-1882 [event] When the Owner confirms, the system shall first complete and verify a full backup and refuse to delete if it fails.
+- REQ-1883 [event] When the reset runs with "Keep my setup" on, the system shall delete all business records and keep the listed setup, staff and links.
+- REQ-1884 [event] When the reset runs with "Keep my setup" off, the system shall also delete projects and setup, keeping company profile, roles and staff.
+- REQ-1885 [state] While the reset runs, the company shall refuse staff and owner-app sign-ins with "Launch reset in progress".
+- REQ-1886 [unwanted] If the reset is interrupted, then the company shall stay locked until a re-run finishes it.
+- REQ-1887 [always] The reset shall leave every other company byte-identical.
+- REQ-1888 [event] When the reset finishes, the system shall restart numbering, rebuild read models, run the integrity check and write one "Launch reset" history row.
 
 ## Quality requirements
 ```
-Q-1738  Tag: LR.Isolation
+Q-1741  Tag: LR.Isolation
         Scale: documents of other companies changed by a reset
         Meter: per-company whole-DB hash before/after on a copy with 2+ companies
         Must: 0
         Plan: 0
-Q-1739  Tag: LR.Clean
+Q-1742  Tag: LR.Clean
         Scale: business records of the reset company left after a reset (per switch position)
         Meter: count query per collection after the reset
         Must: 0
         Plan: 0
-Q-1740  Tag: LR.Time
+Q-1743  Tag: LR.Time
         Scale: minutes for a reset of today's preview copy, backup included
         Meter: timed rehearsal
         Must: <= 10

@@ -1,0 +1,16 @@
+# LR1 rehearsals (preview copies, lab server, fake storage)
+
+## Set 1
+- **keep (JRN-1257/1259/1260/1261/1264):** dry run changed nothing True; wrong phrase PHRASE_MISMATCH, wrong PIN WRONG_PIN, no backup / change after refusals True; state done, backup 0615b77b2961, integrity True, 04:08:23→04:08:44; during the run staff sign-in [409, 'LAUNCH_RESET'] and owner app [409, 'LAUNCH_RESET']; after: {'staff_signin': [200, None], 'owner_app': [200, None]}; second run 409 TOO_SOON; flats not Available 0; audit rows 1; staff PINs kept 46, phone links kept 369; **other companies byte-identical 8/8**. Dry run: delete bookings 95, customers 91, payments 1607; keep {'projects': 5, 'blocks': 9, 'flats': 238, 'payment_plans': 13, 'rate_cards': 6, 'parking_slots': 132, 'users': 93, 'roles': 53, 'owner_app_links': 368}.
+- **fresh (JRN-1259 OFF):** state done, backup c5e3e47da13f, integrity True, 04:09:23→04:09:43; during {'staff_signin': [409, 'LAUNCH_RESET'], 'owner_app': [409, 'LAUNCH_RESET']}; projects left 0, flats left 0, users 93, roles 53; other companies identical 8/8.
+- **failing backup (JRN-1258, storage unreachable):** run accepted, then state refused 'Backup failed — nothing was deleted'; nothing deleted (only the rehearsal's own sign-in token + lab link differ); after: {'staff_signin': [200, None], 'owner_app': [200, None]} (not locked); others identical 8/8.
+- **interrupted (JRN-1262):** server killed at 'Deleting · brochure_tokens'; after restart {'state': 'running', 'live': False, 'step': 'Deleting · report_book_chunks'}, still locked {'staff_signin': [409, 'LAUNCH_RESET'], 'owner_app': [409, 'LAUNCH_RESET']}; re-run 200 resume=True; state done, backup 7f04e72b97d1, integrity True, 04:11:29→04:12:01; after {'staff_signin': [200, None], 'owner_app': [200, None]}; end state = the keep run's (per-collection counts equal except one rehearsal sign-in token); audit rows 1.
+- **normal day after keep (JRN-1263):** Security probes (JRN-1255) {'admin@kkt.in': [403, 403], 'accounts@kkt.in': [403, 403], 'sales@kkt.in': [403, 403], 'owner_app_key': 403, 'no_token': 403}; booked BK-2627-0001, bills 10, receipt KKT/2627/00001; every call 2xx: True; tieout after: see steps.
+- **normal day after fresh (JRN-1263):** Security probes (JRN-1255) {'admin@kkt.in': [403, 403], 'accounts@kkt.in': [403, 403], 'sales@kkt.in': [403, 403], 'owner_app_key': 403, 'no_token': 403}; booked BK-2627-0001, bills 1, receipt KKT/2627/00001; every call 2xx: True; tieout after: see steps.
+
+## Sets 2 and 3 (set 3 = final service code e44847a8)
+- keep / fresh: state done, integrity OK, other companies 8/8 identical, during the run staff sign-in + owner app 409 LAUNCH_RESET, second run 409.
+- failing backup: refused 'primary copy failed: ConnectionError …', nothing deleted, not locked, others 8/8.
+- interrupted: killed at 'Deleting · doc_share_links'; after the restart, state running and live false, still locked; re-run resume → done, 1 audit row, unlocked.
+- normal day after keep / fresh: BK-2627-0001, receipt KKT/2627/00001, every call 2xx, probes 403 ×5; tieout PASS 579 / 436, FAIL 0.
+- Set 2 found the tieout crash on a company with no SGH project (fixed in e978589b); set 3 is clean.
