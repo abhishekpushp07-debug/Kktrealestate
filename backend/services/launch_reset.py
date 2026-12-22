@@ -52,7 +52,7 @@ def phrase(code: str) -> str:
 
 def plan(cid: str, keep_setup: bool, now: datetime) -> dict[str, dict]:
     """collection → filter of what goes (company-scoped; never another company's rows)."""
-    m = lambda c: cs.company_match(c, cid)  # noqa: E731
+    m = lambda c: cs.company_match(c, cid)
     out = {c: m(c) for c in ALWAYS + (() if keep_setup else SETUP)}
     owners = BUSINESS_OWNERS + ([] if keep_setup else SETUP_OWNERS)
     for c in FILES:
@@ -141,7 +141,7 @@ async def _run(cid: str, rid: str, keep: bool, resume: bool, user: dict) -> None
             await _set(cid, backup_id=b["id"], state="running", step="Locked", pct=20)
             cs.RESETTING.add(cid)
         await finish(cid, keep, user)
-    except Exception as e:  # noqa: BLE001 — stays "running" (locked); the page offers to finish
+    except Exception as e:
         log.exception("launch reset failed")
         await _set(cid, error=f"{type(e).__name__}: {str(e)[:200]}")
     finally:
