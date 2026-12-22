@@ -1093,7 +1093,12 @@ def _inventory_f5(g, g_acc, tie, db, cid, g_sales=None):
     status — and a viewer without real-status sees exactly the display layer the existing report gives a privileged viewer."""
     from datetime import date, timedelta
 
-    pid = db.projects.find_one({"company_id": cid, "code": "SGH"})["id"]
+    p = db.projects.find_one({"company_id": cid, "code": "SGH"}) or db.projects.find_one(
+        {"company_id": cid}, sort=[("code", 1)]
+    )
+    if not p:  # LR1: a fresh company (after a Launch reset) has no project yet
+        return
+    pid = p["id"]
     new = g("/reports/v3/project-statement", project=pid)["totals"]
     old = g("/reports/project-statement", project_id=pid)["totals"]
     for k in ("bill_raised_paise", "received_paise", "balance_signed_paise"):
