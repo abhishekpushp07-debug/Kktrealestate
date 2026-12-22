@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DateInput } from "@/components/common/DateInput";
+import { useResetFloor } from "@/components/common/ResetFloor";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 const tone = (k) =>
@@ -64,13 +65,14 @@ function AuditLogPage() {
     else n.delete(k);
     setSp(n, { replace: true });
   };
+  const { floor, chip } = useResetFloor(sp, setSp, get("from"));
   const { data: modules } = useFetch("/audit-logs/modules");
   const { data: users } = useFetch("/users?limit=100");
   const filters = {
     module: get("module") || undefined,
     actor_id: get("user") || undefined,
     action: get("action") || undefined,
-    date_from: get("from") || undefined,
+    date_from: get("from") || floor,
     include_archive: get("archive") === "1" || undefined,
     date_to: get("to") || undefined,
     record: get("record") || undefined,
@@ -159,6 +161,7 @@ function AuditLogPage() {
           </Button>
         }
       />
+      {chip && <div className="mb-3">{chip}</div>}
       <DataTable
         {...list}
         columns={columns}

@@ -3,8 +3,10 @@ run changes nothing; a wrong phrase / PIN refuses before any backup; a run delet
 staff, PINs and links, frees the flats, restarts numbering, writes one history row; every other company is untouched;
 a second run within 10 minutes is refused."""
 
+import hashlib
 import json
 import os
+import re
 import time
 import uuid
 
@@ -154,3 +156,62 @@ def test_run_keep_setup_then_refuse_a_second_within_10_minutes(co):
     assert after == others, {c: dict(list(v.items())[:3]) for c, v in diff.items() if v}
     again = _post(co["h"], {"keep_setup": True, "phrase": f"RESET {co['code']} FOR LAUNCH", "pin": PIN})
     assert again.status_code == 409 and again.json()["code"] == "TOO_SOON", again.text
+
+
+def _audit_hash(cid):
+    rows = DB.audit_logs.find({"company_id": cid}, {"_id": 0}).sort("id", 1)
+    return hashlib.sha256(json.dumps(list(rows), sort_keys=True, default=str).encode()).hexdigest()
+
+
+def test_lr2_activity_since_the_reset_and_older_on_demand(co):
+    cid, h = co["cid"], co["h"]
+    before = _audit_hash(cid)  # Q-1744: LR2 changes no audit row
+    at = DB.companies.find_one({"id": cid})["launch_reset_last"]["started_at"]
+    assert requests.get(f"{API}/auth/me", headers=h, timeout=30).json()["launch_reset_at"] == at
+    since = requests.get(f"{API}/history", headers=h, params={"date_from": at, "limit": 50}, timeout=30).json()["items"]
+    assert since and since[0]["action"] == "Launch reset" and all(r["at"] >= at for r in since)
+    full = requests.get(f"{API}/history/count", headers=h, timeout=30).json()["count"]
+    part = requests.get(f"{API}/history/count", headers=h, params={"date_from": at}, timeout=30).json()["count"]
+    assert full > part >= 1
+    _, o2 = _create()  # a company that never ran a reset: no floor
+    assert requests.get(f"{API}/auth/me", headers=_h(o2["access_token"]), timeout=30).json()["launch_reset_at"] is None
+    assert _audit_hash(cid) == before
+
+
+def test_lr2_ready_for_launch_ticks_from_real_data_and_dismiss(co):
+    cid, h = co["cid"], co["h"]
+    r = requests.get(f"{API}/admin/launch-reset/ready", headers=h, timeout=30).json()
+    keys = {i["key"]: i["done"] for i in r["items"]}
+    assert r["show"] and "project" not in keys and keys["booking"] is False and keys["receipt"] is False
+    assert keys["plan"] is False and keys["rates"] is False
+    DB.users.insert_one({"id": _id(), "company_id": cid, "email": f"lr2-{_id()[:6]}@x.in", "name": "Staff", "password_hash": "x" * 60, "role_id": "r",
+                         "is_active": True})  # fmt: skip
+    st = {i["key"]: i for i in requests.get(f"{API}/admin/launch-reset/ready", headers=h, timeout=30).json()["items"]}
+    assert st["staff"]["done"] is False and "1 without PIN" in st["staff"]["label"]
+    DB.bookings.insert_one({"id": _id(), "company_id": cid, "booking_number": "BK-2627-0001", "status": "Active",
+                           "project_id": co["pid"], "block_id": _id(), "flat_id": co["fid"], "customer_id": _id(),
+                           "agreement_value_paise": 1, "cash_agreed_paise": 0, "account_agreed_paise": 1, "version": 1})  # fmt: skip
+    keys = {
+        i["key"]: i["done"]
+        for i in requests.get(f"{API}/admin/launch-reset/ready", headers=h, timeout=30).json()["items"]
+    }
+    assert keys["booking"] is True
+    assert requests.post(f"{API}/admin/launch-reset/ready/dismiss", headers=h, timeout=30).status_code == 200
+    assert requests.get(f"{API}/admin/launch-reset/ready", headers=h, timeout=30).json()["show"] is False
+    assert requests.get(f"{API}/admin/launch-reset/ready", timeout=30).status_code in (401, 403)
+
+
+def test_lr2_summary_pdf_one_page_owner_only(co):
+    cid, h = co["cid"], co["h"]
+    before = _audit_hash(cid)
+    row = DB.audit_logs.find_one({"company_id": cid, "action": "admin.launch_reset"})
+    for p in ({}, {"audit_id": row["id"]}):
+        r = requests.get(f"{API}/admin/launch-reset/summary.pdf", headers=h, params=p, timeout=60)
+        assert r.status_code == 200 and r.content[:4] == b"%PDF", r.text[:200]
+        assert len(re.findall(rb"/Type\s*/Page[^s]", r.content)) == 1
+    assert row["after"]["kept"]["flats"] == 1 and row["after"]["started_at"]
+    assert requests.get(f"{API}/admin/launch-reset/summary.pdf", timeout=30).status_code == 403
+    _, o2 = _create()
+    r = requests.get(f"{API}/admin/launch-reset/summary.pdf", headers=_h(o2["access_token"]), timeout=30)
+    assert r.status_code == 404  # another company's Owner: no reset of his own, never this one's
+    assert _audit_hash(cid) == before

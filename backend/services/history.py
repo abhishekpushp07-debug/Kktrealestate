@@ -171,6 +171,7 @@ REASONS = {
     "pin_rejected": "request not approved", "pin_inactive": "login deactivated",
 }  # fmt: skip
 PLAIN = {  # B3 REQ-969: staff access rows in plain words
+    "admin.launch_reset": "Launch reset",  # LR2c: the history row offers the summary PDF
     "staff.request": "Requested staff access", "staff.approve": "Approved staff request",
     "staff.reject": "Rejected staff request", "staff.pin_set": "PIN set", "staff.pin_reset": "PIN reset",
     "staff.pin_change": "PIN changed", "staff.locked": "Locked after 5 wrong PINs", "staff.unlock": "Unlocked",

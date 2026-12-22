@@ -59,7 +59,8 @@ import {
 } from "@/lib/reportsMeta";
 import { BalanceCell } from "@/components/common/BalanceCell";
 import { Button } from "@/components/ui/button";
-import { businessToday, fyStart, monthStart } from "@/lib/businessDay";
+import { businessDayOf, businessToday, fyStart, monthStart } from "@/lib/businessDay";
+import { useResetFloor } from "@/components/common/ResetFloor";
 const GROUP_ICON = {
   Money: Receipt,
   Sales: Users,
@@ -580,7 +581,7 @@ function ReportView() {
   const nav = useNavigate();
   const { data: list } = useFetch("/reports");
   const { data: projects } = useFetch("/projects?page_size=50");
-  const [sp] = useSearchParams();
+  const [sp, setSp] = useSearchParams();
   const [f, setF] = useState({
     group_by: "month",
     group_by_out: "customer",
@@ -604,14 +605,17 @@ function ReportView() {
   const { data: presets, reload: reloadPresets } = useFetch(`/reports/presets?report_key=${key}`, [
     key,
   ]);
+  // LR2a: the activity report opens on "since the launch reset" (display only; "Show older" lifts it)
+  const lr = useResetFloor(sp, setSp, key === "activity" ? sp.get("from_date") : "-");
+  const lrDay = lr.floor ? businessDayOf(new Date(lr.floor)) : null;
   const params = useMemo(
     () =>
       Object.fromEntries(
-        Object.entries(f)
+        Object.entries(lrDay && f.from_date < lrDay ? { ...f, from_date: lrDay } : f)
           .filter(([k, v]) => v && v !== "All" && FILTERS[key]?.includes(k))
           .map(([k, v]) => [MAP[k] || k, v]),
       ),
-    [f, key],
+    [f, key, lrDay],
   );
   const qs = new URLSearchParams(params).toString();
   const { data: raw, loading } = useFetch(`/reports/${key}${qs ? `?${qs}` : ""}`, [key, qs]);
@@ -861,6 +865,7 @@ function ReportView() {
                         row
                       </p>
                     )}
+                    {lr.chip && <div className="mt-2">{lr.chip}</div>}
                     <p className="mt-1 text-xs text-txt-muted" data-testid="report-purpose">
                       {meta?.purpose || DESC[key]}
                       {data?.basis_text ? ` · ${data.basis_text}` : ""}

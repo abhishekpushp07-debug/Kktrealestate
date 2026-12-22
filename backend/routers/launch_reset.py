@@ -1,6 +1,6 @@
 """LR1 (REQ-1880…1888): Settings → Admin → Launch reset. Only the Owner of the signed-in company; everyone else 403."""
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field
 
 from deps import bearer, get_current_user
@@ -44,3 +44,25 @@ async def run(body: RunIn, user: dict = Depends(launch_reset_owner)):
 @router.get("/status")
 async def status(user: dict = Depends(launch_reset_owner)):
     return await LR.state(user["company_id"])
+
+
+async def owner_or_super_admin(user: dict = Depends(get_current_user)) -> dict:
+    S.require_power(user, "this")  # LR2b: the Owner and Admins see "Ready for launch"
+    return user
+
+
+@router.get("/ready")
+async def ready(user: dict = Depends(owner_or_super_admin)):
+    return await LR.ready(user["company_id"])
+
+
+@router.post("/ready/dismiss")
+async def dismiss_ready(user: dict = Depends(owner_or_super_admin)):
+    await LR.dismiss_ready(user["company_id"])
+    return {"ok": True}
+
+
+@router.get("/summary.pdf")
+async def summary_pdf(audit_id: str | None = None, user: dict = Depends(launch_reset_owner)):
+    body, name = await LR.summary_pdf(user, audit_id)
+    return Response(body, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{name}"'})

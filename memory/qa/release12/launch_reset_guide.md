@@ -35,3 +35,26 @@ hold dobara karein: reset wahin se poora ho jaata hai. Naya backup nahi banta; p
   aata hai. Storage ki files hata'i nahi jaatin, isliye backup restore hamesha kaam karega.
 - Company ki activity history (audit) rehti hai. Woh kabhi delete nahi hoti, design se.
 - Sabse achha samay: staff ko pehle bata dein, launch se ek din pehle, kaam ke ghanton ke baad.
+
+## Reset ke baad aap kya dekhenge (12.3.1)
+- **Done ke saath "Summary PDF":** letterhead par ek page. Usme likha hota hai:
+  - reset kisne chalaya aur kab (shuru aur khatam);
+  - switch ON tha ya OFF;
+  - kya hata, kitna;
+  - kya raha, kitna;
+  - backup id.
+  Isse print karke file mein rakh lijiye. Global history mein "Launch reset" wali line kholne par bhi yahi PDF milti hai.
+- **Activity / Global history / Audit Trail report:** ab ye seedha reset ke baad se dikhte hain. Upar ek chip aati
+  hai: "Since launch reset on <date> · Show older". **Show older** dabane par purani (test) history bhi dikh jaati hai,
+  bilkul pehle jaisi. Koi purani entry badli ya hati nahi hai. Jis company ne reset nahi chalaya, wahan kuch nahi
+  badla.
+- **Home par "Ready for launch" card:** Owner aur Admins ko dikhta hai. Har line asli data se tick hoti hai:
+  - company logo;
+  - project, tower aur flat (sirf switch OFF wale reset ke baad);
+  - rates;
+  - payment plan;
+  - staff ka PIN (kitne staff ka PIN abhi baaki hai, woh bhi dikhta hai);
+  - pehli booking;
+  - pehli receipt.
+  Har line par click karke seedha us screen par pahunchte hain. Sab tick ho jaane par card khud chala jaata hai. ✕
+  dabakar pehle bhi band kar sakte hain.
