@@ -149,6 +149,8 @@ async def _lane(request: Request, rl: tuple | None = None) -> tuple[tuple[dict, 
     home, key = await _home(), _bearer(request)
     if home in cs.LOCKED and request.url.path.rsplit("/", 1)[-1] not in ("lock-state", "unlock"):
         raise ApiError(*EL.LOCKED)  # EL1 REQ-1375: the app wipes its data and shows its cover
+    if home in cs.RESETTING:
+        raise ApiError(409, "Launch reset in progress — back in a few minutes", "LAUNCH_RESET")  # LR1 REQ-1885
     kh = key and O.sha(key)
     hit = _AUTH.get(kh) if kh else None
     n = counted = None

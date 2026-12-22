@@ -69,6 +69,7 @@ from routers import (
     history,
     home,
     imports,
+    launch_reset,
     leads,
     master,
     masters_plus,
@@ -1165,6 +1166,7 @@ for r in (
     owner_app_present.router,  # BKA1b: Present mode + price preview (/owner-app/v1/sales)
     owner_app_sales.router,  # BKA1a: owner app inventory read (/owner-app/v1/sales), home company only
     emergency_lock.router,  # EL1: Settings → Emergency Lock, home company only
+    launch_reset.router,  # LR1: Settings → Admin → Launch reset, the Owner only
 ):
     api_router.include_router(r)
 

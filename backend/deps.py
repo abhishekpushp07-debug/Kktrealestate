@@ -121,6 +121,9 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
         raise ApiError(401, "User inactive or not found", "USER_INACTIVE")
     if user.get("company_id") in __import__("core.company_scope", fromlist=["x"]).SUSPENDED:  # MC2: no DB trip
         raise ApiError(401, "This company is suspended — contact BillPe support", "COMPANY_SUSPENDED")
+    if user.get("company_id") in __import__("core.company_scope", fromlist=["x"]).RESETTING:  # LR1 REQ-1885
+        if not __import__("services.staff_auth", fromlist=["x"]).is_owner(user):
+            raise ApiError(409, "Launch reset in progress — back in a few minutes", "LAUNCH_RESET")
     if (user.get("session_epoch") or 0) > (payload.get("sep") or 0):  # B3-r1: Set PIN / Change PIN ended this session
         raise ApiError(401, "Your session ended — sign in again", "SESSION_ENDED")
     from services import first_launch, platform, rbac

@@ -214,6 +214,8 @@ async def _token_response(
         raise ApiError(403, "This company is suspended — contact BillPe support", "COMPANY_SUSPENDED")
     if (co or {}).get("status") == "Locked" or user.get("company_id") in cs.LOCKED:  # EL1: sign-in → 409 LOCKED
         raise ApiError(409, "Locked", "LOCKED")
+    if user.get("company_id") in cs.RESETTING and not __import__("services.staff_auth", fromlist=["x"]).is_owner(user):
+        raise ApiError(409, "Launch reset in progress — back in a few minutes", "LAUNCH_RESET")  # LR1 REQ-1885
     rt = await issue_refresh_token(user, request, cap_at)
     csrf = secrets.token_hex(16)
     await db.refresh_tokens.update_one({"token_hash": _hash_token(rt)}, {"$set": {"csrf": csrf}})
@@ -498,6 +500,7 @@ async def me(user: dict = Depends(get_current_user)):
     from services import staff_auth
 
     u["el_card"] = u["platform_company"] and staff_auth.is_owner(user)  # EL2: the Emergency Lock card
+    u["lr_card"] = staff_auth.is_owner(user)  # LR1: the Launch reset card, the company's Owner only
     return _with_wording(u, user)
 
 
