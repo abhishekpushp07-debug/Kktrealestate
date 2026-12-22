@@ -1,0 +1,18 @@
+{
+  "phase": "LR1 Launch reset (12.3.0) - non-destructive",
+  "passed": 3,
+  "failed": 0,
+  "retest_needed": false,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "Launch-reset routes (/api/admin/launch-reset, /run, /status) are include_in_schema=False, so they are missing from /api/openapi.json. Found them in the source. This looks intentional."},
+    {"type": "note", "severity": "low", "detail": "Sign-in on the localhost:3000 build fails with a 404 at the company-code lookup, and only the preview URL works. Both browser checks ran through the preview URL. This is the frontend URL setup, not an app bug."},
+    {"type": "note", "severity": "low", "detail": "No real owner-app device key was available. The owner-app case was tested with a fake 'Bearer oak_fake' key, which got 403."},
+    {"type": "note", "severity": "low", "detail": "1 wrong-PIN attempt was used, through the API (403 WRONG_PIN). The browser check releases the hold early, so it sends no /run request and uses no PIN attempt. Each rerun of the backend test uses 1 more wrong-PIN attempt; the account locks after 5."}
+  ],
+  "checks": [
+    {"criterion": "JRN-1255/1256/1257 + health (API)", "name": "backend/e1_tests/test_tscheck_lr1_launch_reset.py", "lane": "backend", "status": "passed", "evidence": "4 passed. GET /health returns version 12.3.0. For admin@kkt.in, accounts@, sales@ and employee@: lr_card is false, GET /admin/launch-reset and /status return 403, and POST /run returns 403. No token and a fake owner-app key both get 403. Owner KK0001/9876598001: dry run returns phrase 'RESET KK0001 FOR LAUNCH', keep_setup=true, the project list, and delete/keep counts. Wrong phrase gets 400 PHRASE_MISMATCH; right phrase with wrong PIN gets 403 WRONG_PIN. After these, status is not live, and booking status_counts and the plan counts are unchanged."},
+    {"criterion": "JRN-1256/1257 + guide text (Owner UI)", "name": "lr1-owner-dry-run-refusals", "lane": "browser", "status": "passed", "evidence": "Settings shows the Launch reset card with the backup-first text and the 'Type RESET KK0001 FOR LAUNCH' phrase. Projects kept: Ganesh Green Villas, Shree Ganesh Heights, Veena Vatika, Ye, tscheck-a6 Project. Keep my setup is ON by default; turning it OFF shows 'start completely fresh' and the counts change. A wrong phrase leaves the hold button disabled. Right phrase + wrong PIN + releasing the hold after 1 s sends no /run request and shows no progress."},
+    {"criterion": "JRN-1255 UI + no regression", "name": "lr1-admin-no-card-and-regression", "lane": "browser", "status": "passed", "evidence": "admin@kkt.in: Home loads with overdue figures. Settings has no Launch reset card. A booking opens from the bookings list. /reports/universal and /reports/cancellations open. No error toasts and no 5xx responses. First run failed only because the check's 'Overdue' text match was case-sensitive (check fault); passed after the fix."}
+  ]
+}
