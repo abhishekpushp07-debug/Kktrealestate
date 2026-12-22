@@ -3,7 +3,6 @@ run changes nothing; a wrong phrase / PIN refuses before any backup; a run delet
 staff, PINs and links, frees the flats, restarts numbering, writes one history row; every other company is untouched;
 a second run within 10 minutes is refused."""
 
-import hashlib
 import json
 import os
 import time
