@@ -283,6 +283,9 @@ async def summary_pdf(user: dict, audit_id: str | None) -> tuple[bytes, str]:
     if not row:
         raise ApiError(404, "No finished Launch reset to summarise", "NOT_FOUND")
     a = row.get("after") or {}
+    st = await state(cid)  # the audit copy masks token-named keys; the company keeps the latest run's plain counts
+    if st.get("state") == "done" and st.get("started_at") and row["created_at"] >= st["started_at"]:
+        a = {**a, "counts": st.get("counts") or a.get("counts"), "kept": st.get("kept") or a.get("kept")}
     when = P.fmt_date(row["created_at"][:10])
     d = P.BrandedDoc("Launch reset summary", co, number=row["id"][:8].upper(), date=when,
                      verify=P.verify_code("launch_reset", row["id"]))  # fmt: skip
@@ -294,9 +297,11 @@ async def summary_pdf(user: dict, audit_id: str | None) -> tuple[bytes, str]:
         ("Backup id", a.get("backup_id") or "—"),
         ("Integrity check", "OK" if a.get("integrity_ok") else "See left-over list"),
     ])  # fmt: skip
-    gone = sorted((a.get("counts") or {}).items(), key=lambda x: -int(x[1] or 0))
-    d.table(["Deleted", "Rows"], [[LABELS.get(c, c), _n(n)] for c, n in gone], widths=[3, 1], align_right=[1],
-            font_size=7.5)  # fmt: skip
+    gone = sorted((a.get("counts") or {}).items(), key=lambda x: -(x[1] if isinstance(x[1], int) else 0))
+    cells = [[LABELS.get(c, c.replace("_", " ")), _n(n)] for c, n in gone]
+    half = (len(cells) + 1) // 2  # two columns side by side: one page whatever the count
+    rows = [cells[k] + (cells[k + half] if k + half < len(cells) else ["", ""]) for k in range(half)]
+    d.table(["Deleted", "Rows", "Deleted", "Rows"], rows, widths=[3, 1, 3, 1], align_right=[1, 3], font_size=7)
     kept = a.get("kept") or {}
     if kept:
         d.table(["Kept", "Rows"], [[LABELS.get(c, c), _n(n)] for c, n in kept.items()], widths=[3, 1],

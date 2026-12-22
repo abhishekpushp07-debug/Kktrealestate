@@ -109,6 +109,14 @@ export function AuthProvider({ children }) {
       loadBootstrap(true)
         .then((b) => b?.surfaces && setSurfaces(b.surfaces))
         .catch(() => {});
+      // LR2: /auth/me carries the cards (Launch reset, Emergency Lock) and the Activity floor; no reload needed
+      api
+        .get("/auth/me")
+        .then((r) => {
+          qc.setQueryData(fetchKey("/auth/me"), r.data);
+          setUser((u) => (u?.id === r.data?.id ? r.data : u));
+        })
+        .catch(() => {});
       return data;
     },
     [qc],
