@@ -53,6 +53,7 @@ EXEMPT_ROUTES = {
     },
     "bookings.py": {"recompute", "cancellation_preview", "preview_cancel", "preview_transfer", "breakdown_preview"},
     "notifications.py": {"mark_read", "mark_all_read", "read_all"},
+    "launch_reset.py": {"dismiss_ready"},  # LR2b: hides the Ready-for-launch card (a view flag, like mark_read)
     "demand_register.py": {"unvoid"},
     "messaging.py": {"send_now", "resend_webhook"},
     "imports.py": {"preview", "preview_import"},
