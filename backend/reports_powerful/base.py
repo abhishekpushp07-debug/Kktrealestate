@@ -6,7 +6,7 @@ from collections import defaultdict
 from datetime import date
 
 from db import db
-from services import clock
+from services import clock, refund_rule
 from services import definitions as D
 from services.booking_marks import Memo, mark
 from services.family import family_ids
@@ -203,8 +203,8 @@ async def refunds_owed(user: dict, f: dict, p5: bool) -> dict:
     for b in bks:
         rs = recs.get(b["id"], [])
         paid = [r for r in rs if r.get("status") == "Paid" and (r.get("paid_date") or "9999") <= day]
-        if p5:
-            left = max((b["cancellation"].get("refund_paise") or 0) - sum(r.get("amount_paise") or 0 for r in paid), 0)
+        if p5:  # REF1: the one refund rule
+            left = refund_rule.state(b["cancellation"].get("refund_paise") or 0, rs, day)["owed"]
         else:
             split = next((r["split"] for r in rs if r.get("split")), None)
             if split is None:

@@ -607,7 +607,7 @@ async def list_assignments(
         q["project_id"] = project_id
     if payment_plan_id:
         q["payment_plan_id"] = payment_plan_id
-    items = await db.payment_plan_assignments.find(q, {"_id": 0}).to_list(500)
+    items = await db.payment_plan_assignments.find(q, {"_id": 0}).sort("id", 1).to_list(None)  # CAP1: all
     items.sort(
         key=lambda a: (a.get("project_name") or "", a.get("block_name") or "", a.get("plan_name") or "", a["id"])
     )

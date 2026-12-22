@@ -126,8 +126,8 @@ async def project_structure(project_id: str, user: dict = Depends(require("maste
         .sort([("name", 1), ("id", 1)])
         .to_list(200),
         db.flats.find({"project_id": project_id, "is_active": True}, FLAT_FIELDS)
-        .sort([("floor", 1), ("position", 1)])
-        .to_list(20000),
+        .sort([("floor", 1), ("position", 1), ("id", 1)])
+        .to_list(None),  # CAP1: every flat
         _active_assignments(project_id),
     )
     real = inv.can_see_real(user)
@@ -269,7 +269,9 @@ async def tower_sales(
         db.flats.find(
             {"project_id": project_id, "is_active": True, **cm("flats", cid)},
             {**SALES_FIELDS, "display_set_at": 1, "booking_id": 1},
-        ).to_list(20000),
+        )
+        .sort([("floor", 1), ("position", 1), ("id", 1)])
+        .to_list(None),  # CAP1: every flat
         db.bookings.find(
             {
                 "project_id": project_id,

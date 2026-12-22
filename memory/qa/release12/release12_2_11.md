@@ -9,7 +9,7 @@ Candidate `ord5` (worktree /var/lib/kkt_lab/ord5wt) on top of main 7a789566 (12.
     the read order.
 
 Evidence: /root/c1211 (gate), /root/ord2/ord5*_probe.py (probes). Requirements: memory/product/phaseORD5/requirement.md
-(REQ-1866, REQ-1867, Q-1736).
+(REQ-1870, REQ-1871, Q-1738; renumbered 2026-12-22, REF1 took 1866..1869).
 
 ## What changed
 - **Order-only (24 routes).** Each list ends in its sort keys plus a final unique tie-breaker, or the read itself is
@@ -32,7 +32,7 @@ Evidence: /root/c1211 (gate), /root/ord2/ord5*_probe.py (probes). Requirements: 
   - source / user: sales-leads.
 - **Label (1).** The tower-template preview lists its payment plans in the template's own order
   (`default_payment_plan_template_ids`), not read order.
-- **Home "Overdue" attention list (GO, REQ-1867).** The top 8 is chosen in the database read itself:
+- **Home "Overdue" attention list (GO, REQ-1871).** The top 8 is chosen in the database read itself:
   - `$match` open + due before today, `$addFields` balance, `$sort` balance desc, due date asc (older = more urgent),
     bill number, then `$limit 8`.
   - The unsorted `.to_list(2000)` read and the Python sort by balance only are gone.

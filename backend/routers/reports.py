@@ -10,7 +10,7 @@ from pymongo import ReturnDocument
 
 from db import db
 from deps import ensure_project_access, report_scope_filter, require, require_any
-from services import clock, definitions, follow_up
+from services import clock, definitions, follow_up, refund_rule
 from services import pdf as _pdf
 from services.budgets import REPORT_MS  # Phase K.8
 from services.money import present_money
@@ -721,9 +721,10 @@ async def outstanding(
                 elif keep_all:
                     all_rows.append(r)
                 else:
-                    item = (r["due_paise"], r["booking_number"], r)
+                    # CAP1: keep the top N by (due desc, booking asc); the heap root is the worst kept row
+                    item = (r["due_paise"], tuple(-ord(ch) for ch in r["booking_number"]) + (1,), id(r), r)
                     heapq.heappush(heap, item) if len(heap) < REPORT_VIEW_MAX else (
-                        heapq.heappushpop(heap, item) if item[0] > heap[0][0] else None
+                        heapq.heappushpop(heap, item) if item[:2] > heap[0][:2] else None
                     )
             batch.clear()
 
@@ -737,7 +738,7 @@ async def outstanding(
         if group_by in ("project", "block"):
             rows = list(groups.values())
         else:
-            rows = all_rows if keep_all else [h[2] for h in heap]
+            rows = all_rows if keep_all else [h[3] for h in heap]
         rows.sort(key=lambda r: (-r["due_paise"], r["booking_number"]))  # ORD5: booking / group name breaks a tie
         return {"rows": rows, "totals": totals, "ageing": ageing, "n": n}
 
@@ -1268,17 +1269,15 @@ async def cancellations(
     f, t = _dates(from_date, to_date)
     q = {**_scope(user, project_id), "status": "Cancelled", "cancellation.at": clock.day_range(f, t)}
     rows = []
-    bks = await db.bookings.find(q, {"_id": 0, "money_snapshot": 0}).to_list(500)
-    refunds: dict[str, dict] = {}
-    for r in await db.refunds.find(
-        {"booking_id": {"$in": [b["id"] for b in bks]}, "parent_refund_id": {"$exists": False}}, {"_id": 0}
-    ).to_list(None):
-        e = refunds.setdefault(r["booking_id"], {"status": r["status"], "amount_paise": 0})
-        e["amount_paise"] += (r.get("amount_total_paise") or r["amount_paise"]) if r["status"] == "Paid" else 0
-        e["status"] = "Paid" if e["status"] == "Paid" or r["status"] == "Paid" else r["status"]
+    bks = (
+        await db.bookings.find(q, {"_id": 0, "money_snapshot": 0})
+        .sort([("cancellation.at", 1), ("booking_number", 1)])
+        .to_list(None)
+    )  # CAP1: all
+    recs = await refund_rule.by_booking([b["id"] for b in bks])
     for b in bks:
         c = b.get("cancellation") or {}
-        rf = refunds.get(b["id"]) or {}
+        rf = refund_rule.state(c.get("refund_paise", 0), recs[b["id"]])  # REF1: the one refund rule
         received = c.get("received_paise", (b.get("summary") or {}).get("paid_paise", 0))
         rows.append(
             {
@@ -1290,8 +1289,8 @@ async def cancellations(
                 "paid_paise": received,
                 "forfeiture_paise": c.get("deduction_paise", 0),
                 "refund_paise": c.get("refund_paise", 0),
-                "refund_paid_paise": rf.get("amount_paise", 0) if rf.get("status") == "Paid" else 0,
-                "refund_status": rf.get("status") or ("None" if not c.get("refund_paise") else "Pending"),
+                "refund_paid_paise": rf["paid"],
+                "refund_status": rf["status"],
             }
         )
     rows.sort(key=lambda r: (r["cancelled_at"] or "", r["booking_number"]))  # ORD5: cancelled day, then booking
@@ -1352,7 +1351,7 @@ async def sales_leads(
             "next_follow_up_at": 1,
             "project_name": 1,
         },
-    ).to_list(5000)
+    ).to_list(None)  # CAP1: every lead counts
     stages = ["New", "Contacted", "Site Visit Scheduled", "Site Visit Done", "Negotiation", "Converted", "Lost"]
     funnel = [{"stage": s, "count": sum(1 for l in leads if l.get("status") == s)} for s in stages]
     src = {}
