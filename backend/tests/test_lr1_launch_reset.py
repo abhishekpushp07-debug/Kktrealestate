@@ -14,7 +14,7 @@ import requests
 
 from core import company_scope as cs
 from services import staff_auth as S
-from tests.conftest import session_token
+from tests.conftest import TEST_PASSWORD, session_token
 from tests.test_mc2_company import API, DB, _create, _h
 
 PIN = "582913"
@@ -81,7 +81,7 @@ def test_only_the_owner(co):
     sa = (
         []
         if os.environ.get("OWNER_BOOTSTRAP_EMAIL", "").lower() == "admin@kkt.in"
-        else [_h(session_token("admin@kkt.in", "Kkt@12345"))]
+        else [_h(session_token("admin@kkt.in", TEST_PASSWORD))]
     )
     for h in ({}, {"Authorization": "Bearer not-an-erp-token"}, *sa):  # no token, an owner-app key, a Super Admin
         assert requests.get(f"{API}/admin/launch-reset", headers=h, timeout=30).status_code == 403
