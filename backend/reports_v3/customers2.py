@@ -7,7 +7,7 @@ from datetime import date
 from db import db
 from deps import report_scope_filter
 from reports_v3.customers import BAND_KEYS, customer_status, dims
-from services import clock
+from services import clock, refund_rule
 from services import definitions as D
 from services.pdf import fmt_date, inr
 
@@ -502,12 +502,7 @@ async def cancelled(user, ctx):
     bks = await db.bookings.find(
         q | {"$or": [{"status": "Cancelled"}, {"transfers.0": {"$exists": True}}]}, proj
     ).to_list(None)
-    paid: dict = {}
-    async for r in db.refunds.find(
-        {"booking_id": {"$in": [b["id"] for b in bks]}, "status": "Paid", "paid_date": {"$lte": as_of}},
-        {"_id": 0, "booking_id": 1, "amount_total_paise": 1, "amount_paise": 1},
-    ):
-        paid[r["booking_id"]] = paid.get(r["booking_id"], 0) + (r.get("amount_paise") or 0)
+    recs = await refund_rule.by_booking([b["id"] for b in bks])  # REF1: the one refund rule
     users = {u["id"]: u.get("name") async for u in db.users.find({}, {"_id": 0, "id": 1, "name": 1})}
     flats = {
         f["id"]: f
@@ -523,6 +518,7 @@ async def cancelled(user, ctx):
         day = clock.day_of(c.get("at"))
         if b["status"] == "Cancelled" and day and day <= as_of:
             refund = c.get("refund_paise") or 0
+            rs = refund_rule.state(refund, recs[b["id"]], as_of)
             out.append(
                 base
                 | {
@@ -532,8 +528,8 @@ async def cancelled(user, ctx):
                     "received": c.get("received_paise") or 0,
                     "forfeit": c.get("forfeiture_paise") or c.get("deduction_paise") or 0,
                     "refund_payable": refund,
-                    "refund_paid": min(paid.get(b["id"], 0), refund),
-                    "refund_pending": max(refund - paid.get(b["id"], 0), 0),
+                    "refund_paid": min(rs["paid"], refund),
+                    "refund_pending": rs["owed"],
                     "new_flat": "—",
                 }
             )

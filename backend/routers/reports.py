@@ -10,7 +10,7 @@ from pymongo import ReturnDocument
 
 from db import db
 from deps import ensure_project_access, report_scope_filter, require, require_any
-from services import clock, definitions, follow_up
+from services import clock, definitions, follow_up, refund_rule
 from services import pdf as _pdf
 from services.budgets import REPORT_MS  # Phase K.8
 from services.money import present_money
@@ -1269,16 +1269,10 @@ async def cancellations(
     q = {**_scope(user, project_id), "status": "Cancelled", "cancellation.at": clock.day_range(f, t)}
     rows = []
     bks = await db.bookings.find(q, {"_id": 0, "money_snapshot": 0}).to_list(500)
-    refunds: dict[str, dict] = {}
-    for r in await db.refunds.find(
-        {"booking_id": {"$in": [b["id"] for b in bks]}, "parent_refund_id": {"$exists": False}}, {"_id": 0}
-    ).to_list(None):
-        e = refunds.setdefault(r["booking_id"], {"status": r["status"], "amount_paise": 0})
-        e["amount_paise"] += (r.get("amount_total_paise") or r["amount_paise"]) if r["status"] == "Paid" else 0
-        e["status"] = "Paid" if e["status"] == "Paid" or r["status"] == "Paid" else r["status"]
+    recs = await refund_rule.by_booking([b["id"] for b in bks])
     for b in bks:
         c = b.get("cancellation") or {}
-        rf = refunds.get(b["id"]) or {}
+        rf = refund_rule.state(c.get("refund_paise", 0), recs[b["id"]])  # REF1: the one refund rule
         received = c.get("received_paise", (b.get("summary") or {}).get("paid_paise", 0))
         rows.append(
             {
@@ -1290,8 +1284,8 @@ async def cancellations(
                 "paid_paise": received,
                 "forfeiture_paise": c.get("deduction_paise", 0),
                 "refund_paise": c.get("refund_paise", 0),
-                "refund_paid_paise": rf.get("amount_paise", 0) if rf.get("status") == "Paid" else 0,
-                "refund_status": rf.get("status") or ("None" if not c.get("refund_paise") else "Pending"),
+                "refund_paid_paise": rf["paid"],
+                "refund_status": rf["status"],
             }
         )
     rows.sort(key=lambda r: (r["cancelled_at"] or "", r["booking_number"]))  # ORD5: cancelled day, then booking

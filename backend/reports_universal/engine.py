@@ -10,7 +10,7 @@ from db import db
 from reports_v3 import three
 from reports_v3.customers import customer_status
 from reports_v3.registry import REGISTRY
-from services import clock
+from services import clock, refund_rule
 from services import definitions as D
 from services.family import family_ids
 
@@ -197,11 +197,9 @@ async def _dataset(user: dict, f: dict) -> dict:
     disb = await db.loan_disbursements.find({"company_id": cid}, {"_id": 0}).sort("date", 1).to_list(None)
     canc = [b async for b in db.bookings.find({"company_id": cid, "status": "Cancelled", "id": {"$nin": bids}},
             {"_id": 0, "id": 1, "booking_number": 1, "customer_name": 1, "block_id": 1, "cancellation": 1, "refund": 1})]  # fmt: skip
-    refunds = {
-        r["booking_id"]: r async for r in db.refunds.find({"booking_id": {"$in": [b["id"] for b in canc]}}, {"_id": 0})
-    }
-    for b in canc:
-        b["refund"] = refunds.get(b["id"]) or {}
+    recs = await refund_rule.by_booking([b["id"] for b in canc])
+    for b in canc:  # REF1: the one refund rule (parent refunds; split parts are not refunds of their own)
+        b["refund"] = refund_rule.state((b.get("cancellation") or {}).get("refund_paise") or 0, recs[b["id"]])
     progress = {
         x["block_id"]: (x.get("progress") or {}).get("percent")
         async for x in db.block_summaries.find(
@@ -355,8 +353,7 @@ def _hl(ds):
 def refunds_owed(ds) -> list[dict]:
     out = []
     for b in ds["cancelled"]:
-        c, rf = b.get("cancellation") or {}, b.get("refund") or {}
-        owed = (c.get("refund_paise") or 0) - (rf.get("amount_paise") or 0 if rf.get("status") == "Paid" else 0)
+        owed = b["refund"]["owed"]
         if owed > 0:
             out.append({"booking_number": b["booking_number"], "customer_name": b.get("customer_name"), "owed": owed,
                         "booking_id": b["id"], "block_id": b.get("block_id")})  # fmt: skip
