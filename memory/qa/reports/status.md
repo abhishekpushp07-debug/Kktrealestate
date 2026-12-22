@@ -1,4 +1,4 @@
-# Phase I reports — tie-out status · DB `kkt_c1211_tieout` · 2026-12-22T02:53:05+05:30
+# Phase I reports — tie-out status · DB `kkt_c1212_tieout` · 2026-12-22T06:03:44+05:30
 
 ## collections-v2 — DONE
 - **PASS** net Jama (receipt basis, all time) == Σ cleared receipts · report=`38391842200` raw=`38391842200`
@@ -97,7 +97,7 @@
 - **PASS** monthly closing == daily closing · report=`1029178100` raw=`1029178100`
 
 ## inventory — DONE
-- **PASS** units by status == flats · report=`{'Available': 147, 'Booked': 87, 'Blocked': 2, 'Sold': 1, 'N` raw=`{'Available': 147, 'Booked': 87, 'Blocked': 2, 'Sold': 1, 'N`
+- **PASS** units by status == flats · report=`{'Available': 147, 'Blocked': 2, 'Booked': 87, 'Not for sale` raw=`{'Available': 147, 'Blocked': 2, 'Booked': 87, 'Not for sale`
 - **PASS** sold value == Σ price of booked/sold flats · report=`56863380000` raw=`56863380000`
 
 ## sales-leads — DONE
@@ -132,8 +132,8 @@
 - **PASS** requests / open / resolved == existing Service requests & SLA · report=`(14, 8, 6)` raw=`(14, 8, 6)`
 
 ## activity — DONE
-- **PASS** audit actions == audit_logs the viewer may read (live log) · report=`29489` raw=`29489`
-- **PASS** report + EL2-hidden rows == every audit row (live log) · report=`29601` raw=`29601`
+- **PASS** audit actions == audit_logs the viewer may read (live log) · report=`29493` raw=`29493`
+- **PASS** report + EL2-hidden rows == every audit row (live log) · report=`29605` raw=`29605`
 
 ## data-quality — DONE
 - **PASS** open demands on cancelled bookings == 0 (integrity) · report=`0` raw=`0`

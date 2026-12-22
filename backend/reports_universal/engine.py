@@ -196,7 +196,8 @@ async def _dataset(user: dict, f: dict) -> dict:
     loans = await db.project_loans.find({"company_id": cid}, {"_id": 0}).to_list(None)
     disb = await db.loan_disbursements.find({"company_id": cid}, {"_id": 0}).sort("date", 1).to_list(None)
     canc = [b async for b in db.bookings.find({"company_id": cid, "status": "Cancelled", "id": {"$nin": bids}},
-            {"_id": 0, "id": 1, "booking_number": 1, "customer_name": 1, "block_id": 1, "cancellation": 1, "refund": 1})]  # fmt: skip
+            {"_id": 0, "id": 1, "booking_number": 1, "customer_name": 1, "block_id": 1, "cancellation": 1, "refund": 1}
+            ).sort("booking_number", 1)]  # fmt: skip
     recs = await refund_rule.by_booking([b["id"] for b in canc])
     for b in canc:  # REF1: the one refund rule (parent refunds; split parts are not refunds of their own)
         b["refund"] = refund_rule.state((b.get("cancellation") or {}).get("refund_paise") or 0, recs[b["id"]])
