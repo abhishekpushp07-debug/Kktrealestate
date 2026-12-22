@@ -1,6 +1,7 @@
 import { SiteReportsCard } from "@/components/admin/SiteReportsCard";
 import { OwnerAppCard } from "@/components/admin/OwnerAppCard";
 import { EmergencyLockCard } from "@/components/admin/EmergencyLockCard";
+import { LaunchResetCard } from "@/components/admin/LaunchResetCard";
 import { plural } from "@/lib/format";
 import { CompanyDetailsWarning } from "@/components/common/EliteDoc";
 import { HistoryButton } from "@/components/common/HistoryTimeline";
@@ -517,6 +518,7 @@ export default function Settings() {
       <SiteReportsCard />
       <OwnerAppCard />
       {user?.el_card && <EmergencyLockCard />}
+      {user?.lr_card && <LaunchResetCard />}
       {user?.is_super_admin && <CompanyCodeCard />}
       <form onSubmit={save} className="grid gap-5 lg:grid-cols-2">
         <div className="card space-y-4 p-5">
