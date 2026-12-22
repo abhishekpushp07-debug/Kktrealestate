@@ -175,11 +175,17 @@ async def finish(cid: str, keep: bool, user: dict) -> dict:
     ok = not left
     st = await state(cid)
     counts_ = {c: n for c, n in gone.items() if n}
+    kept = (await counts(cid, keep))["keep"]  # LR2c: the summary PDF shows what stayed too
     await write_audit(user, "admin.launch_reset", "company", cid, after={
         "title": "Launch reset", "keep_setup": keep, "backup_id": st.get("backup_id"), "counts": counts_,
-        "integrity_ok": ok, "left": left, "by": user.get("email")}, company_id=cid)  # fmt: skip
-    await _set(cid, state="done", step="Done", pct=100, counts=counts_, integrity_ok=ok,
+        "kept": kept, "started_at": st.get("started_at"), "integrity_ok": ok, "left": left,
+        "by": user.get("email")}, company_id=cid)  # fmt: skip
+    await _set(cid, state="done", step="Done", pct=100, counts=counts_, kept=kept, integrity_ok=ok,
                finished_at=datetime.now(UTC).isoformat(), error=None)  # fmt: skip
+    with cs.platform("launch reset: last"):  # LR2: survives a later refused attempt (that rewrites launch_reset)
+        await db.companies.update_one({"id": cid}, {"$set": {"launch_reset_last": {
+            "run_id": st.get("run_id"), "started_at": st.get("started_at"), "finished_at": datetime.now(UTC).isoformat(),
+            "keep_setup": keep, "ready_dismissed": False}}})  # fmt: skip
     cs.RESETTING.discard(cid)  # last: from here the company works again
     return counts_
 
@@ -210,3 +216,97 @@ async def check(cid: str, keep: bool) -> dict:
                 and (n := await db[c].count_documents(q))}  # fmt: skip
         busy = await db.flats.count_documents({**cs.company_match("flats", cid), "status": {"$ne": "Available"}})
     return left | ({"flats_not_available": busy} if busy else {})
+
+
+def since(company: dict | None) -> str | None:
+    """LR2a: Activity's display floor = the start of the latest finished reset (display only; no row changes)."""
+    return ((company or {}).get("launch_reset_last") or {}).get("started_at")
+
+
+async def _last(cid: str) -> dict:
+    with cs.platform("launch reset: last"):
+        co = await db.companies.find_one({"id": cid}, {"_id": 0, "launch_reset_last": 1, "logo_file_id": 1})
+    return co or {}
+
+
+async def ready(cid: str) -> dict:
+    """LR2b: the "Ready for launch" ticks, from real data, after a finished reset."""
+    co = await _last(cid)
+    st = co.get("launch_reset_last") or {}
+    if not st:
+        return {"show": False, "items": []}
+    m = lambda c, **q: {**cs.company_match(c, cid), **q}
+    with cs.platform("launch reset: ready"):
+        n = lambda c, **q: db[c].count_documents(m(c, **q), limit=1)
+        from services import staff_auth as S
+
+        staff = m("users", is_active=True, is_company_owner={"$ne": True}, email={"$ne": S.owner_email() or None})
+        staff_n = await db.users.count_documents(staff)
+        no_pin = await db.users.count_documents({**staff, "pin_hash": {"$in": [None, ""]}})
+        rates = await n("rate_cards") or await n("flats", cost={"$nin": [None, {}]})
+        items = [("logo", "Company logo set", bool(co.get("logo_file_id")), "/settings")]
+        if not st.get("keep_setup"):
+            items.append(("project", "A project, tower and flat added",
+                          bool(await n("projects") and await n("blocks") and await n("flats")), "/projects"))  # fmt: skip
+        items += [
+            ("rates", "Rates or price list set", bool(rates), "/flats"),
+            ("plan", "Payment plan set", bool(await n("payment_plans")), "/projects"),
+            (
+                "staff",
+                "Staff invited with a PIN" + (f" · {no_pin} without PIN" if no_pin else ""),
+                staff_n > 0 and no_pin == 0,
+                "/users",
+            ),
+            ("booking", "First booking", bool(await n("bookings")), "/bookings/new"),
+            ("receipt", "First receipt", bool(await n("payments")), "/payments"),
+        ]
+    out = [{"key": k, "label": lb, "done": d, "to": to} for k, lb, d, to in items]
+    show = not st.get("ready_dismissed") and not all(i["done"] for i in out)
+    return {"show": show, "items": out, "since": st.get("finished_at"), "no_pin": no_pin}
+
+
+async def dismiss_ready(cid: str) -> None:
+    with cs.platform("launch reset: ready dismissed"):
+        await db.companies.update_one({"id": cid, "launch_reset_last": {"$exists": True}},
+                                      {"$set": {"launch_reset_last.ready_dismissed": True}})  # fmt: skip
+
+
+async def summary_pdf(user: dict, audit_id: str | None) -> tuple[bytes, str]:
+    """LR2c: one page on the letterhead: who, when, the switch, counts deleted / kept, the backup id."""
+    from services import pdf as P
+
+    cid = user["company_id"]
+    q = {"company_id": cid, "action": "admin.launch_reset", **({"id": audit_id} if audit_id else {})}
+    with cs.platform("launch reset: summary"):
+        row = await db.audit_logs.find_one(q, {"_id": 0}, sort=[("created_at", -1)])
+        co = await P.company_for_pdf(cid)
+    if not row:
+        raise ApiError(404, "No finished Launch reset to summarise", "NOT_FOUND")
+    a = row.get("after") or {}
+    when = P.fmt_date(row["created_at"][:10])
+    d = P.BrandedDoc("Launch reset summary", co, number=row["id"][:8].upper(), date=when,
+                     verify=P.verify_code("launch_reset", row["id"]))  # fmt: skip
+    d.kv([
+        ("Run by", row.get("user_name") or a.get("by") or ""),
+        ("Started", (a.get("started_at") or "")[:19].replace("T", " ") + " UTC"),
+        ("Finished", row["created_at"][:19].replace("T", " ") + " UTC"),
+        ("Switch", "Keep project setup (ON)" if a.get("keep_setup") else "Fresh start (OFF)"),
+        ("Backup id", a.get("backup_id") or "—"),
+        ("Integrity check", "OK" if a.get("integrity_ok") else "See left-over list"),
+    ])  # fmt: skip
+    gone = sorted((a.get("counts") or {}).items(), key=lambda x: -int(x[1] or 0))
+    d.table(["Deleted", "Rows"], [[LABELS.get(c, c), _n(n)] for c, n in gone], widths=[3, 1], align_right=[1],
+            font_size=7.5)  # fmt: skip
+    kept = a.get("kept") or {}
+    if kept:
+        d.table(["Kept", "Rows"], [[LABELS.get(c, c), _n(n)] for c, n in kept.items()], widths=[3, 1],
+                align_right=[1])  # fmt: skip
+    d.small("Activity history (audit logs) is kept: it is append-only. The backup holds everything as it was.")
+    return d.build(), f"launch-reset-{row['created_at'][:10]}.pdf"
+
+
+def _n(v) -> str:
+    try:
+        return f"{int(v):,}"
+    except (TypeError, ValueError):
+        return str(v)

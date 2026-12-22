@@ -15,6 +15,7 @@ import { LoanReminders } from "@/components/home/LoanReminders";
 import { AgreementHome } from "@/components/home/AgreementHome";
 import { Button } from "@/components/ui/button";
 import { GettingStarted } from "@/components/home/GettingStarted";
+import { LaunchReady } from "@/components/home/LaunchReady";
 
 const greet = (h) => pick(h < 12, "good morning", h < 17, "good afternoon", "good evening");
 // D3: the business day / hour come from the server (company time zone), never the browser clock
@@ -102,6 +103,7 @@ export default function Home() {
   return (
     <div className="space-y-2" data-testid="home-page">
       <GettingStarted />
+      <LaunchReady />
       <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
           <h1 className="e-title" data-testid="home-greeting">

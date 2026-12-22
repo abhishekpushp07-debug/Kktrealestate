@@ -501,6 +501,10 @@ async def me(user: dict = Depends(get_current_user)):
 
     u["el_card"] = u["platform_company"] and staff_auth.is_owner(user)  # EL2: the Emergency Lock card
     u["lr_card"] = staff_auth.is_owner(user)  # LR1: the Launch reset card, the company's Owner only
+    from services import launch_reset
+
+    co = await launch_reset._last(user["company_id"]) if user.get("company_id") else {}
+    u["launch_reset_at"] = launch_reset.since(co)  # LR2a: Activity's default floor (display only)
     return _with_wording(u, user)
 
 

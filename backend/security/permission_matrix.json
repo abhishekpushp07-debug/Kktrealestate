@@ -158,7 +158,13 @@
  "GET /api/admin/launch-reset": [
   "<owner-only>"
  ],
+ "GET /api/admin/launch-reset/ready": [
+  "<owner-or-super-admin>"
+ ],
  "GET /api/admin/launch-reset/status": [
+  "<owner-only>"
+ ],
+ "GET /api/admin/launch-reset/summary.pdf": [
   "<owner-only>"
  ],
  "GET /api/admin/load-test/lineage": [
@@ -1939,6 +1945,9 @@
  ],
  "POST /api/admin/integrity-repair": [
   "admin.data.recompute"
+ ],
+ "POST /api/admin/launch-reset/ready/dismiss": [
+  "<owner-or-super-admin>"
  ],
  "POST /api/admin/launch-reset/run": [
   "<owner-only>"

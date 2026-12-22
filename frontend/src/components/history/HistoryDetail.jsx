@@ -4,6 +4,8 @@ import { ExternalLink } from "lucide-react";
 import { useFetch } from "@/hooks/useList";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/context/AuthContext";
+import { LaunchResetSummary } from "@/components/admin/LaunchResetSummary";
 import { Changes, personTag } from "./HistoryRow";
 
 const LINKS = {
@@ -39,6 +41,7 @@ function Mini({ items, testId }) {
 }
 
 export function HistoryDetail({ row, onClose }) {
+  const { user } = useAuth();
   const [tab, setTab] = useState("change");
   const { data: d } = useFetch(row ? `/history/${row.id}` : null);
   const rec = row && row.kind !== "login" && row.record.id;
@@ -67,6 +70,11 @@ export function HistoryDetail({ row, onClose }) {
               <p className="text-xs text-txt-secondary" data-testid="history-detail-person">
                 {personTag(row.person)} · {row.at_ist}
               </p>
+              {row.action === "Launch reset" && user?.lr_card && (
+                <div>
+                  <LaunchResetSummary auditId={row.id} testId="history-launch-reset-pdf" />
+                </div>
+              )}
             </SheetHeader>
             <div className="mt-4 flex gap-1 border-b text-sm">
               {tabs.map(([k, l]) => (

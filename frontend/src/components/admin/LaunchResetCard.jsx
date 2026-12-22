@@ -6,6 +6,7 @@ import { useFetch } from "@/hooks/useList";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { LaunchResetSummary } from "@/components/admin/LaunchResetSummary";
 
 const HOLD_MS = 3000;
 const n = (v) => (v || 0).toLocaleString("en-IN");
@@ -134,13 +135,16 @@ export function LaunchResetCard() {
         fails, nothing is deleted. Other companies are never touched.
       </p>
       {s.state === "done" && (
-        <p
+        <div
           className="rounded bg-emerald-50 p-3 text-sm text-emerald-800"
           data-testid="launch-reset-done"
         >
           Done. Backup id <b>{s.backup_id}</b> · integrity {s.integrity_ok ? "OK" : "needs a look"}{" "}
           · {new Date(s.finished_at).toLocaleString("en-IN")}
-        </p>
+          <span className="mt-2 block">
+            <LaunchResetSummary />
+          </span>
+        </div>
       )}
       {s.state === "refused" && (
         <p

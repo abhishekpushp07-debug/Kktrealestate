@@ -41781,6 +41781,24 @@
   },
   {
    "method": "GET",
+   "path": "/api/admin/launch-reset/ready",
+   "module": "routers.launch_reset",
+   "name": "ready"
+  },
+  {
+   "method": "POST",
+   "path": "/api/admin/launch-reset/ready/dismiss",
+   "module": "routers.launch_reset",
+   "name": "dismiss_ready"
+  },
+  {
+   "method": "GET",
+   "path": "/api/admin/launch-reset/summary.pdf",
+   "module": "routers.launch_reset",
+   "name": "summary_pdf"
+  },
+  {
+   "method": "GET",
    "path": "/api/emergency-lock",
    "module": "routers.emergency_lock",
    "name": "status"

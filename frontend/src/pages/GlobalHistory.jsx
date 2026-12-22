@@ -14,6 +14,7 @@ import { HistoryRow } from "@/components/history/HistoryRow";
 import { HistoryDetail } from "@/components/history/HistoryDetail";
 import { EmployeeActivity } from "@/components/history/EmployeeActivity";
 import { HistoryExport } from "@/components/history/HistoryExport";
+import { useResetFloor } from "@/components/common/ResetFloor";
 
 // B2 Global history (REQ-911…930): every change and sign-in, newest first, cursor pages, privacy server-side.
 export default function GlobalHistory() {
@@ -21,7 +22,8 @@ export default function GlobalHistory() {
   const [sp, setSp] = useSearchParams();
   const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, sp.get(k) || undefined]));
   const archive = sp.get("archive") === "1" ? true : undefined;
-  const params = { ...filters, archive };
+  const { floor, chip } = useResetFloor(sp, setSp, filters.date_from);
+  const params = { ...filters, archive, ...(floor ? { date_from: floor } : {}) };
   const setFilter = (k, v) => {
     const n = new URLSearchParams(sp);
     if (v) n.set(k, v);
@@ -52,6 +54,7 @@ export default function GlobalHistory() {
       />
       <Filters opts={opts} filters={filters} archive={!!archive} setFilter={setFilter} />
       {person.length === 1 && person[0] !== "system" && <EmployeeActivity personId={person[0]} />}
+      {chip}
       <p className="text-xs text-txt-secondary" data-testid="history-count">
         {count
           ? `${count.count.toLocaleString("en-IN")}${count.capped ? "+" : ""} matching entries`
